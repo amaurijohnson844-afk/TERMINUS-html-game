@@ -3947,6 +3947,7 @@ body.perf-mid .stage .tile.v6-key .box::after{ animation-duration:4s; }
         <div class="menucard" data-go="party"><div class="ico">P</div><h3>Party</h3><p>Local lobby · 4 max · chat</p></div>
         
         <div class="menucard" data-go="editor"><div class="ico">ED</div><h3>Editor</h3><p>Build &amp; publish.</p></div>
+        <div class="menucard" data-go="mylevels"><div class="ico">ML</div><h3>My Levels</h3><p>Manage · edit · delete</p></div>
         <div class="menucard" data-go="shop"><div class="ico">N</div><h3>Shop</h3><p>Cosmetics &amp; more.</p></div>
         <div class="menucard" id="downloadGameBtn"><div class="ico">↓</div><h3>Download</h3><p>Full game · any device</p></div>
         <div class="menucard" data-go="profile"><div class="ico">◎</div><h3>Profile</h3><p>Stats &amp; passcode.</p></div>
@@ -4053,6 +4054,25 @@ body.perf-mid .stage .tile.v6-key .box::after{ animation-duration:4s; }
         </label>
         <button type="button" class="small" id="previewLevelMusicBtn" style="width:100%;margin-bottom:10px;">&#9835; Preview / unlock music</button>
         <button id="playLevelBtn" class="magenta" style="width:100%;">Play</button>
+        <div id="detailPlayStats" class="hint" style="margin:10px 0 0;text-align:center;">0 plays · 0 comments</div>
+      </div>
+
+      <div class="card" id="detailOwnerBar" style="display:none;margin-bottom:16px;border-color:rgba(93,255,245,.45);">
+        <label class="field" style="margin-top:0;">Owner tools</label>
+        <div class="hint" style="margin:0 0 10px;">You made this level — you can retune it, edit the board, or remove it.</div>
+        <label class="field">Difficulty</label>
+        <select id="ownDiff" style="width:100%;margin-bottom:10px;">
+          <option value="auto">Auto (from key count)</option>
+          <option value="easy">Easy · 0.8× speed</option>
+          <option value="normal">Normal · 1× speed</option>
+          <option value="hard">Hard · 1.25× speed</option>
+          <option value="insane">Insane · 1.5× speed</option>
+        </select>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="small" id="ownEditBtn" style="flex:1;">Edit level</button>
+          <button type="button" class="ghost small" id="ownDelBtn" style="flex:1;color:#ff8a9e;border-color:rgba(255,120,140,.5);">Delete level</button>
+        </div>
+        <div class="hint" style="margin-top:10px;">Plays: <b id="ownPlays">0</b> · Comments: <b id="ownComments">0</b></div>
       </div>
 
       <div class="card" style="margin-bottom:16px;">
@@ -4084,6 +4104,28 @@ body.perf-mid .stage .tile.v6-key .box::after{ animation-duration:4s; }
           <thead><tr><th>#</th><th>Player</th><th>Score</th></tr></thead>
           <tbody id="leaderboardBody"><tr><td colspan="3" style="color:#66708f;">No scores yet.</td></tr></tbody>
         </table>
+      </div>
+
+      <div class="card" id="commentsCard" style="margin-top:16px;">
+        <label class="field" style="margin-top:0;">Comments <span id="cmtCount" style="color:#5dfff5;">0</span></label>
+        <div id="cmtList" class="cmt-list"><div class="cmt-empty">No comments yet — be the first.</div></div>
+        <textarea id="cmtText" class="cmt-input" placeholder="Say something about this level…" maxlength="400"></textarea>
+        <button type="button" class="small magenta" id="cmtPost" style="width:100%;margin-top:8px;">Post comment</button>
+        <div class="hint" id="cmtMsg" style="margin-top:6px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MY LEVELS -->
+  <div class="view" id="view-mylevels">
+    <div class="wrap">
+      <span class="backlink" data-go="menu">&larr; Menu</span>
+      <h1 class="pagehead">My <em>Levels</em></h1>
+      <p class="sub">Everything you published. Edit the board, retune difficulty, read comments, or delete a level.</p>
+      <div class="ml-stats" id="mlStats"></div>
+      <div id="myLevelList"></div>
+      <div class="card" style="margin-top:16px;">
+        <button class="magenta" data-go="editor" style="width:100%;">+ Build a new level</button>
       </div>
     </div>
   </div>
@@ -4389,6 +4431,14 @@ body.perf-mid .stage .tile.v6-key .box::after{ animation-duration:4s; }
               <option value="1.5">1.5×</option>
               <option value="2">2×</option>
             </select>
+            <label class="field">Difficulty</label>
+            <select id="edDifficulty" style="width:100%">
+              <option value="auto" selected>Auto (from keys)</option>
+              <option value="easy">Easy · 0.8×</option>
+              <option value="normal">Normal · 1×</option>
+              <option value="hard">Hard · 1.25×</option>
+              <option value="insane">Insane · 1.5×</option>
+            </select>
             <label class="field">BG</label>
             <input type="color" id="edBgColor" value="#12183a" style="width:100%;height:28px;padding:0;border:none;">
             <label class="field">Ground</label>
@@ -4421,6 +4471,7 @@ body.perf-mid .stage .tile.v6-key .box::after{ animation-duration:4s; }
               <button class="ghost" id="edQuickRetest">Test again</button>
             </div>
           </div>
+          <div id="edEditingBar" class="ed-editing"><span id="edEditingName">Editing level</span><button type="button" class="ghost small" id="edEditingNew">New level</button></div>
           <div class="floor"></div>
           <div class="ed-ground" id="edGround"></div>
         </div>
@@ -5611,6 +5662,45 @@ body:has(#view-play.active) #v16NetPill{ display:none; }
 .ed-test-result .etr-main .sub{ display:block; color:#8b93b8; font-size:9px; letter-spacing:.12em; margin-top:2px; white-space:normal; overflow-wrap:anywhere; line-height:1.6; }
 .ed-test-result .etr-btns{ display:flex; gap:6px; flex:0 0 auto; margin-left:auto; }
 .ed-test-result .etr-btns button{ font:800 10px Orbitron,sans-serif !important; letter-spacing:.14em !important; padding:9px 14px !important; border-radius:10px !important; width:auto !important; min-width:0 !important; min-height:0 !important; }
+
+/* ===== v18: level management, comments, plays ===== */
+#detailPlayStats{ text-align:center; }
+.ml-stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:0 0 16px; }
+@media (max-width:560px){ .ml-stats{ grid-template-columns:repeat(2,1fr); } }
+.ml-stat{ padding:12px 10px; border-radius:14px; border:1px solid rgba(255,255,255,.1); background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015)); text-align:center; }
+.ml-stat b{ display:block; font-family:Orbitron,sans-serif; font-size:22px; color:#eafffc; }
+.ml-stat span{ font-size:9px; letter-spacing:1.4px; color:#7f89aa; text-transform:uppercase; }
+
+.mlrow{ display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:14px; border-radius:16px; margin-bottom:10px;
+  border:1px solid rgba(255,255,255,.1); background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)); }
+.mlrow .ml-info{ flex:1 1 220px; min-width:0; }
+.mlrow h4{ margin:0 0 4px; font-family:Orbitron,sans-serif; font-size:14px; letter-spacing:.08em; color:#eafffc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mlrow .ml-meta{ font-size:11px; color:#8b93b8; letter-spacing:.04em; }
+.mlrow .ml-diff{ display:inline-block; margin-left:8px; padding:2px 8px; border-radius:999px; font:800 9px Orbitron,sans-serif; letter-spacing:.14em; border:1px solid currentColor; }
+.mlrow .ml-diff.d1{ color:#6dffb0; } .mlrow .ml-diff.d2{ color:#5dfff5; } .mlrow .ml-diff.d3{ color:#ffd34d; } .mlrow .ml-diff.d4{ color:#ff5ae8; }
+.mlrow .ml-acts{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+.mlrow .ml-acts button{ min-width:0; padding:9px 12px; font:800 10px Orbitron,sans-serif; letter-spacing:.1em; border-radius:10px; }
+.mlrow select{ width:auto; min-width:104px; padding:8px 10px; font-size:11px; }
+
+.cmt-list{ max-height:300px; overflow-y:auto; margin:4px 0 12px; display:flex; flex-direction:column; gap:8px; }
+.cmt-empty{ color:#66708f; font-size:12px; padding:6px 0; }
+.cmt-item{ position:relative; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.08); }
+.cmt-item .cmt-head{ display:flex; gap:8px; align-items:baseline; margin-bottom:4px; }
+.cmt-item .cmt-user{ font:800 11px Orbitron,sans-serif; letter-spacing:.1em; color:#5dfff5; }
+.cmt-item .cmt-when{ font-size:9px; color:#66708f; letter-spacing:.06em; }
+.cmt-item .cmt-body{ font-size:12.5px; color:#cfd8f5; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
+.cmt-item .cmt-del{ position:absolute; top:8px; right:8px; background:none; border:none; color:#8b93b8; cursor:pointer; font-size:14px; line-height:1; padding:2px 4px; }
+.cmt-item .cmt-del:hover{ color:#ff8a9e; }
+.cmt-input{ width:100%; min-height:64px; resize:vertical; border-radius:12px; padding:10px 12px; font-size:13px; color:#fff;
+  background:rgba(6,10,26,.7); border:1px solid rgba(255,255,255,.14); font-family:inherit; }
+.cmt-input:focus{ outline:none; border-color:rgba(93,255,245,.6); }
+
+.ed-editing{ display:none; position:absolute; left:10px; top:52px; z-index:27; align-items:center; gap:8px; padding:7px 12px; border-radius:12px;
+  background:rgba(10,16,40,.92); border:1px solid rgba(255,211,77,.55); box-shadow:0 8px 26px rgba(0,0,0,.4);
+  font:800 10px Orbitron,sans-serif; letter-spacing:.14em; color:#ffd34d; max-width:70%; }
+.ed-editing.show{ display:flex; }
+.ed-editing span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ed-editing button{ min-width:0 !important; padding:6px 10px !important; font-size:9px !important; }
 </style>
 <script>/* TERMINUS ONLINE: paste your Supabase Project URL and anon public key here */
 window.TERMINUS_ONLINE = window.TERMINUS_ONLINE || { url: "https://muegmhunenvtinudaizg.supabase.co", key: "sb_publishable_VwDb9ASCI57CYRbskiwbFw_IwT578AF" };</script>
@@ -17991,6 +18081,495 @@ V16._t = { ss:(k,v,s)=>sset(k,v,s), s:()=>session, dmg:(n)=>damageHealth(n), nex
 console.log('[TERMINUS v16] online:', V16ON.enabled() ? 'configured' : 'local only');
 
 }catch(e){ console.error("v16 error", e); }
+
+/* =====================================================================
+   v18 — LEVEL MANAGEMENT, COMMENTS, PLAYS, OWNER DIFFICULTY
+   ===================================================================== */
+const V18_DIFF = {
+  easy:   { label:'EASY',   cls:'d1', speed:0.8  },
+  normal: { label:'NORMAL', cls:'d2', speed:1.0  },
+  hard:   { label:'HARD',   cls:'d3', speed:1.25 },
+  insane: { label:'INSANE', cls:'d4', speed:1.5  }
+};
+function v18DiffInfo(lvl){
+  const ov = lvl && lvl.diffOverride;
+  if(ov && V18_DIFF[ov]) return [V18_DIFF[ov].label, V18_DIFF[ov].cls];
+  try{ return v6Diff(lvl); }catch(e){ return ['NORMAL','d2']; }
+}
+const v18DiffOrig = v6Diff;
+v6Diff = function(lvl){
+  const ov = lvl && lvl.diffOverride;
+  if(ov && V18_DIFF[ov]) return [V18_DIFF[ov].label, V18_DIFF[ov].cls];
+  return v18DiffOrig(lvl);
+};
+
+/* ---------- plays / comments storage ---------- */
+const v18LocalGet = k => { try{ const r = localStorage.getItem(STORAGE_PREFIX+k); return r ? JSON.parse(r) : null; }catch(e){ return null; } };
+const v18LocalSet = (k, v) => { try{ if(v==null) localStorage.removeItem(STORAGE_PREFIX+k); else localStorage.setItem(STORAGE_PREFIX+k, JSON.stringify(v)); }catch(e){} };
+/* Plays + comments live on the level record itself (that is the only key shape the
+   shared server accepts), with a local mirror so it still works with no server. */
+async function v18GetPlays(id){
+  let n = 0;
+  try{ const rec = await sget('level:'+id, true); if(rec && typeof rec.plays === 'number') n = rec.plays|0; }catch(e){}
+  if(!n) n = (v18LocalGet('plays:'+id)|0) || 0;
+  return n;
+}
+async function v18BumpPlays(id){
+  if(!id) return 0;
+  try{
+    const rec = await sget('level:'+id, true);
+    const base = Math.max((v18LocalGet('plays:'+id)|0)||0, rec && typeof rec.plays==='number' ? rec.plays|0 : 0);
+    const n = base + 1;
+    if(rec){ rec.plays = n; try{ await sset('level:'+id, rec, true); }catch(e){} }
+    v18LocalSet('plays:'+id, n);
+    return n;
+  }catch(e){ return 0; }
+}
+async function v18GetComments(id){
+  try{ const rec = await sget('level:'+id, true); if(rec && Array.isArray(rec.comments)) return rec.comments; }catch(e){}
+  const l = v18LocalGet('comments:'+id);
+  return Array.isArray(l) ? l : [];
+}
+async function v18SetComments(id, arr){
+  const list = (arr||[]).slice(0,300);
+  try{
+    const rec = await sget('level:'+id, true);
+    if(rec){ rec.comments = list; try{ await sset('level:'+id, rec, true); }catch(e){} }
+  }catch(e){}
+  v18LocalSet('comments:'+id, list);
+  return true;
+}
+
+function v18UserName(){ return (currentUser && (currentUser.username || currentUser.name)) || 'guest'; }
+function v18CanManage(lvl){
+  if(!lvl) return false;
+  try{ if(typeof isStaff === 'function' && isStaff()) return true; }catch(e){}
+  if(!currentUser) return false;
+  const me = String(currentUser.username || '').toLowerCase();
+  return !!me && String(lvl.author || '').toLowerCase() === me;
+}
+
+function v18When(ts){
+  const d = new Date(ts||Date.now());
+  const diff = (Date.now() - d.getTime())/1000;
+  if(diff < 60) return 'just now';
+  if(diff < 3600) return Math.floor(diff/60)+'m ago';
+  if(diff < 86400) return Math.floor(diff/3600)+'h ago';
+  if(diff < 604800) return Math.floor(diff/86400)+'d ago';
+  return d.toLocaleDateString();
+}
+
+/* ---------- delete ---------- */
+async function v18DeleteLevel(id){
+  if(!id) return false;
+  /* Deleting the level record (set to null) is what actually removes it server-side —
+     the shared index is rebuilt from existing records, so index-only edits get undone. */
+  try{ await sset('level:'+id, null, true); }catch(e){}
+  try{
+    const idx = (await sget('levels_index', true)) || [];
+    await sset('levels_index', idx.filter(x=> x !== id), true);
+  }catch(e){}
+  try{
+    const lidx = JSON.parse(localStorage.getItem(STORAGE_PREFIX+'levels_index')||'[]');
+    if(Array.isArray(lidx)) localStorage.setItem(STORAGE_PREFIX+'levels_index', JSON.stringify(lidx.filter(x=>x!==id)));
+  }catch(e){}
+  ['level:','comments:','plays:','scores:','rating:'].forEach(pre=>{
+    try{ localStorage.removeItem(STORAGE_PREFIX + pre + id); }catch(e){}
+  });
+  try{
+    const d = JSON.parse(localStorage.getItem(STORAGE_PREFIX+'editor_draft')||'null');
+    if(d && d.id === id) localStorage.removeItem(STORAGE_PREFIX+'editor_draft');
+  }catch(e){}
+  return true;
+}
+
+/* ---------- play counting ---------- */
+const v18StartGame = startGame;
+startGame = function(lvl){
+  try{
+    if(lvl && !lvl.isMain && !lvl.isEditorTest && lvl.category === 'online' && /^lvl_/.test(String(lvl.id||''))){
+      v18BumpPlays(lvl.id);
+    }
+  }catch(e){}
+  return v18StartGame.apply(this, arguments);
+};
+
+/* ---------- editor: editing an existing level ---------- */
+let edEditingId = null;
+let edEditingAuthor = null;
+
+function v18UpdateEditingBar(){
+  const bar = document.getElementById('edEditingBar');
+  const lbl = document.getElementById('edEditingName');
+  if(!bar) return;
+  if(edEditingId){
+    bar.classList.add('show');
+    const nm = (document.getElementById('edName')||{}).value || 'level';
+    if(lbl) lbl.textContent = 'EDITING · ' + nm;
+  } else {
+    bar.classList.remove('show');
+  }
+}
+try{ document.getElementById('edName').addEventListener('input', ()=>{ try{ v18UpdateEditingBar(); }catch(e){} }); }catch(e){}
+function v18SetEditing(id, author){
+  edEditingId = id || null;
+  edEditingAuthor = author || null;
+  v18UpdateEditingBar();
+  const btn = document.getElementById('saveLevelBtn');
+  if(btn) btn.textContent = edEditingId ? 'Save changes' : 'Publish';
+}
+function v18ApplyLevelToEditor(lvl){
+  if(!lvl) return;
+  const name = document.getElementById('edName');
+  if(name) name.value = lvl.name || '';
+  edKeys = (lvl.keys||[]).map(k=> ({...k}));
+  edDecos = (lvl.decorations||[]).map((d,i)=> ({...d, id: d.id || ('d'+i)}));
+  edTriggers = (lvl.triggers||[]).map(t=> ({...t}));
+  const mk = document.getElementById('edMultiKeys'); if(mk) mk.checked = !!lvl.multiKeys;
+  const bf = document.getElementById('edBarFadeMs'); if(bf && lvl.barFadeMs) bf.value = lvl.barFadeMs;
+  const sp = document.getElementById('edSpeedMul'); if(sp && lvl.speedMul) sp.value = String(lvl.speedMul);
+  const bg = document.getElementById('edBgColor'); if(bg && lvl.editorBg) bg.value = lvl.editorBg;
+  const gr = document.getElementById('edGroundColor'); if(gr && lvl.editorGround) gr.value = lvl.editorGround;
+  const ds = document.getElementById('edDifficulty'); if(ds) ds.value = lvl.diffOverride || 'auto';
+  edVerified = !!lvl.verified;
+  v18SetEditing(lvl.id, lvl.author);
+  try{ updateEdVerifyUI(); }catch(e){}
+  try{ renderEditorBoard(); }catch(e){}
+  try{ renderTriggerList(); }catch(e){}
+  try{ updateEditorTestBanner(); }catch(e){}
+  const msg = document.getElementById('editorMsg');
+  if(msg){ msg.style.color = '#6dffb0'; msg.textContent = 'Editing “' + (lvl.name||'level') + '” — save to update it.'; }
+}
+async function v18EditLevel(id){
+  const lvl = await sget('level:'+id, true);
+  if(!lvl){ try{ showSaveToast('Level not found'); }catch(e){} return; }
+  window._v18PendingEdit = lvl;
+  route('editor');
+}
+const v18GoEditor = goEditor;
+goEditor = function(){
+  const r = v18GoEditor.apply(this, arguments);
+  const pending = window._v18PendingEdit;
+  if(pending){
+    window._v18PendingEdit = null;
+    try{ v18ApplyLevelToEditor(pending); }catch(e){ console.warn('apply edit', e); }
+  } else {
+    v18SetEditing(null, null);
+    v18UpdateEditingBar();
+  }
+  return r;
+};
+
+/* difficulty select -> speed, on build */
+const v18Build = buildEditorLevel;
+buildEditorLevel = function(name, publish){
+  const lvl = v18Build.apply(this, arguments);
+  try{
+    const sel = document.getElementById('edDifficulty');
+    const v = sel ? sel.value : 'auto';
+    if(v && v !== 'auto' && V18_DIFF[v]){
+      lvl.diffOverride = v;
+      lvl.speedMul = V18_DIFF[v].speed;
+    } else {
+      delete lvl.diffOverride;
+    }
+  }catch(e){}
+  return lvl;
+};
+
+/* publish button -> publish or update (rebind by cloning to drop the old handler) */
+(async function v18RebindPublish(){
+  const old = document.getElementById('saveLevelBtn');
+  if(!old) return;
+  const btn = old.cloneNode(true);
+  old.replaceWith(btn);
+  btn.addEventListener('click', async ()=>{
+    const msg = document.getElementById('editorMsg');
+    if(!requireAccount('Publishing online levels')){ if(msg) msg.textContent = 'Account required to publish.'; return; }
+    const name = (document.getElementById('edName').value||'').trim();
+    if(!name){ if(msg) msg.textContent = 'Give the level a name first.'; return; }
+    if(edKeys.length === 0){ if(msg) msg.textContent = 'Place at least one key.'; return; }
+    /* Editing an already-published level only needs a fresh test for NEW levels;
+       owners can save tweaks (name, difficulty, keys) and the record stays verified. */
+    if(!edVerified && !edEditingId){ if(msg){ msg.style.color = '#ff8a8a'; msg.textContent = 'Verify first: press Test level and clear it, then publish.'; } return; }
+    if(msg){ msg.style.color = '#8b93b8'; msg.textContent = edEditingId ? 'Saving changes...' : 'Publishing...'; }
+    const built = buildEditorLevel(name, true);
+    let level;
+    if(edEditingId){
+      const oldLvl = (await sget('level:'+edEditingId, true)) || {};
+      level = Object.assign({}, built, {
+        id: edEditingId,
+        numericId: oldLvl.numericId,
+        author: oldLvl.author || edEditingAuthor || v18UserName(),
+        createdAt: oldLvl.createdAt || Date.now(),
+        updatedAt: Date.now(),
+        rating: oldLvl.rating || null,
+        category: 'online',
+        verified: true
+      });
+      if(!level.song && oldLvl.song) level.song = oldLvl.song;
+    } else {
+      const numericId = await nextEntityId('level');
+      level = built;
+      level.id = 'lvl_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
+      level.numericId = numericId;
+      level.author = v18UserName();
+      level.category = 'online';
+      level.verified = true;
+    }
+    if(level.song && level.song.type === 'file' && level.song.url && level.song.url.length > 400000){
+      level.song = null; level._customMusicUrl = null;
+    }
+    let ok = false;
+    if(edEditingId){
+      ok = await sset('level:'+level.id, level, true);
+    } else {
+      const idx = (await sget('levels_index', true)) || [];
+      idx.push(level.id);
+      const ok1 = await sset('levels_index', idx, true);
+      const ok2 = await sset('level:'+level.id, level, true);
+      ok = !!(ok1 && ok2);
+    }
+    if(ok){
+      if(msg){ msg.style.color = '#6dffb0'; msg.textContent = edEditingId ? 'Changes saved — live under Online levels.' : 'Published! Find it under Online levels.'; }
+      try{ showSaveToast(edEditingId ? 'Level updated' : 'Level published'); }catch(e){}
+      if(!edEditingId){
+        try{ const pp = getProgress(); if(!pp.achievements['editor_publish']){ pp.achievements['editor_publish'] = Date.now(); setProgress(pp); popToast('ACHIEVEMENT'); } }catch(e){}
+      }
+      try{ updateEditorTestBanner(); }catch(e){}
+    } else if(msg){
+      msg.style.color = '#ff8a8a';
+      msg.textContent = 'Something went wrong saving. Try again.';
+    }
+  });
+})();
+
+document.getElementById('edEditingNew').addEventListener('click', ()=>{
+  if(!edEditingId) return;
+  v18SetEditing(null, null);
+  try{ goEditor(); }catch(e){}
+  try{ showSaveToast('Started a new level'); }catch(e){}
+});
+
+/* ---------- detail page: owner bar + comments ---------- */
+async function v18RenderComments(id){
+  const list = document.getElementById('cmtList');
+  const cnt = document.getElementById('cmtCount');
+  if(!list) return;
+  const arr = await v18GetComments(id);
+  if(cnt) cnt.textContent = String(arr.length);
+  if(!arr.length){ list.innerHTML = '<div class="cmt-empty">No comments yet — be the first.</div>'; return; }
+  const me = v18UserName().toLowerCase();
+  list.innerHTML = arr.map(c=>{
+    const mine = String(c.user||'').toLowerCase() === me;
+    const canDel = mine || (typeof isStaff === 'function' && isStaff());
+    return '<div class="cmt-item">'+
+      (canDel ? '<button class="cmt-del" data-del="'+escapeHtml(c.id)+'" title="Delete comment">&times;</button>' : '')+
+      '<div class="cmt-head"><span class="cmt-user">'+escapeHtml(c.user||'player')+'</span><span class="cmt-when">'+v18When(c.at)+'</span></div>'+
+      '<div class="cmt-body">'+escapeHtml(c.text||'')+'</div></div>';
+  }).join('');
+  list.querySelectorAll('[data-del]').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      const cid = b.getAttribute('data-del');
+      const cur = await v18GetComments(id);
+      const target = cur.find(c=> c.id === cid);
+      if(!target) return;
+      const mine = String(target.user||'').toLowerCase() === v18UserName().toLowerCase();
+      if(!mine && !(typeof isStaff === 'function' && isStaff())) return;
+      if(!confirm('Delete this comment?')) return;
+      await v18SetComments(id, cur.filter(c=> c.id !== cid));
+      v18RenderComments(id);
+      v18RefreshDetailStats(id);
+    });
+  });
+}
+async function v18RefreshDetailStats(id){
+  const st = document.getElementById('detailPlayStats');
+  if(st){
+    const p = await v18GetPlays(id);
+    const c = (await v18GetComments(id)).length;
+    st.textContent = p+' play'+(p===1?'':'s')+' · '+c+' comment'+(c===1?'':'s');
+  }
+  const op = document.getElementById('ownPlays'); if(op) op.textContent = await v18GetPlays(id);
+  const oc = document.getElementById('ownComments'); if(oc) oc.textContent = (await v18GetComments(id)).length;
+}
+async function v18RenderDetailExtras(lvl, isMain){
+  if(!lvl) return;
+  const bar = document.getElementById('detailOwnerBar');
+  const can = !isMain && v18CanManage(lvl);
+  if(bar){
+    bar.style.display = can ? 'block' : 'none';
+    if(can){
+      const sel = document.getElementById('ownDiff');
+      if(sel){
+        sel.value = lvl.diffOverride || 'auto';
+        sel.onchange = async ()=>{
+          const rec = (await sget('level:'+lvl.id, true)) || null;
+          if(!rec){ return; }
+          const v = sel.value;
+          if(v === 'auto') delete rec.diffOverride; else { rec.diffOverride = v; rec.speedMul = V18_DIFF[v].speed; }
+          rec.updatedAt = Date.now();
+          await sset('level:'+lvl.id, rec, true);
+          currentLevel = Object.assign({}, currentLevel, rec);
+          try{ showSaveToast('Difficulty: '+(v==='auto' ? 'auto' : V18_DIFF[v].label)); }catch(e){}
+          try{ renderDetailHero(currentLevel, false); }catch(e){}
+        };
+      }
+      const eb = document.getElementById('ownEditBtn');
+      if(eb) eb.onclick = ()=> v18EditLevel(lvl.id);
+      const db = document.getElementById('ownDelBtn');
+      if(db) db.onclick = async ()=>{
+        if(!confirm('Delete “'+(lvl.name||'this level')+'” for good?\n\nScores, comments and plays for it will be removed.')) return;
+        await v18DeleteLevel(lvl.id);
+        try{ showSaveToast('Level deleted'); }catch(e){}
+        route('mylevels');
+      };
+    }
+  }
+  if(!isMain) v18RefreshDetailStats(lvl.id);
+  v18RenderComments(lvl.id);
+}
+const v18OpenDetail = openDetail;
+openDetail = async function(lvl, isMain){
+  const r = await v18OpenDetail.apply(this, arguments);
+  try{ await v18RenderDetailExtras(lvl, isMain); }catch(e){ console.warn('detail extras', e); }
+  return r;
+};
+
+/* comment composer (bound once) */
+async function v18PostComment(){
+  const msg = document.getElementById('cmtMsg');
+  const ta = document.getElementById('cmtText');
+  const lvl = currentLevel;
+  if(!lvl){ return; }
+  if(!requireAccount('Comments')){ if(msg) msg.textContent = 'Account required to comment.'; return; }
+  const text = (ta.value||'').trim();
+  if(!text){ if(msg){ msg.style.color = '#ff8a9e'; msg.textContent = 'Write something first.'; } return; }
+  const arr = await v18GetComments(lvl.id);
+  arr.unshift({ id:'c'+Date.now()+Math.random().toString(36).slice(2,5), user: v18UserName(), text: text.slice(0,400), at: Date.now() });
+  const ok = await v18SetComments(lvl.id, arr);
+  if(ok){
+    ta.value = '';
+    if(msg){ msg.style.color = '#6dffb0'; msg.textContent = 'Comment posted.'; setTimeout(()=>{ if(msg) msg.textContent=''; }, 2200); }
+    v18RenderComments(lvl.id);
+    v18RefreshDetailStats(lvl.id);
+  } else if(msg){ msg.style.color='#ff8a9e'; msg.textContent = 'Could not post that.'; }
+}
+/* delegated so the composer keeps working if the detail view is re-rendered */
+document.addEventListener('click', (ev)=>{
+  const hit = ev.target && ev.target.closest ? ev.target.closest('#cmtPost') : null;
+  if(!hit) return;
+  ev.preventDefault();
+  v18PostComment();
+}, true);
+
+/* ---------- My Levels screen ---------- */
+async function goMyLevels(){
+  if(!requireAccount('My levels')) return;
+  showView('mylevels');
+  const host = document.getElementById('myLevelList');
+  const stats = document.getElementById('mlStats');
+  if(host) host.innerHTML = '<p style="color:#66708f;">Loading…</p>';
+  let all = [];
+  try{ all = await loadOnlineLevels(); }catch(e){ all = []; }
+  const mine = all.filter(l=> v18CanManage(l));
+  if(stats){
+    let plays = 0, comments = 0, votes = 0, votesN = 0;
+    for(const l of mine){
+      plays += await v18GetPlays(l.id);
+      comments += (await v18GetComments(l.id)).length;
+      if(l.rating && l.rating.count){ votes += (l.rating.avg||0) * l.rating.count; votesN += l.rating.count; }
+    }
+    stats.innerHTML =
+      '<div class="ml-stat"><b>'+mine.length+'</b><span>Levels</span></div>'+
+      '<div class="ml-stat"><b>'+plays+'</b><span>Plays</span></div>'+
+      '<div class="ml-stat"><b>'+comments+'</b><span>Comments</span></div>'+
+      '<div class="ml-stat"><b>'+(votesN ? (votes/votesN).toFixed(1) : '—')+'</b><span>Avg rating</span></div>';
+  }
+  if(!host) return;
+  if(!mine.length){
+    host.innerHTML = '<div class="card" style="text-align:center;"><h3 style="margin:0 0 6px;font-family:Orbitron,sans-serif;letter-spacing:.1em;">No levels yet</h3>'+
+      '<p class="hint" style="margin:0;">Build one in the editor, clear a test run, then hit Publish. Your published stages show up here.</p></div>';
+    return;
+  }
+  const rows = [];
+  for(const l of mine){
+    const d = v18DiffInfo(l);
+    const plays = await v18GetPlays(l.id);
+    const cN = (await v18GetComments(l.id)).length;
+    const row = document.createElement('div');
+    row.className = 'mlrow';
+    row.innerHTML =
+      '<div class="ml-info"><h4>'+escapeHtml(l.name||'Untitled')+'<span class="ml-diff '+d[1]+'">'+d[0]+'</span></h4>'+
+      '<div class="ml-meta">'+(l.keys||[]).length+' keys · '+plays+' play'+(plays===1?'':'s')+' · '+cN+' comment'+(cN===1?'':'s')+
+      ' · '+(l.verified?'verified':'unverified')+'</div></div>'+
+      '<div class="ml-acts">'+
+        '<select class="ml-diffsel">'+
+          '<option value="auto"'+(l.diffOverride?'':' selected')+'>Auto</option>'+
+          '<option value="easy"'+(l.diffOverride==='easy'?' selected':'')+'>Easy</option>'+
+          '<option value="normal"'+(l.diffOverride==='normal'?' selected':'')+'>Normal</option>'+
+          '<option value="hard"'+(l.diffOverride==='hard'?' selected':'')+'>Hard</option>'+
+          '<option value="insane"'+(l.diffOverride==='insane'?' selected':'')+'>Insane</option>'+
+        '</select>'+
+        '<button class="small" data-act="play">Play</button>'+
+        '<button class="small" data-act="open">Comments</button>'+
+        '<button class="small" data-act="edit">Edit</button>'+
+        '<button class="ghost small" data-act="del" style="color:#ff8a9e;border-color:rgba(255,120,140,.45);">Delete</button>'+
+      '</div>';
+    row.querySelector('[data-act="play"]').addEventListener('click', ()=>{ currentLevel = {...l, isMain:false}; startGame(currentLevel); });
+    row.querySelector('[data-act="open"]').addEventListener('click', ()=> openDetail(l, false));
+    row.querySelector('[data-act="edit"]').addEventListener('click', ()=> v18EditLevel(l.id));
+    row.querySelector('[data-act="del"]').addEventListener('click', async ()=>{
+      if(!confirm('Delete “'+(l.name||'this level')+'” for good?\n\nScores, comments and plays for it will be removed.')) return;
+      await v18DeleteLevel(l.id);
+      try{ showSaveToast('Level deleted'); }catch(e){}
+      goMyLevels();
+    });
+    row.querySelector('.ml-diffsel').addEventListener('change', async (ev)=>{
+      const rec = (await sget('level:'+l.id, true)) || null;
+      if(!rec) return;
+      const v = ev.target.value;
+      if(v === 'auto') delete rec.diffOverride; else { rec.diffOverride = v; rec.speedMul = V18_DIFF[v].speed; }
+      rec.updatedAt = Date.now();
+      await sset('level:'+l.id, rec, true);
+      try{ showSaveToast('Difficulty: '+(v==='auto'?'auto':V18_DIFF[v].label)); }catch(e){}
+      goMyLevels();
+    });
+    rows.push(row);
+  }
+  host.innerHTML = '';
+  rows.forEach(r=> host.appendChild(r));
+}
+
+/* route hook */
+const v18Route = route;
+route = async function(name){
+  if(name === 'mylevels'){ return goMyLevels(); }
+  return v18Route.apply(this, arguments);
+};
+
+/* online cards: show plays */
+const v18Card = v6OlCard;
+v6OlCard = function(lvl, scoreCount, featured){
+  let html = v18Card.apply(this, arguments);
+  try{
+    const st = (window._v18Stats||{})[lvl.id];
+    if(st) html = html.replace('<div class="olc-meta">', '<div class="olc-meta"><span>'+st.plays+' play'+(st.plays===1?'':'s')+'</span>');
+  }catch(e){}
+  return html;
+};
+const v18GoOnline = goOnlineLevels;
+goOnlineLevels = async function(){
+  const r = await v18GoOnline.apply(this, arguments);
+  try{
+    const levels = (typeof V6OL !== 'undefined' && V6OL.levels) || [];
+    window._v18Stats = window._v18Stats || {};
+    for(const l of levels){ window._v18Stats[l.id] = { plays: await v18GetPlays(l.id) }; }
+    if(levels.length && typeof v6OlRender === 'function') v6OlRender();
+  }catch(e){ console.warn('online stats', e); }
+  return r;
+};
+
 })();
 </script>
 
