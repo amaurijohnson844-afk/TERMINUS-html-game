@@ -4199,8 +4199,10 @@ body.perf-mid .stage .tile.v6-key .box::after{ animation-duration:4s; }
         <div id="profileSpectors" style="font-size:28px; color:var(--cyan); font-family:Orbitron,sans-serif;">0</div>
         <label class="field">Nemons</label>
         <div id="profileNemons" style="color:var(--gold); font-size:20px;">0</div>
-        <label class="field">Keys hit</label>
+        <label class="field">Keys hit (lifetime)</label>
         <div id="profileKeysHit">0</div>
+        <label class="field">Lifetime accuracy</label>
+        <div id="profileKeysPct">0.0%</div>
         <label class="field">10x combos</label>
         <div id="profileCombo10">0</div>
         <label class="field">Playtime</label>
@@ -4299,6 +4301,7 @@ body.perf-mid .stage .tile.v6-key .box::after{ animation-duration:4s; }
           <div class="hud-stat combo"><div class="l">Combo</div><div class="v" id="pCombo">x0</div></div>
           <div class="hud-stat"><div class="l">Progress</div><div class="v" id="pProgress">0%</div></div>
         </div>
+        <div id="attemptBadge">ATTEMPT <b>1</b></div>
         <div class="health-bar-wrap">
           <div class="label">Integrity</div>
           <div class="health-bar"><i id="healthFill"></i></div>
@@ -4334,10 +4337,14 @@ body.perf-mid .stage .tile.v6-key .box::after{ animation-duration:4s; }
               <div class="gameover-stat"><div class="label">Spector's</div><div class="value" id="finalSpectors">0</div></div>
               <div class="gameover-stat"><div class="label">Max Combo</div><div class="value" id="finalCombo">0x</div></div>
               <div class="gameover-stat"><div class="label">Misses</div><div class="value" id="finalMisses">0</div></div>
+              <div class="gameover-stat"><div class="label">Attempt</div><div class="value" id="finalAttempt">1</div></div>
+              <div class="gameover-stat"><div class="label">Lifetime Keys</div><div class="value" id="finalLifeKeys">0</div></div>
             </div>
+            <div id="goLifetime">LIFETIME · <b>0</b> KEYS HIT · <span class="acc">0.0%</span> ACCURACY</div>
             <div class="spector-award" id="spectorAward"></div>
             <div id="submitMsg" class="okmsg"></div>
             <div class="btnrow">
+              <button class="magenta" id="returnEditorBtn">Return to Editor</button>
               <button class="magenta" id="retryBtn">Retry</button>
               <button class="ghost" id="quitBtn">Menu</button>
             </div>
@@ -4406,6 +4413,13 @@ body.perf-mid .stage .tile.v6-key .box::after{ animation-duration:4s; }
           <div class="gd-top-tools">
             <span class="gd-back" data-go="menu">← Menu</span>
             <span style="font-family:Orbitron,sans-serif;font-size:12px;letter-spacing:2px;color:var(--cyan);">EDITOR</span>
+          </div>
+          <div class="ed-test-result" id="edTestResult">
+            <div class="etr-main"><b id="edTestResultTitle">NO TEST RUN YET</b><span class="sub" id="edTestResultLine">Press Test to check your level</span></div>
+            <div class="etr-btns">
+              <button class="magenta" id="edQuickPublish">Publish</button>
+              <button class="ghost" id="edQuickRetest">Test again</button>
+            </div>
           </div>
           <div class="floor"></div>
           <div class="ed-ground" id="edGround"></div>
@@ -5536,6 +5550,67 @@ body:has(#view-play.active) #v16NetPill{ display:none; }
   border:2px solid #5dfff5; transform:scale(calc(2.2 - 1.2 * var(--kfp,0))); opacity:calc(.25 + .75 * var(--kfp,0)); }
 #edStage.kf-on .editem[data-kft]::after{ content:attr(data-kft); position:absolute; left:50%; top:100%; transform:translate(-50%,4px); font:700 9px Orbitron,sans-serif;
   color:#ff9ff0; background:rgba(6,8,24,.8); padding:2px 5px; border-radius:5px; white-space:nowrap; pointer-events:none; }
+
+/* ===== v17: attempts, lifetime key stats, editor return ===== */
+#view-editor.gd-editor:not(.active){ display:none !important; }
+
+#attemptBadge{
+  position:absolute; top:96px; left:50%; transform:translateX(-50%);
+  z-index:26; font-family:Orbitron,sans-serif; font-weight:900; font-size:11px;
+  letter-spacing:.34em; color:#eafcff; padding:6px 16px 6px 18px; border-radius:999px;
+  background:rgba(6,10,26,.66); border:1px solid rgba(93,255,245,.45);
+  box-shadow:0 0 22px rgba(93,255,245,.28); text-shadow:0 0 12px rgba(93,255,245,.85);
+  pointer-events:none; opacity:0; transition:opacity .25s ease; white-space:nowrap;
+}
+#attemptBadge.show{ opacity:1; }
+#attemptBadge b{ color:#5dfff5; font-size:15px; margin-left:4px; }
+#attemptBadge.pop{ animation:attemptPop .55s cubic-bezier(.2,1.5,.4,1); }
+@keyframes attemptPop{ 0%{ transform:translateX(-50%) scale(.5); opacity:0 } 60%{ transform:translateX(-50%) scale(1.12); opacity:1 } 100%{ transform:translateX(-50%) scale(1) } }
+
+#goLifetime{ margin:12px auto 0; max-width:92%; font:700 10px Orbitron,sans-serif; letter-spacing:.16em; color:#9fb2dd; text-align:center; line-height:1.7; }
+#goLifetime b{ color:#5dfff5; font-weight:900; }
+#goLifetime .acc{ color:#ffd34d; font-weight:900; }
+
+/* results panel: keep buttons reachable on short screens + 3-up stats */
+#gameoverPanel{ align-items:flex-start !important; overflow-y:auto !important; padding:22px 10px !important; }
+#gameoverPanel .gopanel{ margin:auto !important; }
+#gameoverPanel .gameover-stats{ grid-template-columns:repeat(3,1fr) !important; }
+@media (max-width:520px){ #gameoverPanel .gameover-stats{ grid-template-columns:repeat(2,1fr) !important; } }
+
+#returnEditorBtn{ display:none !important; }
+#gameoverPanel.editor-test #returnEditorBtn{ display:inline-block !important; }
+#gameoverPanel.editor-test #quitBtn{ opacity:.85; }
+/* compact results panel on shorter screens so nothing needs scrolling */
+@media (max-height:900px){
+  #gameoverPanel .gopanel{ padding-top:16px !important; padding-bottom:16px !important; }
+  #gameoverPanel .gopanel h2{ font-size:clamp(26px,5.2vw,42px) !important; margin:2px 0 0 !important; }
+  #gameoverPanel .gopanel .bignum{ font-size:clamp(38px,7vw,56px) !important; margin:2px 0 8px !important; }
+  #gameoverPanel .gameover-stat{ padding:8px 6px !important; }
+  #gameoverPanel .gameover-stat .value{ font-size:19px !important; }
+  #gameoverPanel .gameover-stat .label{ font-size:8px !important; letter-spacing:1px !important; }
+  #gameoverPanel #goLifetime{ margin:6px auto 0 !important; font-size:9px !important; }
+  #gameoverPanel .btnrow{ margin-top:12px !important; }
+  #gameoverPanel .btnrow button{ padding:11px 20px !important; min-width:0 !important; font-size:12px !important; }
+  #gameoverPanel .spector-award{ margin-top:8px !important; }
+}
+
+.ed-test-result{
+  position:absolute; left:auto; right:10px; top:10px; width:min(440px,62%); z-index:26; display:none; gap:8px;
+  align-items:center; flex-wrap:wrap; padding:10px 12px; border-radius:14px;
+  background:linear-gradient(135deg, rgba(10,16,40,.94), rgba(22,12,46,.92));
+  border:1px solid rgba(93,255,245,.42);
+  box-shadow:0 10px 40px rgba(0,0,0,.45), 0 0 26px rgba(93,255,245,.16);
+  backdrop-filter:blur(8px);
+}
+.ed-test-result.show{ display:flex; }
+.ed-test-result.pending{ border-color:rgba(255,120,140,.5); box-shadow:0 10px 40px rgba(0,0,0,.45), 0 0 26px rgba(255,90,120,.16); }
+.ed-test-result .etr-main{ flex:1 1 100%; min-width:0; font-family:Orbitron,sans-serif; letter-spacing:.1em; font-size:11px; color:#cfe4ff; line-height:1.6; }
+.ed-test-result .etr-main b{ display:block; font-size:13px; color:#fff; }
+.ed-test-result .etr-main .pct{ color:#5dfff5; font-weight:900; }
+.ed-test-result.pending .etr-main .pct{ color:#ff8a9e; }
+.ed-test-result .etr-main .sub{ display:block; color:#8b93b8; font-size:9px; letter-spacing:.12em; margin-top:2px; white-space:normal; overflow-wrap:anywhere; line-height:1.6; }
+.ed-test-result .etr-btns{ display:flex; gap:6px; flex:0 0 auto; margin-left:auto; }
+.ed-test-result .etr-btns button{ font:800 10px Orbitron,sans-serif !important; letter-spacing:.14em !important; padding:9px 14px !important; border-radius:10px !important; width:auto !important; min-width:0 !important; min-height:0 !important; }
 </style>
 <script>/* TERMINUS ONLINE: paste your Supabase Project URL and anon public key here */
 window.TERMINUS_ONLINE = window.TERMINUS_ONLINE || { url: "https://muegmhunenvtinudaizg.supabase.co", key: "sb_publishable_VwDb9ASCI57CYRbskiwbFw_IwT578AF" };</script>
@@ -5908,7 +5983,7 @@ function applyQualityPreset(q){
 let currentUser = null;
 let currentLevel = null;
 let actx = null;
-let session = { score:0, combo:0, health:100, queue:[], idx:0, activeTile:null, timerHandle:null, ended:false, levelIndex:0, maxCombo:0 };
+let session = { score:0, combo:0, health:100, queue:[], idx:0, activeTile:null, timerHandle:null, ended:false, levelIndex:0, maxCombo:0, attempt:1 };
 
 /* =====================================================================
    TERMINUS v5 — Faction campaign, custom locks, unlock cinematic,
@@ -7847,7 +7922,7 @@ function deepMergeProgress(into, from){
   // stats max
   into.stats = into.stats || {};
   const fs = from.stats || {};
-  ['clears','trapsHit','bestCombo','keysHit','combo10s','playtimeSec'].forEach(k=>{
+  ['clears','trapsHit','bestCombo','keysHit','keysMissed','combo10s','playtimeSec'].forEach(k=>{
     into.stats[k] = Math.max(into.stats[k]||0, fs[k]||0);
   });
   return into;
@@ -7969,8 +8044,9 @@ function getProgress(uname){
   _allDeco.forEach(t=>{ if(!p.unlockedIcons.includes(t)) p.unlockedIcons.push(t); });
   if(!p.achievements) p.achievements = {};
   if(!p.clearedMain) p.clearedMain = {};
-  if(!p.stats) p.stats = { clears:0, trapsHit:0, bestCombo:0, keysHit:0, combo10s:0, playtimeSec:0 };
+  if(!p.stats) p.stats = { clears:0, trapsHit:0, bestCombo:0, keysHit:0, keysMissed:0, combo10s:0, playtimeSec:0 };
   if(p.stats.playtimeSec == null) p.stats.playtimeSec = 0;
+  if(p.stats.keysMissed == null) p.stats.keysMissed = 0;
   if(!p.passcode) p.passcode = makePasscode();
   if(!p.avatar) p.avatar = '';
   return p;
@@ -7990,6 +8066,17 @@ function formatPlaytime(sec){
   if(h>0) return h+'h '+m+'m';
   if(m>0) return m+'m '+s+'s';
   return s+'s';
+}
+function lifetimeKeyStats(p){
+  const st = (p && p.stats) || {};
+  const hit = st.keysHit || 0;
+  const miss = st.keysMissed || 0;
+  const tot = hit + miss;
+  return { hit, miss, tot, acc: tot > 0 ? (hit / tot) * 100 : 0 };
+}
+function lifetimeKeyLine(p){
+  const s2 = lifetimeKeyStats(p);
+  return 'LIFETIME · <b>'+s2.hit.toLocaleString()+'</b> KEYS HIT · <span class="acc">'+s2.acc.toFixed(1)+'%</span> ACCURACY';
 }
 function flushPlaytime(){
   if(!playSessionStart) return;
@@ -9196,7 +9283,12 @@ function goProfile(){
   document.getElementById('profileRole').innerHTML = roleTxt + (currentUser ? ' '+roleBadgeHtml(currentUser.role) : '');
   document.getElementById('profileSpectors').textContent = p.spectors;
   document.getElementById('profileNemons').textContent = p.coins;
-  document.getElementById('profileKeysHit').textContent = p.stats.keysHit||0;
+  document.getElementById('profileKeysHit').textContent = (p.stats.keysHit||0).toLocaleString();
+  {
+    const _ks = lifetimeKeyStats(p);
+    const pkp = document.getElementById('profileKeysPct');
+    if(pkp) pkp.textContent = _ks.acc.toFixed(1)+'% · '+_ks.hit.toLocaleString()+' / '+_ks.tot.toLocaleString()+' keys sliced';
+  }
   document.getElementById('profileCombo10').textContent = p.stats.combo10s||0;
   document.getElementById('profilePlaytime').textContent = formatPlaytime(p.stats.playtimeSec||0);
   document.getElementById('profileClears').textContent = p.stats.clears||0;
@@ -10133,6 +10225,12 @@ document.getElementById('retryBtn').addEventListener('click', ()=>{
   document.getElementById('gameoverPanel').classList.remove('show');
   setTimeout(()=> startGame(currentLevel), 350);
 });
+document.getElementById('returnEditorBtn').addEventListener('click', ()=>{
+  endSessionCleanup();
+  document.getElementById('gameoverPanel').classList.remove('show');
+  document.getElementById('gameoverPanel').classList.remove('editor-test');
+  setTimeout(()=>{ route('editor'); }, 280);
+});
 
 function stopAllGameplayMusic(){
   // Immediate hard-stop of anything that could be playing during a run
@@ -10152,6 +10250,18 @@ function stopAllGameplayMusic(){
   try{ hideNgLevelPlayer(); }catch(e){}
 }
 
+function showAttemptBadge(n){
+  try{
+    let el = document.getElementById('attemptBadge');
+    if(!el){
+      const st = document.getElementById('stage'); if(!st) return;
+      el = document.createElement('div'); el.id = 'attemptBadge'; st.appendChild(el);
+    }
+    el.innerHTML = 'ATTEMPT <b>'+n+'</b>';
+    el.classList.add('show');
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  }catch(e){}
+}
 function endSessionCleanup(){
   clearTimeout(session.timerHandle);
   if(session && session._hbTimer){ try{ clearInterval(session._hbTimer); }catch(e){} session._hbTimer = null; }
@@ -10167,6 +10277,7 @@ function endSessionCleanup(){
     if(pov) pov.classList.remove('show');
   }catch(e){}
   try{ session.paused = false; session.ended = true; }catch(e){}
+  try{ const ab = document.getElementById('attemptBadge'); if(ab) ab.classList.remove('show','pop'); }catch(e){}
 }
 
 function hideNgLevelPlayer(){
@@ -10444,6 +10555,7 @@ function beginPlay(lvl){
     speedMul: (lvl._editorSpeedMul || lvl.speedMul || 1),
     hideBars:false,
     _retries: (window._specterPendingRetries||0),
+    attempt: (window._specterAttempt || 1),
     isEditorTest: !!lvl.isEditorTest
   };
   clearRivals();
@@ -10484,6 +10596,7 @@ function beginPlay(lvl){
     }
   }catch(e){}
   updateHud();
+  showAttemptBadge(session.attempt || 1);
   // 3-2-1-GO then spawn tiles (async without blocking session setup)
   (async ()=>{
     try{ await showCountdown(); }catch(e){}
@@ -10615,6 +10728,16 @@ function startGame(lvl){
     if(window._specterRetries[rid] == null) window._specterRetries[rid] = 0;
   }
   window._specterPendingRetries = window._specterRetries[rid] || 0;
+  // Persistent attempt counter for this level
+  try{
+    if(!window._specterAttempts){
+      window._specterAttempts = JSON.parse(localStorage.getItem(STORAGE_PREFIX+'attempts')||'{}') || {};
+    }
+  }catch(e){ window._specterAttempts = window._specterAttempts || {}; }
+  const _at = window._specterAttempts;
+  _at[rid] = (_at[rid] || 0) + 1;
+  window._specterAttempt = _at[rid];
+  try{ localStorage.setItem(STORAGE_PREFIX+'attempts', JSON.stringify(_at)); }catch(e){}
   if((lvl.isMain || lvl.customCutscene) && lvl.cutscene){
     const cs = document.getElementById('cutscene');
     document.getElementById('cutTitle').textContent = lvl.name;
@@ -10662,6 +10785,8 @@ function updateHud(){
   const pct = Math.floor((done / total) * 100);
   const pp = document.getElementById('pProgress');
   if(pp) pp.textContent = pct + '%';
+  const pa = document.getElementById('pAttempt');
+  if(pa) pa.textContent = session.attempt || 1;
   // Final main level: heartbeat when you're about to clear it
   const isLastMain = currentLevel && currentLevel.isMain && (
     session.isFinal || (typeof currentLevel.levelIndex === 'number' && currentLevel.levelIndex >= MAIN_LEVELS.length - 1)
@@ -11368,6 +11493,7 @@ async function playDeathSlowMotion(){
 }
 async function finishLevel(cleared){
   session.ended = true;
+  try{ const _ab = document.getElementById('attemptBadge'); if(_ab) _ab.classList.remove('show','pop'); }catch(e){}
   try{
     if(currentLevel && currentLevel.isTournament && window._specterRaceStart){
       const ms = Math.round(performance.now() - window._specterRaceStart);
@@ -11402,6 +11528,22 @@ async function finishLevel(cleared){
   document.getElementById('finalCombo').textContent = (session.maxCombo||0)+'x';
   document.getElementById('finalMisses').textContent = session.misses||0;
   document.getElementById('finalKeys').textContent = session.keysHit||0;
+  const faEl = document.getElementById('finalAttempt'); if(faEl) faEl.textContent = String(session.attempt || 1);
+  const goPanelEl = document.getElementById('gameoverPanel');
+  const isEdTest = !!(currentLevel && currentLevel.isEditorTest);
+  if(goPanelEl) goPanelEl.classList.toggle('editor-test', isEdTest);
+  const rBtn = document.getElementById('retryBtn'); if(rBtn) rBtn.textContent = isEdTest ? 'Test Again' : 'Retry';
+  const qBtn = document.getElementById('quitBtn'); if(qBtn) qBtn.textContent = isEdTest ? 'Exit Test' : 'Menu';
+  // Lifetime keys + accuracy shown immediately (before the async score save resolves)
+  try{
+    const _lp = (typeof getProgress === 'function') ? getProgress() : null;
+    const _hit = ((_lp && _lp.stats && _lp.stats.keysHit) || 0) + (session.keysHit || 0);
+    const _miss = ((_lp && _lp.stats && _lp.stats.keysMissed) || 0) + (session.misses || 0);
+    const _acc = (_hit + _miss) > 0 ? (_hit / (_hit + _miss)) * 100 : 0;
+    const _lk = document.getElementById('finalLifeKeys'); if(_lk) _lk.textContent = _hit.toLocaleString();
+    const _gl = document.getElementById('goLifetime');
+    if(_gl) _gl.innerHTML = 'LIFETIME · <b>'+_hit.toLocaleString()+'</b> KEYS HIT · <span class="acc">'+_acc.toFixed(1)+'%</span> ACCURACY';
+  }catch(e){}
   const fn = document.getElementById('finalNemons'); if(fn) fn.textContent = '+'+coinsEst;
   const fr = document.getElementById('finalRetries'); if(fr) fr.textContent = String(retriesNow);
   const fs = document.getElementById('finalSpectors'); if(fs) fs.textContent = spectorsEarned ? ('+'+spectorsEarned) : '0';
@@ -11463,12 +11605,22 @@ async function finishLevel(cleared){
   p.stats.trapsHit = (p.stats.trapsHit||0) + (session.trapsHit||0);
   p.stats.bestCombo = Math.max(p.stats.bestCombo||0, session.maxCombo||0);
   p.stats.keysHit = (p.stats.keysHit||0) + (session.keysHit||0);
+  p.stats.keysMissed = (p.stats.keysMissed||0) + (session.misses||0);
+  try{
+    const lk = document.getElementById('finalLifeKeys'); if(lk) lk.textContent = (p.stats.keysHit||0).toLocaleString();
+    const gl = document.getElementById('goLifetime'); if(gl) gl.innerHTML = lifetimeKeyLine(p);
+  }catch(e){}
   p.stats.combo10s = (p.stats.combo10s||0) + (session.combo10s||0);
   const grant = (id)=>{ if(!p.achievements[id]){ p.achievements[id]=Date.now(); popToast('ACHIEVEMENT'); } };
   if(cleared){
     if(session.isEditorTest || (currentLevel && currentLevel.isEditorTest)){
       edVerified = true;
       try{ updateEdVerifyUI(); }catch(e){}
+      try{
+        const raw = localStorage.getItem(STORAGE_PREFIX+'editor_draft');
+        const dr = raw ? JSON.parse(raw) : null;
+        if(dr){ dr.verified = true; localStorage.setItem(STORAGE_PREFIX+'editor_draft', JSON.stringify(dr)); }
+      }catch(e){}
       try{ showSaveToast('Level verified — you can publish'); }catch(e){}
     }
     grant('first_clear');
@@ -11511,6 +11663,20 @@ async function finishLevel(cleared){
   if((session.maxCombo||0) >= 10) grant('combo10');
   if((session.maxCombo||0) >= 25) grant('combo25');
   setProgress(p);
+  if(currentLevel && currentLevel.isEditorTest){
+    try{
+      const _total = (session.queue && session.queue.length) || 1;
+      const _done = Math.min(_total, session.idx || 0);
+      window._lastEditorTest = {
+        cleared: !!cleared,
+        pct: cleared ? 100 : Math.floor((_done / _total) * 100),
+        keys: session.keysHit||0,
+        misses: session.misses||0,
+        attempt: session.attempt||1,
+        at: Date.now()
+      };
+    }catch(e){}
+  }
 
   msg.textContent = (cleared
     ? ('Cleared! +'+coinsGain+' Nemons. Score saved.')
@@ -11583,6 +11749,24 @@ function markEditorDirty(){
     edVerified = false;
     updateEdVerifyUI();
   }
+  try{
+    const box = document.getElementById('edTestResult');
+    if(box) box.classList.remove('show');
+    if(window._lastEditorTest) window._lastEditorTest.at = 0;
+  }catch(e){}
+}
+
+function updateEditorTestBanner(){
+  const box = document.getElementById('edTestResult');
+  if(!box) return;
+  const t = window._lastEditorTest;
+  if(!t || !t.at){ box.classList.remove('show','pending'); return; }
+  const title = document.getElementById('edTestResultTitle');
+  const line = document.getElementById('edTestResultLine');
+  if(title) title.innerHTML = (t.cleared ? 'TEST CLEARED' : 'TEST RUN') + ' · <span class="pct">'+t.pct+'%</span>';
+  if(line) line.textContent = 'ATTEMPT '+t.attempt+' · '+t.keys+' KEYS · '+t.misses+' MISSES'+(t.cleared ? ' · READY TO PUBLISH' : ' · FIX AND TEST AGAIN');
+  box.classList.add('show');
+  box.classList.toggle('pending', !t.cleared);
 }
 function applyEditorMusicToLevel(lvl){
   if(!lvl) return lvl;
@@ -11831,6 +12015,7 @@ function goEditor(){
   }catch(e){}
   renderEditorBoard();
   renderTriggerList();
+  updateEditorTestBanner();
   document.getElementById('edPropsBody').textContent = 'Click a key or decoration. Drag to move. Use + Add key or the decoration icons.';
   // Auto-save every 1 minute while editor is open
   if(window._edAutoSaveTimer) clearInterval(window._edAutoSaveTimer);
@@ -12125,7 +12310,7 @@ document.getElementById('testLevelBtn').addEventListener('click', ()=>{
   if(edKeys.length === 0){ msg.textContent = 'Place at least one key to test.'; return; }
   const name = document.getElementById('edName').value.trim() || 'Test Level';
   const lvl = buildEditorLevel(name, false);
-  lvl.id = 'test_'+Date.now();
+  lvl.id = 'editor_test';
   lvl.isEditorTest = true;
   // Apply editor speed as base speedMul during play
   lvl._editorSpeedMul = edSpeedMul();
@@ -12171,6 +12356,13 @@ document.getElementById('saveLevelBtn').addEventListener('click', async ()=>{
     msg.style.color = '#ff8a8a';
     msg.textContent = 'Something went wrong saving. Try again.';
   }
+});
+
+document.getElementById('edQuickRetest').addEventListener('click', ()=>{
+  document.getElementById('testLevelBtn').click();
+});
+document.getElementById('edQuickPublish').addEventListener('click', ()=>{
+  document.getElementById('saveLevelBtn').click();
 });
 
 /* ============ admin ============ */
