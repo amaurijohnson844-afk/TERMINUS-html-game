@@ -17638,7 +17638,9 @@ hitTile = function(kdef, tile){
     if(L && kdef && !kdef.fake && session && !session.ended && L.isMain && !L.isEditorTest && (L.isSpecter || (L.levelIndex|0) >= 12)){
       const h = session.health;
       if(h > 0 && h < 100 && h >= before - 0.001){
-        const gain = L.isSpecter ? 2 : 1.5;
+        // Void Dominion (levels 16–19) and TERMINUS (levels 20–23)
+        // restore at least 3 Integrity for every successful key hit.
+        const gain = L.isSpecter ? 2 : ((typeof L.levelIndex === 'number' && L.levelIndex >= 16 && L.levelIndex <= 23) ? 3 : 1.5);
         session.health = Math.min(100, h + gain);
         updateHud();
         v16RegenFx(gain);
