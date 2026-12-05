@@ -21391,6 +21391,2272 @@ window.__TMX_CSS = `
 })();
 
 
+
+/* ===== ASCENSION MODULE (inserted) ===== */
+/* =====================================================================
+   ASCENSION — progression expansion
+   Level 100 cap · 10 rebirths · mastery · titles · daily missions
+   weekly challenges · level medals · hidden achievements · collection book
+   ===================================================================== */
+(function(){
+  'use strict';
+  if(window.__ASC_READY) return;
+  window.__ASC_READY = true;
+
+  const MAX_LEVEL = 100;
+  const MAX_REBIRTHS = 10;
+  const TIER_ORDER = { none:0, bronze:1, silver:2, gold:3, platinum:4 };
+  const TIER_LABEL = { bronze:'BRONZE', silver:'SILVER', gold:'GOLD', platinum:'PLATINUM' };
+  const TIER_COLOR = { bronze:'#d08a4a', silver:'#c8d8ea', gold:'#ffcf5c', platinum:'#7ef3ff' };
+  const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+
+  const safe = v => (typeof escapeHtml === 'function' ? escapeHtml(v) : String(v == null ? '' : v));
+  const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+  /* ---------------- storage ---------------- */
+  function ensure(p){
+    if(!p.asc || typeof p.asc !== 'object') p.asc = {};
+    const a = p.asc;
+    if(typeof a.xp !== 'number' || !isFinite(a.xp)) a.xp = 0;
+    if(typeof a.level !== 'number') a.level = 1;
+    if(typeof a.rebirths !== 'number') a.rebirths = 0;
+    a.rebirths = clamp(a.rebirths, 0, MAX_REBIRTHS);
+    if(!Array.isArray(a.titles)) a.titles = ['slicer'];
+    if(typeof a.title !== 'string') a.title = 'slicer';
+    if(!a.mastery || typeof a.mastery !== 'object') a.mastery = {};
+    if(!a.medals || typeof a.medals !== 'object') a.medals = {};
+    if(!a.secrets || typeof a.secrets !== 'object') a.secrets = {};
+    if(!a.claims || typeof a.claims !== 'object') a.claims = {};
+    if(!a.stats || typeof a.stats !== 'object') a.stats = {};
+    const st = a.stats;
+    ['runs','clears','fails','keys','nemons','ranksA','sRanks','perfects','dailies','weeklies','stages'].forEach(k=>{
+      if(typeof st[k] !== 'number') st[k] = 0;
+    });
+    ['combo','bestScore','maxHold'].forEach(k=>{ if(typeof st[k] !== 'number') st[k] = 0; });
+    const dk = (typeof utcDayKey === 'function') ? utcDayKey() : '1970-01-01';
+    if(!a.daily || a.daily.key !== dk) a.daily = { key:dk, picked:[], stats:{}, claims:{} };
+    if(!a.daily.stats) a.daily.stats = {};
+    if(!a.daily.claims) a.daily.claims = {};
+    if(!Array.isArray(a.daily.picked) || !a.daily.picked.length) a.daily.picked = pickIds(DAILY_POOL, 3, 'daily:'+dk);
+    const wk = (typeof utcWeekKey === 'function') ? utcWeekKey() : '1970W01';
+    if(!a.weekly || a.weekly.key !== wk) a.weekly = { key:wk, picked:[], stats:{}, claims:{} };
+    if(!a.weekly.stats) a.weekly.stats = {};
+    if(!a.weekly.claims) a.weekly.claims = {};
+    if(!Array.isArray(a.weekly.picked) || !a.weekly.picked.length) a.weekly.picked = pickIds(WEEKLY_POOL, 4, 'weekly:'+wk);
+    if(!a.collectClaimed || typeof a.collectClaimed !== 'object') a.collectClaimed = {};
+    return a;
+  }
+  function A(){
+    const p = getProgress();
+    const a = ensure(p);
+    const der = levelInfo(a.xp);
+    a.level = der.level;
+    return { p, a, der };
+  }
+  function save(p){ try{ saveProgress(p); }catch(e){ console.warn('[asc] save', e); } }
+
+  /* ---------------- level curve ---------------- */
+  function xpNeed(l){ return Math.round(90 + l * 10); }
+  function levelInfo(xp){
+    let l = 1, rest = Math.max(0, xp | 0);
+    while(l < MAX_LEVEL && rest >= xpNeed(l)){ rest -= xpNeed(l); l++; }
+    const need = l >= MAX_LEVEL ? 0 : xpNeed(l);
+    return { level:l, into: l >= MAX_LEVEL ? 1 : rest, need: need || 1, pct: l >= MAX_LEVEL ? 100 : (rest / need) * 100 };
+  }
+  function xpMul(a){ return 1 + 0.1 * (a.rebirths || 0); }
+
+  /* ---------------- pseudo random ---------------- */
+  function seedOf(str){
+    let h = 2166136261 >>> 0;
+    const s = String(str);
+    for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h >>> 0;
+  }
+  function rngOf(seed){
+    let s = seed >>> 0;
+    return function(){ s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  function pickIds(pool, n, key){
+    const r = rngOf(seedOf(key));
+    const arr = pool.slice(), out = [];
+    while(out.length < n && arr.length){ out.push(arr.splice(Math.floor(r()*arr.length),1)[0].id); }
+    return out;
+  }
+
+  /* ---------------- missions ---------------- */
+  const DAILY_POOL = [
+    { id:'d_clear',   name:'Clean Sweep',    desc:'Clear 3 runs',                         metric:'clears',    target:3,    mode:'sum', xp:150, coins:80 },
+    { id:'d_keys',    name:'Key Bearer',     desc:'Hit 180 keys',                         metric:'keys',      target:180,  mode:'sum', xp:150, coins:80 },
+    { id:'d_combo',   name:'Combo Starter',  desc:'Reach a 15x combo',                    metric:'combo',     target:15,   mode:'max', xp:150, coins:80 },
+    { id:'d_combo25', name:'Combo Fiend',    desc:'Reach a 25x combo',                    metric:'combo',     target:25,   mode:'max', xp:190, coins:110 },
+    { id:'d_nemons',  name:'Nemons In',      desc:'Earn 250 Nemons',                      metric:'nemons',    target:250,  mode:'sum', xp:150, coins:60 },
+    { id:'d_rank',    name:'Rank Hunter',    desc:'Finish 2 runs at A rank or better',    metric:'ranksA',    target:2,    mode:'sum', xp:190, coins:100 },
+    { id:'d_daily',   name:'Daily Duty',     desc:'Clear today\'s daily challenge',       metric:'dailies',   target:1,    mode:'sum', xp:220, coins:120 },
+    { id:'d_stage',   name:'Fresh Ground',   desc:'Clear 2 campaign stages',              metric:'stages',    target:2,    mode:'sum', xp:170, coins:90 },
+    { id:'d_score',   name:'Score Spike',    desc:'Score 6,000 in one run',               metric:'bestScore', target:6000, mode:'max', xp:190, coins:100 },
+    { id:'d_runs',    name:'Warm Up',        desc:'Play 4 runs',                          metric:'runs',      target:4,    mode:'sum', xp:130, coins:70 },
+    { id:'d_perfect', name:'No Miss',        desc:'Clear a run without a miss',           metric:'perfects',  target:1,    mode:'sum', xp:240, coins:140 },
+    { id:'d_srank',   name:'Slicer Supreme', desc:'Earn an S rank',                       metric:'sRanks',    target:1,    mode:'sum', xp:240, coins:140 }
+  ];
+  const WEEKLY_POOL = [
+    { id:'w_runs',    name:'Marathon',        desc:'Clear 15 runs',                        metric:'clears',    target:15,    mode:'sum', xp:420, coins:260 },
+    { id:'w_keys',    name:'Thousand Keys',   desc:'Hit 1,000 keys',                       metric:'keys',      target:1000,  mode:'sum', xp:460, coins:280 },
+    { id:'w_srank',   name:'Perfectionist',   desc:'Earn 5 S ranks',                       metric:'sRanks',    target:5,     mode:'sum', xp:620, coins:400 },
+    { id:'w_daily',   name:'Daily Routine',   desc:'Clear 3 daily challenges',             metric:'dailies',   target:3,     mode:'sum', xp:560, coins:340 },
+    { id:'w_weekly',  name:'Weekly Trial',    desc:'Clear the weekly challenge',           metric:'weeklies',  target:1,     mode:'sum', xp:700, coins:450 },
+    { id:'w_score',   name:'High Roller',     desc:'Score 12,000 in one run',              metric:'bestScore', target:12000, mode:'max', xp:560, coins:340 },
+    { id:'w_combo',   name:'Chain Reaction',  desc:'Reach a 40x combo',                    metric:'combo',     target:40,    mode:'max', xp:620, coins:380 },
+    { id:'w_perfect', name:'Untouchable',     desc:'Clear 3 runs with no misses',          metric:'perfects',  target:3,     mode:'sum', xp:660, coins:420 },
+    { id:'w_stage',   name:'Campaign Sweep',  desc:'Clear 5 campaign stages',              metric:'stages',    target:5,     mode:'sum', xp:480, coins:300 }
+  ];
+  const POOL_ALL = DAILY_POOL.concat(WEEKLY_POOL);
+  const byId = {};
+  POOL_ALL.forEach(m=>{ byId[m.id] = m; });
+
+  function missionState(m, stats, claims){
+    const raw = Math.max(0, stats[m.metric] || 0);
+    const prog = m.mode === 'max' ? Math.min(raw, m.target) : Math.min(raw, m.target);
+    return { raw, prog, done: raw >= m.target, claimed: !!claims[m.id] };
+  }
+
+  /* ---------------- titles ---------------- */
+  function medalCounts(a){
+    const c = { bronze:0, silver:0, gold:0, platinum:0, total:0 };
+    Object.keys(a.medals || {}).forEach(k=>{
+      const t = a.medals[k];
+      if(TIER_ORDER[t]){ c[t]++; c.total++; }
+    });
+    return c;
+  }
+  function masteryTotals(a){
+    let levels = 0, done = 0;
+    (typeof MAIN_LEVELS !== 'undefined' ? MAIN_LEVELS : []).forEach(l=>{
+      const lv = masteryLevel(a.mastery[l.id] || 0);
+      levels += lv; if(lv >= 10) done++;
+    });
+    return { levels, done };
+  }
+  function collectionStats(p){
+    const cats = collectionCats(p);
+    let owned = 0, total = 0;
+    cats.forEach(c=>{ owned += c.owned; total += c.total; });
+    return { owned, total, pct: total ? (owned/total)*100 : 0, cats };
+  }
+  function hiddenList(a){
+    return HIDDEN.map(h=>({ h, got: !!a.secrets[h.id] }));
+  }
+
+  const TITLES = [
+    { id:'slicer',      name:'Slicer',          desc:'Everyone starts somewhere.',                 test:()=>true },
+    { id:'firstblood',  name:'First Blood',     desc:'Clear any level.',                            test:(p,a)=> (a.stats.clears||0) >= 1 },
+    { id:'combo10',     name:'Combo Killer',    desc:'Reach a 10x combo.',                          test:(p,a)=> (a.stats.combo||0) >= 10 },
+    { id:'combo50',     name:'Neon God',        desc:'Reach a 50x combo.',                          test:(p,a)=> (a.stats.combo||0) >= 50 },
+    { id:'flawless',    name:'Flawless',        desc:'Clear a run with zero misses.',               test:(p,a)=> (a.stats.perfects||0) >= 1 },
+    { id:'pathfinder',  name:'Pathfinder',      desc:'Clear 10 campaign stages.',                   test:(p,a)=> Object.keys(p.clearedMain||{}).length >= 10 },
+    { id:'terminus',    name:'TERMINUS',        desc:'Clear every campaign stage.',                 test:(p,a)=> { const L = (typeof MAIN_LEVELS!=='undefined'?MAIN_LEVELS:[]); return L.length>0 && L.every(l=>p.clearedMain && p.clearedMain[l.id]); } },
+    { id:'master1',     name:'Master of One',   desc:'Max mastery on a single stage.',              test:(p,a)=> masteryTotals(a).done >= 1 },
+    { id:'grandmaster', name:'Grandmaster',     desc:'Earn 50 total mastery levels.',               test:(p,a)=> masteryTotals(a).levels >= 50 },
+    { id:'collector',   name:'Collector',       desc:'Fill 50% of the collection book.',            test:(p,a)=> collectionStats(p).pct >= 50 },
+    { id:'curator',     name:'Curator',         desc:'Complete the collection book.',               test:(p,a)=> collectionStats(p).pct >= 100 },
+    { id:'reborn',      name:'Reborn',          desc:'Rebirth once.',                               test:(p,a)=> (a.rebirths||0) >= 1 },
+    { id:'ascendant',   name:'Ascendant',       desc:'Rebirth 5 times.',                            test:(p,a)=> (a.rebirths||0) >= 5 },
+    { id:'transcend',   name:'Transcendent',    desc:'Rebirth 10 times.',                           test:(p,a)=> (a.rebirths||0) >= 10 },
+    { id:'centurion',   name:'Centurion',       desc:'Reach level 100.',                            test:(p,a)=> levelInfo(a.xp).level >= 100 },
+    { id:'medalist',    name:'Medalist',        desc:'Earn 10 gold medals or better.',              test:(p,a)=> { const c = medalCounts(a); return c.gold + c.platinum >= 10; } },
+    { id:'platinum',    name:'Platinum Elite',  desc:'Earn 10 platinum medals.',                    test:(p,a)=> medalCounts(a).platinum >= 10 },
+    { id:'weekly3',     name:'Weekly Warrior',  desc:'Finish 3 weekly challenges.',                 test:(p,a)=> (a.stats.weeklies||0) >= 3 },
+    { id:'daily25',     name:'Daily Devotion',  desc:'Claim 25 daily missions.',                    test:(p,a)=> (a.stats.dailies||0) >= 25 },
+    { id:'ghost',       name:'Ghost Hunter',    desc:'Find every hidden achievement.',              test:(p,a)=> HIDDEN.every(h=>a.secrets[h.id]) }
+  ];
+  const TITLE_BY_ID = {};
+  TITLES.forEach(t=>{ TITLE_BY_ID[t.id] = t; });
+
+  /* ---------------- hidden achievements ---------------- */
+  const HIDDEN = [
+    { id:'h_night',    name:'Night Shift',      desc:'Finish a run between 2 and 4 AM.',            test:(r,p,a)=> { const h = new Date().getHours(); return h>=2 && h<4; } },
+    { id:'h_onelife',  name:'By A Thread',      desc:'Clear a run with almost no integrity left.',  test:(r,p,a)=> r.cleared && r.health != null && r.health <= 15 },
+    { id:'h_perfects', name:'Perfect Execution',desc:'Earn an S rank with zero misses.',            test:(r,p,a)=> r.cleared && r.rank === 'S' && r.misses === 0 },
+    { id:'h_combo60',  name:'Sixty Chain',      desc:'Reach a 60x combo in one run.',               test:(r)=> (r.combo||0) >= 60 },
+    { id:'h_fail10',   name:'Persistent',       desc:'Fail 10 runs. Keep going.',                   test:(r,p,a)=> (a.stats.fails||0) >= 10 },
+    { id:'h_rebirth',  name:'Second Life',      desc:'Rebirth for the first time.',                 test:(r,p,a)=> (a.rebirths||0) >= 1 },
+    { id:'h_max',      name:'The Summit',       desc:'Reach level 100.',                            test:(r,p,a)=> levelInfo(a.xp).level >= 100 },
+    { id:'h_plat10',   name:'Museum Piece',     desc:'Earn 10 platinum medals.',                    test:(r,p,a)=> medalCounts(a).platinum >= 10 },
+    { id:'h_rich',     name:'Nemons Hoard',     desc:'Hold 15,000 Nemons at once.',                 test:(r,p,a)=> (p.coins||0) >= 15000 || (a.stats.maxHold||0) >= 15000 },
+    { id:'h_allmain',  name:'Campaign Cleared', desc:'Clear every campaign stage.',                 test:(r,p,a)=> { const L=(typeof MAIN_LEVELS!=='undefined'?MAIN_LEVELS:[]); return L.length>0 && L.every(l=>p.clearedMain && p.clearedMain[l.id]); } },
+    { id:'h_daily7',   name:'Ritual',           desc:'Claim 7 daily missions.',                     test:(r,p,a)=> (a.stats.dailies||0) >= 7 },
+    { id:'h_collect75',name:'Hoarder',          desc:'Fill 75% of the collection book.',            test:(r,p,a)=> collectionStats(p).pct >= 75 }
+  ];
+  const HIDDEN_BY_ID = {};
+  HIDDEN.forEach(h=>{ HIDDEN_BY_ID[h.id] = h; });
+
+  /* ---------------- mastery ---------------- */
+  function masteryTotalFor(lv){ return 120 * lv * (lv + 1) / 2; }
+  function masteryLevel(xp){
+    let lv = 0;
+    while(lv < 10 && xp >= masteryTotalFor(lv + 1)) lv++;
+    return lv;
+  }
+
+  /* ---------------- collection ---------------- */
+  function collectionCats(p){
+    const cat = (key, label, src, ownedArr) => {
+      const items = (src || []).map(i=>({ id:i.id, name:i.name || i.id }));
+      const own = ownedArr || [];
+      const got = items.filter(i=>own.indexOf(i.id) >= 0).length;
+      return { key, label, items: items.map(i=>({ id:i.id, name:i.name, got: own.indexOf(i.id)>=0 })), owned: got, total: items.length };
+    };
+    const cats = [
+      cat('styles','Slice Styles', (typeof SLICE_STYLES!=='undefined'?SLICE_STYLES:[]), p.ownedStyles),
+      cat('idles','Idle Anims', (typeof IDLE_ANIMS!=='undefined'?IDLE_ANIMS:[]), p.ownedIdles),
+      cat('swords','Blades', (typeof SWORDS!=='undefined'?SWORDS:[]), p.ownedSwords),
+      cat('hats','Hats', (typeof HATS!=='undefined'?HATS:[]), p.ownedHats),
+      cat('acc','Accessories', (typeof ACCESSORIES!=='undefined'?ACCESSORIES:[]), p.ownedAcc),
+      cat('faces','Faces', (typeof FACES!=='undefined'?FACES:[]), p.ownedFaces),
+      cat('keys','Key Types', (typeof KEY_TYPES!=='undefined'?KEY_TYPES:[]), p.ownedKeyTypes)
+    ];
+    const levels = (typeof MAIN_LEVELS!=='undefined'?MAIN_LEVELS:[]).map(l=>{
+      const t = (p.asc && p.asc.medals && p.asc.medals[l.id]) || 'none';
+      return { id:l.id, name:l.name, tier:t, got: TIER_ORDER[t] >= 1 };
+    });
+    cats.push({ key:'levels', label:'Stages Medaled', items:levels, owned: levels.filter(l=>l.got).length, total: levels.length });
+    return cats;
+  }
+
+  /* ---------------- notifications ---------------- */
+  function note(text, kind){
+    try{
+      if(typeof popToast === 'function'){ popToast(text); return; }
+    }catch(e){}
+    console.log('[asc]', text);
+  }
+  function unlockSecret(id, pRef, aRef){
+    const ctx = (pRef && aRef) ? { p:pRef, a:aRef } : A();
+    if(ctx.a.secrets[id]) return false;
+    ctx.a.secrets[id] = Date.now();
+    save(ctx.p);
+    const h = HIDDEN_BY_ID[id];
+    if(h) note('HIDDEN ACHIEVEMENT · ' + h.name);
+    return true;
+  }
+
+  /* ---------------- progression core ---------------- */
+  function gainXp(p, a, amount){
+    const before = levelInfo(a.xp);
+    a.xp = Math.max(0, a.xp + Math.round(amount * xpMul(a)));
+    const after = levelInfo(a.xp);
+    a.level = after.level;
+    if(after.level > before.level){
+      const gained = after.level - before.level;
+      p.coins = (p.coins || 0) + 120 * gained;
+      note('LEVEL ' + after.level + ' · +' + (120 * gained) + ' NEMONS');
+      if(after.level >= MAX_LEVEL && before.level < MAX_LEVEL) setTimeout(()=>note('MAX LEVEL · REBIRTH READY'), 1400);
+      try{ if(typeof SFX === 'object' && SFX && SFX.level) SFX.level(); }catch(e){}
+    }
+    return after;
+  }
+  function gainMastery(p, a, levelId, amount, levelName){
+    if(!levelId) return;
+    const before = masteryLevel(a.mastery[levelId] || 0);
+    a.mastery[levelId] = Math.max(0, (a.mastery[levelId] || 0) + Math.round(amount));
+    const after = masteryLevel(a.mastery[levelId]);
+    if(after > before){
+      p.coins = (p.coins || 0) + 100 * after;
+      note('MASTERY ' + after + ' · ' + (levelName || 'STAGE'));
+    }
+  }
+  function bestTier(a, id, tier){
+    const cur = a.medals[id] || 'none';
+    if(TIER_ORDER[tier] > TIER_ORDER[cur]){ a.medals[id] = tier; return true; }
+    return false;
+  }
+
+  function bumpStats(daily, weekly, delta){
+    const sums = ['runs','clears','fails','keys','nemons','ranksA','sRanks','perfects','dailies','weeklies','stages'];
+    const maxes = ['combo','bestScore'];
+    const apply = (obj) => {
+      sums.forEach(k=>{ if(delta[k]) obj[k] = (obj[k] || 0) + delta[k]; });
+      maxes.forEach(k=>{ if(delta[k] != null) obj[k] = Math.max(obj[k] || 0, delta[k]); });
+    };
+    apply(daily.stats);
+    apply(weekly.stats);
+  }
+
+  /* Finish hook: called after every run settles */
+  function onFinish(run){
+    const { p, a } = A();
+    const delta = {
+      runs: 1,
+      clears: run.cleared ? 1 : 0,
+      fails: run.cleared ? 0 : 1,
+      keys: Math.max(0, run.keys || 0),
+      nemons: Math.max(0, run.coinGain || 0),
+      ranksA: (run.rank === 'S' || run.rank === 'A') ? 1 : 0,
+      sRanks: run.rank === 'S' ? 1 : 0,
+      perfects: (run.cleared && run.misses === 0) ? 1 : 0,
+      dailies: (run.cleared && run.isDaily) ? 1 : 0,
+      weeklies: (run.cleared && run.isWeekly) ? 1 : 0,
+      stages: (run.cleared && run.isMain && run.firstClear) ? 1 : 0,
+      combo: run.combo || 0,
+      bestScore: run.score || 0
+    };
+    bumpStats(a.daily, a.weekly, delta);
+    bumpStats({ stats: a.stats }, { stats: {} }, delta);
+    a.stats.maxHold = Math.max(a.stats.maxHold || 0, p.coins || 0);
+
+    // XP
+    let xpGain = 0;
+    if(run.cleared){
+      const rankBonus = run.rank === 'S' ? 70 : run.rank === 'A' ? 45 : run.rank === 'B' ? 25 : 10;
+      xpGain = 110 + Math.floor((run.score || 0) / 28) + rankBonus + (run.misses === 0 ? 25 : 0);
+    } else {
+      xpGain = 30 + Math.floor((run.score || 0) / 80);
+    }
+    gainXp(p, a, xpGain);
+
+    // Mastery (campaign stages only)
+    if(run.cleared && run.isMain && run.id){
+      const rankBonus = run.rank === 'S' ? 120 : run.rank === 'A' ? 80 : run.rank === 'B' ? 40 : 10;
+      const mGain = 120 + rankBonus + (run.misses === 0 ? 40 : 0) + (run.firstClear ? 60 : 0);
+      gainMastery(p, a, run.id, mGain, run.name);
+    }
+
+    // Medals
+    if(run.cleared && run.id){
+      let tier;
+      if(run.isMain && run.rank){
+        tier = run.rank === 'S' ? (run.misses === 0 ? 'platinum' : 'gold')
+             : run.rank === 'A' ? 'gold'
+             : run.rank === 'B' ? 'silver' : 'bronze';
+      } else {
+        tier = run.misses === 0 ? 'platinum' : run.misses <= 2 ? 'gold' : run.misses <= 6 ? 'silver' : 'bronze';
+      }
+      if(bestTier(a, run.id, tier)) note(TIER_LABEL[tier] + ' MEDAL · ' + (run.name || 'STAGE'));
+    }
+
+    // Hidden achievements
+    HIDDEN.forEach(h=>{
+      if(a.secrets[h.id]) return;
+      let ok = false;
+      try{ ok = !!h.test(run, p, a); }catch(e){}
+      if(ok) unlockSecret(h.id, p, a);
+    });
+
+    checkTitles(p, a);
+    save(p);
+    sync();
+    return { xp: xpGain };
+  }
+
+  function checkTitles(p, a){
+    let changed = false;
+    TITLES.forEach(t=>{
+      if(a.titles.indexOf(t.id) >= 0) return;
+      let ok = false;
+      try{ ok = !!t.test(p, a); }catch(e){}
+      if(ok){
+        a.titles.push(t.id);
+        changed = true;
+        note('TITLE UNLOCKED · ' + t.name);
+      }
+    });
+    return changed;
+  }
+
+  /* Finish the campaign reset */
+  function rebirth(){
+    const { p, a } = A();
+    if(a.rebirths >= MAX_REBIRTHS) return { ok:false, msg:'Rebirth limit reached (' + MAX_REBIRTHS + ').' };
+    if(levelInfo(a.xp).level < MAX_LEVEL) return { ok:false, msg:'Reach level ' + MAX_LEVEL + ' first.' };
+    const next = a.rebirths + 1;
+    const grant = 2500 * next;
+    a.rebirths = next;
+    a.xp = 0;
+    a.level = 1;
+    p.coins = (p.coins || 0) + grant;
+    checkTitles(p, a);
+    HIDDEN.forEach(h=>{ if(!a.secrets[h.id]){ try{ if(h.test({}, p, a)) unlockSecret(h.id, p, a); }catch(e){} } });
+    save(p);
+    note('REBIRTH ' + next + ' · +' + grant + ' NEMONS');
+    sync();
+    return { ok:true, msg:'Rebirth ' + next + ' complete. All stage clears, medals, mastery and cosmetics kept.' };
+  }
+
+  /* ---------------- claim handlers ---------------- */
+  function claimDaily(id){
+    const { p, a } = A();
+    const m = byId[id];
+    if(!m || a.daily.picked.indexOf(id) < 0) return;
+    const st = missionState(m, a.daily.stats, a.daily.claims);
+    if(!st.done || st.claimed) return;
+    a.daily.claims[id] = Date.now();
+    a.stats.dailies = (a.stats.dailies || 0) + 1;
+    p.coins = (p.coins || 0) + (m.coins || 0);
+    gainXp(p, a, m.xp || 0);
+    checkTitles(p, a);
+    save(p);
+    note('MISSION COMPLETE · +' + m.xp + ' XP · +' + m.coins + ' NEMONS');
+    render();
+  }
+  function claimWeekly(id){
+    const { p, a } = A();
+    const m = byId[id];
+    if(!m || a.weekly.picked.indexOf(id) < 0) return;
+    const st = missionState(m, a.weekly.stats, a.weekly.claims);
+    if(!st.done || st.claimed) return;
+    a.weekly.claims[id] = Date.now();
+    a.stats.weeklies = (a.stats.weeklies || 0) + 1;
+    p.coins = (p.coins || 0) + (m.coins || 0);
+    gainXp(p, a, m.xp || 0);
+    checkTitles(p, a);
+    save(p);
+    note('WEEKLY COMPLETE · +' + m.xp + ' XP · +' + m.coins + ' NEMONS');
+    render();
+  }
+  function claimCollection(pct){
+    const { p, a } = A();
+    const c = collectionStats(p);
+    if(c.pct < pct) return;
+    if(a.collectClaimed[String(pct)]) return;
+    a.collectClaimed[String(pct)] = Date.now();
+    const reward = pct >= 100 ? { xp:1500, coins:2500 } : pct >= 75 ? { xp:900, coins:1200 } : pct >= 50 ? { xp:600, coins:700 } : { xp:300, coins:350 };
+    p.coins = (p.coins || 0) + reward.coins;
+    gainXp(p, a, reward.xp);
+    save(p);
+    note('COLLECTION ' + pct + '% · +' + reward.xp + ' XP · +' + reward.coins + ' NEMONS');
+    render();
+  }
+  function equipTitle(id){
+    const { p, a } = A();
+    if(a.titles.indexOf(id) < 0) return;
+    a.title = id;
+    save(p);
+    sync();
+    render();
+  }
+
+  /* ---------------- view ---------------- */
+  const TABS = [
+    ['overview','Overview'], ['prestige','Prestige'], ['mastery','Mastery'], ['missions','Daily Missions'],
+    ['weekly','Weekly'], ['medals','Medals'], ['titles','Titles'], ['collection','Collection'], ['secrets','Secrets'],
+    ['arena','Arena'], ['factions','Factions'], ['skills','Skills'], ['season','Season'], ['records','Records']
+  ];
+  if(typeof isOwner === 'function' && isOwner()) TABS.push(['owner','Owner']);
+  let currentTab = 'overview';
+
+  const CSS = `
+#view-ascension{padding:0 0 70px;position:relative}
+#view-ascension:before{content:'';position:absolute;inset:0 0 auto 0;height:520px;pointer-events:none;
+  background:
+    radial-gradient(900px 320px at 12% -10%,rgba(99,230,255,.14),transparent 70%),
+    radial-gradient(760px 300px at 88% -18%,rgba(157,123,255,.16),transparent 70%);}
+.asc-wrap{max-width:1200px;margin:0 auto;padding:16px 18px 0;position:relative}
+.asc-topline{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.asc-exit{cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-family:Orbitron,sans-serif;
+  font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#a8b8dc;border:1px solid rgba(130,160,230,.28);
+  background:rgba(255,255,255,.03);border-radius:999px;padding:8px 14px;transition:.18s}
+.asc-exit:hover{color:#eaf8ff;border-color:rgba(120,230,255,.6);background:rgba(80,200,255,.12);
+  box-shadow:0 0 22px rgba(90,200,255,.22)}
+.asc-exit svg{width:11px;height:11px}
+.asc-crumb{font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:.28em;color:#5f6f96;text-transform:uppercase}
+.asc-crumb b{color:#8fa6d6;font-weight:400}
+.asc-sync{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-family:Orbitron,sans-serif;
+  font-size:9px;letter-spacing:.24em;color:#5fd8c0;text-transform:uppercase}
+.asc-sync i{width:6px;height:6px;border-radius:50%;background:#4ff0b0;box-shadow:0 0 12px #4ff0b0;animation:ascPulse 2.4s ease-in-out infinite}
+@keyframes ascPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
+
+/* ---------- hero ---------- */
+.asc-hero{position:relative;display:flex;gap:26px;align-items:center;flex-wrap:wrap;
+  padding:22px 24px;border-radius:24px;overflow:hidden;
+  background:
+    radial-gradient(700px 260px at 0% 0%,rgba(99,230,255,.14),transparent 62%),
+    radial-gradient(560px 260px at 100% 120%,rgba(157,123,255,.18),transparent 64%),
+    linear-gradient(160deg,rgba(20,25,44,.96),rgba(9,12,24,.98));
+  border:1px solid rgba(130,160,230,.24);
+  box-shadow:0 30px 70px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06)}
+.asc-hero:after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(120,170,255,.06) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(120,170,255,.06) 1px,transparent 1px);
+  background-size:34px 34px;
+  mask-image:radial-gradient(120% 100% at 50% 0%,#000 20%,transparent 78%);
+  -webkit-mask-image:radial-gradient(120% 100% at 50% 0%,#000 20%,transparent 78%)}
+.asc-hex{position:relative;z-index:1;width:122px;height:138px;flex:0 0 122px;display:flex;align-items:center;justify-content:center}
+.asc-hexring{position:absolute;inset:-6px;border-radius:50%;
+  background:conic-gradient(from 0deg,#63e6ff,#9d7bff,#ff5ae8,#63e6ff);
+  filter:blur(14px);opacity:.55;animation:ascSpin 12s linear infinite}
+@keyframes ascSpin{to{transform:rotate(360deg)}}
+.asc-hexinner{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  clip-path:polygon(50% 2%,97% 26%,97% 74%,50% 98%,3% 74%,3% 26%);
+  background:linear-gradient(165deg,#1b2544 0%,#0a0f1e 55%,#111a30 100%);
+  box-shadow:inset 0 0 40px rgba(99,230,255,.14)}
+.asc-hexinner:before{content:'';position:absolute;inset:0;clip-path:polygon(50% 2%,97% 26%,97% 74%,50% 98%,3% 74%,3% 26%);
+  background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 42%);mix-blend-mode:overlay}
+.asc-hexinner b{font-family:Orbitron,sans-serif;font-size:42px;line-height:1;color:#f4fbff;
+  text-shadow:0 0 26px rgba(99,230,255,.55)}
+.asc-hexinner span{font-family:Orbitron,sans-serif;font-size:9px;letter-spacing:.28em;color:#7fd8ff;margin-top:8px}
+.asc-head{flex:1 1 320px;min-width:250px;position:relative;z-index:2}
+.asc-eyebrow{display:flex;align-items:center;gap:9px;font-family:Orbitron,sans-serif;font-size:9px;
+  letter-spacing:.34em;color:#7f8fbd;text-transform:uppercase;margin-bottom:8px}
+.asc-eyebrow:before{content:'';width:22px;height:1px;background:linear-gradient(90deg,#63e6ff,transparent)}
+.asc-head h1{font-family:Orbitron,sans-serif;font-size:36px;line-height:1;letter-spacing:.16em;margin:0 0 12px;
+  color:#f2f8ff;text-shadow:0 0 40px rgba(110,200,255,.45),0 0 90px rgba(157,123,255,.25)}
+.asc-plate{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.asc-titlechip{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.18em;font-family:Orbitron,sans-serif;
+  color:#9fe9ff;border:1px solid rgba(120,230,255,.35);background:linear-gradient(90deg,rgba(60,200,255,.14),rgba(157,123,255,.08));
+  border-radius:999px;padding:6px 14px;text-transform:uppercase}
+.asc-titlechip.star{color:#ffd98a;border-color:rgba(255,210,120,.42);
+  background:linear-gradient(90deg,rgba(255,190,80,.16),rgba(255,120,220,.08))}
+.asc-stars{display:flex;gap:4px;align-items:center}
+.asc-stars i{width:9px;height:9px;transform:rotate(45deg);background:rgba(255,255,255,.12);border-radius:1px}
+.asc-stars i.on{background:linear-gradient(140deg,#ffe9a8,#ffb545);box-shadow:0 0 12px rgba(255,190,90,.7)}
+.asc-xp{position:relative;height:14px;border-radius:999px;background:rgba(6,10,20,.85);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.7),0 0 0 1px rgba(130,170,255,.14);overflow:hidden}
+.asc-xpfill{position:absolute;inset:0 auto 0 0;border-radius:999px;
+  background:linear-gradient(90deg,#4fd8ff,#8f8bff 55%,#ff7ae0);
+  box-shadow:0 0 22px rgba(90,200,255,.6);transition:width .6s cubic-bezier(.2,.9,.2,1)}
+.asc-xpfill:after{content:'';position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);
+  transform:translateX(-100%);animation:ascSweep 3.6s ease-in-out infinite}
+@keyframes ascSweep{0%{transform:translateX(-110%)}55%,100%{transform:translateX(110%)}}
+.asc-xpticks{position:absolute;inset:0;pointer-events:none;
+  background-image:repeating-linear-gradient(90deg,rgba(4,8,18,.55) 0 1px,transparent 1px 10%);
+  opacity:.7}
+.asc-xpmeta{display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#93a1c9;margin-top:9px;letter-spacing:.08em}
+.asc-xpmeta b{color:#dceaff;font-weight:600}
+.asc-side{display:grid;grid-template-columns:repeat(2,minmax(108px,1fr));gap:10px;flex:0 0 auto;position:relative;z-index:1}
+.asc-kpi{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:15px;
+  background:linear-gradient(150deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
+  border:1px solid rgba(140,170,235,.18);transition:.2s}
+.asc-kpi:hover{border-color:rgba(120,220,255,.42);transform:translateY(-1px)}
+.asc-kpi i{width:26px;height:26px;flex:0 0 26px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-style:normal;font-size:11px;color:#04121c;background:linear-gradient(140deg,#63e6ff,#8f8bff);font-family:Orbitron,sans-serif}
+.asc-kpi.k2 i{background:linear-gradient(140deg,#ffd76a,#ff9f43)}
+.asc-kpi.k3 i{background:linear-gradient(140deg,#b18bff,#ff7ae0)}
+.asc-kpi.k4 i{background:linear-gradient(140deg,#4ff0b0,#63c8ff)}
+.asc-kpi b{display:block;font-family:Orbitron,sans-serif;font-size:19px;line-height:1.1;color:#f0f7ff}
+.asc-kpi span{display:block;font-size:9px;letter-spacing:.18em;color:#8b9ac2;text-transform:uppercase;margin-top:3px}
+
+/* ---------- nav ---------- */
+.asc-nav{position:sticky;top:0;z-index:12;display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 16px;padding:8px;
+  border-radius:16px;overflow-x:auto;scrollbar-width:none;
+  background:rgba(8,11,22,.82);border:1px solid rgba(130,160,230,.2);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.asc-nav::-webkit-scrollbar{display:none}
+@media (max-width:700px){.asc-nav{flex-wrap:nowrap;overflow-x:auto}}
+.asc-tab{display:inline-flex;align-items:center;gap:8px;font-family:Orbitron,sans-serif;font-size:10px;
+  letter-spacing:.14em;text-transform:uppercase;padding:10px 14px;border-radius:11px;border:1px solid transparent;
+  background:transparent;color:#93a2c9;cursor:pointer;transition:.16s;white-space:nowrap}
+.asc-tab i{font-style:normal;font-size:11px;color:#6f86b8;transition:.16s}
+.asc-tab:hover{color:#e8f4ff;background:rgba(90,190,255,.1)}
+.asc-tab:hover i{color:#63e6ff}
+.asc-tab.on{color:#04121c;background:linear-gradient(100deg,#63e6ff,#9d8bff);
+  box-shadow:0 8px 24px rgba(90,200,255,.32),inset 0 1px 0 rgba(255,255,255,.4);font-weight:700}
+.asc-tab.on i{color:#04121c}
+
+/* ---------- panels ---------- */
+.asc-panel{position:relative;background:linear-gradient(165deg,rgba(22,27,46,.78),rgba(11,14,26,.86));
+  border:1px solid rgba(130,160,225,.18);border-radius:20px;padding:20px;
+  box-shadow:0 20px 50px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.045)}
+.asc-panel + .asc-panel{margin-top:16px}
+.asc-panelhead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;
+  padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid rgba(130,160,225,.13)}
+.asc-panel h2{font-family:Orbitron,sans-serif;font-size:13px;letter-spacing:.22em;margin:0;color:#eaf4ff;text-transform:uppercase}
+.asc-panel .asc-sub{font-size:12px;color:#8b97bd;margin:5px 0 0;letter-spacing:.02em;line-height:1.5}
+.asc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));gap:12px}
+.asc-card{position:relative;display:flex;flex-direction:column;gap:9px;padding:15px 15px 14px;border-radius:16px;
+  background:linear-gradient(160deg,rgba(33,39,64,.6),rgba(15,19,33,.72));
+  border:1px solid rgba(140,165,225,.16);overflow:hidden;transition:transform .18s,border-color .18s,box-shadow .18s}
+.asc-card:before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(130% 90% at 0% 0%,rgba(99,230,255,.12),transparent 58%);opacity:0;transition:opacity .2s}
+.asc-card:hover{transform:translateY(-2px);border-color:rgba(120,220,255,.42);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.asc-card:hover:before{opacity:1}
+.asc-card h3{font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:.12em;margin:0;color:#eaf4ff;text-transform:uppercase}
+.asc-card p{margin:0;font-size:12px;color:#93a0c6;line-height:1.5}
+.asc-card.done{border-color:rgba(110,230,190,.4);
+  background:linear-gradient(160deg,rgba(30,72,64,.55),rgba(13,26,26,.8))}
+.asc-card.done:after{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,#4ff0b0,#63e6ff);opacity:.8}
+.asc-card.claimed{opacity:.55}
+.asc-bar{position:relative;height:9px;border-radius:999px;background:rgba(6,10,20,.8);overflow:hidden;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.asc-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#4fd8ff,#9d7bff);
+  box-shadow:0 0 16px rgba(90,200,255,.45);transition:width .5s cubic-bezier(.2,.9,.2,1)}
+.asc-bar.done i{background:linear-gradient(90deg,#4ff0b0,#9dffcf);box-shadow:0 0 16px rgba(80,240,180,.45)}
+.asc-rowmeta{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-size:10px;color:#8f9cc4;letter-spacing:.08em}
+.asc-rowmeta b{color:#dbe8ff;font-weight:600}
+.asc-btn{font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  padding:9px 15px;border-radius:10px;border:1px solid rgba(120,220,255,.42);
+  background:linear-gradient(180deg,rgba(80,190,255,.18),rgba(80,190,255,.07));color:#c6f2ff;cursor:pointer;transition:.16s}
+.asc-btn:hover{background:linear-gradient(180deg,rgba(80,190,255,.32),rgba(80,190,255,.14));color:#fff;
+  box-shadow:0 8px 20px rgba(90,200,255,.24)}
+.asc-btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
+.asc-btn.gold{border-color:rgba(255,210,120,.5);color:#ffe4ac;
+  background:linear-gradient(180deg,rgba(255,190,80,.22),rgba(255,150,40,.08))}
+.asc-btn.gold:hover{background:linear-gradient(180deg,rgba(255,190,80,.34),rgba(255,150,40,.14));
+  box-shadow:0 8px 22px rgba(255,170,60,.24)}
+.asc-btn.big{padding:15px 28px;font-size:12px;letter-spacing:.2em;border-radius:14px}
+.asc-btn.ghost{border-color:rgba(140,165,225,.3);background:rgba(255,255,255,.03);color:#b9c9ea}
+
+/* ---------- medals ---------- */
+.asc-medal{position:relative;width:46px;height:50px;flex:0 0 46px;display:flex;align-items:center;justify-content:center;
+  font-family:Orbitron,sans-serif;font-size:9px;font-weight:700;letter-spacing:.02em;color:#0b1020;
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:rgba(255,255,255,.07)}
+.asc-medal:after{content:'';position:absolute;inset:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+  background:linear-gradient(200deg,rgba(255,255,255,.55),transparent 45%);opacity:.5}
+.asc-medal.none{color:#5f6b8d;font-size:8px}
+.asc-medal.bronze{background:linear-gradient(150deg,#ffd2a4,#c4772f 55%,#8a4a17);color:#2a1405}
+.asc-medal.silver{background:linear-gradient(150deg,#ffffff,#b6c7da 55%,#7f8fa4);color:#1b2434}
+.asc-medal.gold{background:linear-gradient(150deg,#fff3bd,#e8b32a 55%,#a97c07);color:#2b1d02}
+.asc-medal.platinum{background:linear-gradient(150deg,#eaffff,#63e6f5 55%,#2aa9c4);color:#032027;
+  box-shadow:0 0 18px rgba(120,240,255,.45)}
+.asc-mrow{display:flex;align-items:center;gap:13px;padding:10px 12px;border-radius:14px;
+  background:linear-gradient(90deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+  border:1px solid rgba(140,165,225,.12);transition:.16s}
+.asc-mrow:hover{border-color:rgba(120,220,255,.34);background:linear-gradient(90deg,rgba(90,190,255,.1),rgba(255,255,255,.02))}
+.asc-mrow + .asc-mrow{margin-top:7px}
+.asc-mrow .asc-mname{flex:1 1 auto;min-width:0;font-size:13px;color:#dfe9ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asc-mrow .asc-mmeta{font-size:10px;color:#8b97bd;letter-spacing:.12em;flex:0 0 auto;text-transform:uppercase;
+  font-family:Orbitron,sans-serif}
+.asc-tag{display:inline-flex;align-items:center;font-size:9px;letter-spacing:.14em;font-family:Orbitron,sans-serif;
+  padding:4px 9px;border-radius:999px;border:1px solid rgba(140,165,225,.26);color:#9fb0d8;text-transform:uppercase}
+.asc-tag.on{color:#04121c;background:linear-gradient(90deg,#63e6ff,#8f8bff);border-color:transparent;font-weight:700}
+
+/* ---------- prestige ladder ---------- */
+.asc-ladder{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.asc-step{position:relative;border:1px solid rgba(140,165,225,.16);border-radius:14px;padding:12px 13px;
+  background:linear-gradient(160deg,rgba(33,39,64,.5),rgba(15,19,33,.7));overflow:hidden}
+.asc-step b{font-family:Orbitron,sans-serif;font-size:12px;color:#eef5ff;letter-spacing:.1em}
+.asc-step span{display:block;font-size:11px;color:#8f9cc4;margin-top:6px;line-height:1.4}
+.asc-step.hit{border-color:rgba(120,240,255,.5);
+  background:linear-gradient(160deg,rgba(30,72,92,.6),rgba(11,26,36,.8))}
+.asc-step.hit:before{content:'★';position:absolute;top:9px;right:11px;color:#ffd98a;font-size:11px;
+  text-shadow:0 0 12px rgba(255,200,90,.8)}
+.asc-step.next{border-color:rgba(255,210,120,.45);background:linear-gradient(160deg,rgba(74,60,30,.55),rgba(26,20,10,.8));
+  box-shadow:0 0 0 1px rgba(255,200,90,.12),0 12px 28px rgba(0,0,0,.3)}
+.asc-step.next:before{content:'▶';position:absolute;top:9px;right:11px;color:#ffd98a;font-size:9px}
+
+/* ---------- collection ---------- */
+.asc-cat{margin-top:18px}
+.asc-cathead{display:flex;align-items:center;gap:10px;font-family:Orbitron,sans-serif;font-size:10px;
+  letter-spacing:.18em;color:#c9d7f5;text-transform:uppercase;margin-bottom:6px}
+.asc-catpct{margin-left:auto;font-size:10px;color:#8b97bd;letter-spacing:.08em}
+.asc-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px;margin-top:9px}
+.asc-item{position:relative;font-size:11px;padding:8px 9px;border-radius:9px;border:1px solid rgba(140,165,225,.13);
+  background:rgba(255,255,255,.018);color:#5f6b8d;text-align:center;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;transition:.16s}
+.asc-item.got{color:#dff2ff;border-color:rgba(120,220,255,.32);background:rgba(80,190,255,.1);
+  box-shadow:inset 0 0 18px rgba(90,200,255,.12)}
+.asc-item.got:after{content:'';position:absolute;top:6px;right:6px;width:4px;height:4px;border-radius:50%;
+  background:#63e6ff;box-shadow:0 0 8px #63e6ff}
+.asc-item.t-bronze{border-color:rgba(208,138,74,.5);background:rgba(208,138,74,.13);color:#ffd6b0}
+.asc-item.t-silver{border-color:rgba(200,216,234,.5);background:rgba(200,216,234,.12);color:#eaf2ff}
+.asc-item.t-gold{border-color:rgba(255,207,92,.5);background:rgba(255,207,92,.12);color:#ffe9b0}
+.asc-item.t-platinum{border-color:rgba(126,243,255,.6);background:rgba(126,243,255,.14);color:#d8fdff;
+  box-shadow:0 0 14px rgba(120,240,255,.18)}
+
+/* ---------- misc ---------- */
+.asc-empty{font-size:12px;color:#8b97bd;padding:12px 2px}
+.asc-secret.locked{background:linear-gradient(160deg,rgba(28,31,48,.6),rgba(11,13,22,.8))}
+.asc-secret.locked:before{opacity:1;background:repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 2px,transparent 2px 9px)}
+.asc-secret.locked h3{color:#8b97bd;letter-spacing:.3em}
+.asc-secret.locked p{color:#5d688a}
+.asc-split{display:grid;grid-template-columns:1.18fr .82fr;gap:16px}
+.asc-note{font-size:11px;color:#7f8cb8;letter-spacing:.03em;margin-top:12px;line-height:1.7;
+  padding-left:12px;border-left:2px solid rgba(120,200,255,.24)}
+.asc-ribbon{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+  border-radius:16px;padding:16px 18px;position:relative;overflow:hidden;
+  background:linear-gradient(100deg,rgba(90,200,255,.14),rgba(150,110,255,.12) 60%,rgba(255,120,220,.08));
+  border:1px solid rgba(130,180,255,.28)}
+.asc-ribbon:after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 120% at 100% 0%,rgba(255,255,255,.1),transparent 55%)}
+.asc-ribbon>div{min-width:0;flex:1 1 260px}
+.asc-ribbon h2{margin:0}
+.asc-ribbon .asc-sub{margin:5px 0 0}
+.asc-starrow{font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:.16em;color:#ffd98a;white-space:nowrap;flex:0 0 auto}
+.asc-topbtn{display:inline-flex;align-items:center;gap:8px;font-family:Orbitron,sans-serif;font-size:10px;
+  letter-spacing:.14em;padding:7px 13px;border-radius:999px;border:1px solid rgba(120,220,255,.35);
+  background:linear-gradient(180deg,rgba(80,190,255,.14),rgba(80,190,255,.05));color:#bff0ff;cursor:pointer;margin-left:8px;transition:.16s}
+.asc-topbtn:hover{background:linear-gradient(180deg,rgba(80,190,255,.28),rgba(80,190,255,.1));color:#fff;
+  box-shadow:0 0 20px rgba(90,200,255,.24)}
+.asc-topbtn b{color:#fff}
+#view-menu .menucard{position:relative}
+.asc-menu-badge{position:absolute;top:10px;right:10px;min-width:20px;height:20px;border-radius:999px;
+  background:linear-gradient(90deg,#63e6ff,#8f8bff);color:#04121c;font-family:Orbitron,sans-serif;font-size:10px;
+  font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;
+  box-shadow:0 0 14px rgba(99,230,255,.55)}
+.asc-big{font-family:Orbitron,sans-serif;font-size:26px;color:#eef5ff;letter-spacing:.04em}
+.asc-heroflag{display:inline-flex;align-items:center;gap:7px;font-family:Orbitron,sans-serif;font-size:9px;
+  letter-spacing:.2em;text-transform:uppercase;color:#c3d4f7;border:1px solid rgba(140,165,225,.24);
+  border-radius:999px;padding:5px 11px;background:rgba(255,255,255,.03)}
+
+@media (max-width:900px){.asc-split{grid-template-columns:1fr}}
+@media (max-width:820px){
+  .asc-hero{padding:18px;gap:18px}
+  .asc-hex{width:92px;height:104px;flex-basis:92px}
+  .asc-hexinner b{font-size:32px}
+  .asc-head h1{font-size:26px}
+  .asc-side{grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+  .asc-kpi{padding:9px 10px;gap:8px}
+  .asc-kpi b{font-size:16px}
+  .asc-kpi span{font-size:8px;letter-spacing:.12em}
+  .asc-kpi i{display:none}
+  .asc-crumb{display:none}
+  .asc-sync{margin-left:auto}
+}
+@media (max-width:520px){
+  .asc-wrap{padding:12px 12px 0}
+  .asc-side{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .asc-head h1{font-size:23px;letter-spacing:.12em}
+  .asc-panel{padding:15px}
+  .asc-ribbon{padding:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  .asc-hexring,.asc-xpfill:after,.asc-sync i{animation:none}
+}
+`;
+
+  function injectStyle(){
+    if(document.getElementById('asc-style')) return;
+    const s = document.createElement('style');
+    s.id = 'asc-style';
+    s.textContent = CSS;
+    document.head.appendChild(s);
+  }
+
+  /* -------- fragments -------- */
+  const ARROW = '<svg viewBox="0 0 12 12" fill="none"><path d="M7.5 1.5 3 6l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function hexBadge(der){
+    return '<div class="asc-hex"><div class="asc-hexring"></div><div class="asc-hexinner">' +
+      '<b>' + der.level + '</b><span>' + (der.level >= MAX_LEVEL ? 'MAX LEVEL' : 'LEVEL') + '</span></div></div>';
+  }
+  function starsStrip(n){
+    let h = '';
+    for(let i=1;i<=MAX_REBIRTHS;i++) h += '<i class="' + (i <= n ? 'on' : '') + '"></i>';
+    return '<div class="asc-stars" title="Rebirths ' + n + ' / ' + MAX_REBIRTHS + '">' + h + '</div>';
+  }
+  function heroHTML(){
+    const { p, a, der } = A();
+    const t = TITLE_BY_ID[a.title] || TITLES[0];
+    const col = collectionStats(p);
+    const mc = medalCounts(a);
+    const mt = masteryTotals(a);
+    const stars = a.rebirths || 0;
+    const ready = readyMissions(a);
+    const xpLeft = der.level >= MAX_LEVEL ? 'Level capped' : (der.need - der.into) + ' XP to next level';
+    return '<div class="asc-topline">' +
+        '<span class="backlink asc-exit" data-asc-exit="1" role="button" tabindex="0">' + ARROW + 'Exit</span>' +
+        '<span class="asc-crumb">Progression <b>/ Ascension</b></span>' +
+        '<span class="asc-sync"><i></i>synced</span>' +
+      '</div>' +
+      '<div class="asc-hero">' + hexBadge(der) +
+      '<div class="asc-head">' +
+        '<div class="asc-eyebrow">progression core' + (der.level >= MAX_LEVEL ? ' · cap reached' : '') + '</div>' +
+        '<h1>ASCENSION</h1>' +
+        '<div class="asc-plate">' +
+          '<span class="asc-titlechip' + (stars >= MAX_REBIRTHS ? ' star' : '') + '">' + safe(t.name) + '</span>' +
+          starsStrip(stars) +
+          '<span class="asc-heroflag">' + (stars ? 'rebirth ' + stars + ' / ' + MAX_REBIRTHS : 'no rebirth yet') + '</span>' +
+        '</div>' +
+        '<div class="asc-xp"><div class="asc-xpfill" style="width:' + clamp(der.pct,0,100).toFixed(1) + '%"></div><div class="asc-xpticks"></div></div>' +
+        '<div class="asc-xpmeta"><span><b>' + (der.level >= MAX_LEVEL ? 'MAX' : der.into.toLocaleString() + ' / ' + der.need.toLocaleString()) + '</b> XP · ' + xpLeft + '</span>' +
+        '<span><b>+' + Math.round((xpMul(a)-1)*100) + '%</b> XP rate</span></div>' +
+      '</div>' +
+      '<div class="asc-side">' +
+        '<div class="asc-kpi"><i>◆</i><div><b>' + mc.total + '</b><span>Medals</span></div></div>' +
+        '<div class="asc-kpi k2"><i>✦</i><div><b>' + mt.levels + '</b><span>Mastery</span></div></div>' +
+        '<div class="asc-kpi k3"><i>▣</i><div><b>' + col.pct.toFixed(0) + '%</b><span>Collection</span></div></div>' +
+        '<div class="asc-kpi k4"><i>★</i><div><b>' + ready + '</b><span>Ready</span></div></div>' +
+      '</div></div>';
+  }
+
+  function readyMissions(a){
+    let n = 0;
+    a.daily.picked.forEach(id=>{ const m = byId[id]; if(m && missionState(m, a.daily.stats, a.daily.claims).done && !a.daily.claims[id]) n++; });
+    a.weekly.picked.forEach(id=>{ const m = byId[id]; if(m && missionState(m, a.weekly.stats, a.weekly.claims).done && !a.weekly.claims[id]) n++; });
+    return n;
+  }
+
+  const TAB_ICON = { overview:'◆', prestige:'★', mastery:'✦', missions:'◇', weekly:'⬡', medals:'⬢', titles:'❖', collection:'▣', secrets:'?' };
+  function tabsHTML(){
+    return '<div class="asc-nav">' + TABS.map(t=>
+      '<button class="asc-tab' + (t[0] === currentTab ? ' on' : '') + '" data-asc-tab="' + t[0] + '">' +
+      '<i>' + (TAB_ICON[t[0]] || '◆') + '</i><span>' + t[1] + '</span></button>'
+    ).join('') + '</div>';
+  }
+
+  function head(title, sub, flag){
+    return '<div class="asc-panelhead"><div><h2>' + safe(title) + '</h2>' +
+      (sub ? '<div class="asc-sub">' + safe(sub) + '</div>' : '') + '</div>' +
+      (flag ? '<span class="asc-heroflag">' + safe(flag) + '</span>' : '') + '</div>';
+  }
+
+  function overviewBody(){
+    const { p, a, der } = A();
+    const mc = medalCounts(a);
+    const mt = masteryTotals(a);
+    const col = collectionStats(p);
+    const titles = a.titles.length;
+    const secrets = Object.keys(a.secrets).length;
+    const dReady = a.daily.picked.map(id=>byId[id]).filter(m=>m && missionState(m, a.daily.stats, a.daily.claims).done && !a.daily.claims[m.id]).length;
+    const wReady = a.weekly.picked.map(id=>byId[id]).filter(m=>m && missionState(m, a.weekly.stats, a.weekly.claims).done && !a.weekly.claims[m.id]).length;
+    return heroHTML() + tabsHTML() +
+      '<div class="asc-split">' +
+        '<div class="asc-panel">' + head('Run report', 'Lifetime totals across the campaign and side content.', a.stats.runs + ' runs') +
+          '<div class="asc-grid">' +
+            tile('Runs played', a.stats.runs || 0, 'Every attempt counts.') +
+            tile('Clears', a.stats.clears || 0, 'Stages, dailies and weeklies.') +
+            tile('Best combo', (a.stats.combo || 0) + 'x', 'Highest chain in a single run.') +
+            tile('Best score', (a.stats.bestScore || 0).toLocaleString(), 'One-run record.') +
+            tile('S ranks', a.stats.sRanks || 0, 'Top tier finishes.') +
+            tile('Flawless', a.stats.perfects || 0, 'Clears with zero misses.') +
+          '</div></div>' +
+        '<div class="asc-panel">' + head('At a glance', 'Each system feeds the same level track.', null) +
+          progressRow('platinum', 'Level ' + der.level, Math.round(der.pct) + '% to next · ' + (a.rebirths || 0) + ' rebirths', der.pct) +
+          progressRow('gold', 'Mastery ' + mt.levels + ' / ' + (28*10), mt.done + ' stages maxed', (mt.levels / Math.max(1, 28*10)) * 100) +
+          progressRow('silver', 'Collection ' + col.owned + ' / ' + col.total, col.pct.toFixed(1) + '% complete', col.pct) +
+          progressRow('bronze', 'Titles ' + titles + ' / ' + TITLES.length, secrets + ' / ' + HIDDEN.length + ' secrets found · ' + (dReady + wReady) + ' rewards ready', (titles / TITLES.length) * 100) +
+        '</div>' +
+      '</div>' +
+      '<div class="asc-panel">' + head('Systems', 'Everything in this expansion, at a glance.', '8 modules') +
+        '<div class="asc-grid">' +
+          sysCard('Prestige', 'Reset your level for permanent stars', a.rebirths + ' / ' + MAX_REBIRTHS + ' stars', 'prestige') +
+          sysCard('Mastery', 'Ten mastery tiers on every campaign stage', mt.levels + ' tiers', 'mastery') +
+          sysCard('Player titles', 'Earn and equip nameplates', titles + ' unlocked', 'titles') +
+          sysCard('Daily missions', 'Three rotating objectives each day', dReady + ' ready', 'missions') +
+          sysCard('Weekly challenges', 'Four bigger goals, Monday reset', wReady + ' ready', 'weekly') +
+          sysCard('Level medals', 'Bronze, Silver, Gold, Platinum', mc.total + ' earned', 'medals') +
+          sysCard('Hidden achievements', 'Secret conditions, no hints', secrets + ' found', 'secrets') +
+          sysCard('Collection book', 'Every cosmetic and stage medal', col.pct.toFixed(0) + '%', 'collection') +
+        '</div></div>';
+  }
+
+  function progressRow(tier, label, note, pct){
+    return '<div class="asc-mrow"><div class="asc-medal ' + tier + '">' +
+      (tier === 'platinum' ? 'LV' : tier === 'gold' ? 'M' : tier === 'silver' ? 'C' : 'T') + '</div>' +
+      '<div class="asc-mname">' + safe(label) +
+        '<div class="asc-rowmeta" style="margin-top:5px"><span>' + safe(note) + '</span></div>' +
+        '<div class="asc-bar" style="margin-top:7px"><i style="width:' + clamp(pct,0,100).toFixed(1) + '%"></i></div></div></div>';
+  }
+  function tile(label, val, note){
+    return '<div class="asc-card"><h3>' + safe(label) + '</h3><div class="asc-big">' + safe(val) + '</div>' +
+      '<p>' + safe(note) + '</p></div>';
+  }
+  function sysCard(name, desc, meta, tab){
+    return '<div class="asc-card"><div class="asc-rowmeta"><h3>' + safe(name) + '</h3><span class="asc-tag">' + safe(meta) + '</span></div>' +
+      '<p>' + safe(desc) + '</p>' +
+      '<div style="display:flex;justify-content:flex-end"><button class="asc-btn ghost" data-asc-tab="' + tab + '">Open</button></div></div>';
+  }
+
+  /* -------- prestige -------- */
+  function prestigeBody(){
+    const { p, a, der } = A();
+    const stars = a.rebirths || 0;
+    const atMax = der.level >= MAX_LEVEL;
+    const can = atMax && stars < MAX_REBIRTHS;
+    const ladder = [];
+    for(let i=1;i<=MAX_REBIRTHS;i++){
+      const cls = i <= stars ? ' hit' : (i === stars + 1 ? ' next' : '');
+      const per = '+' + (10 * i) + '% XP';
+      let extra = '';
+      if(i === 1) extra = 'Title · Reborn';
+      if(i === 5) extra = 'Title · Ascendant';
+      if(i === 10) extra = 'Title · Transcendent';
+      ladder.push('<div class="asc-step' + cls + '"><b>REBIRTH ' + i + '</b><span>' + per + ' · +' + (2500*i).toLocaleString() + ' Nemons' +
+        (extra ? '<br>' + extra : '') + '</span></div>');
+    }
+    const kept = [
+      ['Campaign clears', 'Unlocked stages stay unlocked'],
+      ['Mastery XP', 'All tiers on every stage'],
+      ['Level medals', 'Bronze through Platinum'],
+      ['Titles', 'Every unlocked nameplate'],
+      ['Cosmetics', 'Owned styles, blades, hats'],
+      ['Nemons', 'Wallet is never touched']
+    ].map(k=>'<div class="asc-mrow"><div class="asc-mname">' + safe(k[0]) +
+      '<div class="asc-rowmeta" style="margin-top:4px"><span>' + safe(k[1]) + '</span></div></div>' +
+      '<span class="asc-tag on">KEPT</span></div>').join('');
+    return heroHTML() + tabsHTML() +
+      '<div class="asc-panel">' +
+        '<div class="asc-ribbon"><div><h2>Rebirth</h2>' +
+          '<div class="asc-sub">Finish the level track, then trade it in for a permanent star. Only level and XP reset.</div></div>' +
+          '<div class="asc-starrow">' + (stars ? '★'.repeat(stars) : 'NO STARS') + '</div></div>' +
+        '<div class="asc-split" style="margin-top:16px">' +
+          '<div><div class="asc-grid">' +
+            tile('Current level', der.level + ' / ' + MAX_LEVEL, atMax ? 'Ready to rebirth.' : 'Reach 100 to unlock.') +
+            tile('Rebirths', stars + ' / ' + MAX_REBIRTHS, 'Each star is permanent.') +
+            tile('XP multiplier', '+' + Math.round((xpMul(a)-1)*100) + '%', 'Applies to every XP source.') +
+            tile('Next reward', stars >= MAX_REBIRTHS ? 'Maxed' : (2500*(stars+1)).toLocaleString() + ' Nemons', stars >= MAX_REBIRTHS ? 'You are transcendent.' : 'Granted on rebirth.') +
+          '</div>' +
+          '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">' +
+            '<button class="asc-btn big gold" data-asc-rebirth="1"' + (can ? '' : ' disabled') + '>' +
+              (stars >= MAX_REBIRTHS ? 'REBIRTH LIMIT REACHED' : (atMax ? 'REBIRTH NOW' : 'REQUIRES LEVEL 100')) + '</button>' +
+            '<button class="asc-btn big ghost" data-asc-tab="mastery">MASTERY</button>' +
+          '</div>' +
+          '<div class="asc-note">Rebirth resets Ascension level and XP to 1 and 0. Everything earned on the way stays with you. Max level is 100 and you can rebirth 10 times.</div></div>' +
+          '<div><div class="asc-cathead"><span>Kept on rebirth</span></div>' + kept + '</div>' +
+        '</div>' +
+        '<div class="asc-cat"><div class="asc-cathead"><span>Rebirth ladder</span><span class="asc-catpct">' + stars + ' / ' + MAX_REBIRTHS + '</span></div>' +
+          '<div class="asc-ladder">' + ladder.join('') + '</div></div>' +
+      '</div>';
+  }
+
+  /* -------- mastery -------- */
+  function masteryBody(){
+    const { p, a } = A();
+    const levels = (typeof MAIN_LEVELS !== 'undefined' ? MAIN_LEVELS : []);
+    const rows = levels.map(l=>{
+      const xp = a.mastery[l.id] || 0;
+      const lv = masteryLevel(xp);
+      const curBase = lv > 0 ? masteryTotalFor(lv) : 0;
+      const nextAt = lv >= 10 ? masteryTotalFor(10) : masteryTotalFor(lv + 1);
+      const pct = lv >= 10 ? 100 : ((xp - curBase) / Math.max(1, nextAt - curBase)) * 100;
+      return '<div class="asc-card' + (lv >= 10 ? ' done' : '') + '">' +
+        '<div class="asc-rowmeta"><h3>' + safe(l.name) + '</h3><span class="asc-tag' + (lv >= 10 ? ' on' : '') + '">' +
+        (lv >= 10 ? 'MAX' : lv + ' / 10') + '</span></div>' +
+        '<div class="asc-bar' + (lv >= 10 ? ' done' : '') + '"><i style="width:' + clamp(pct,0,100).toFixed(1) + '%"></i></div>' +
+        '<div class="asc-rowmeta"><span>' + xp.toLocaleString() + ' mastery XP</span><span>' +
+        (lv >= 10 ? 'Complete' : (nextAt - xp) + ' to next') + '</span></div></div>';
+    }).join('');
+    const mt = masteryTotals(a);
+    return heroHTML() + tabsHTML() +
+      '<div class="asc-panel">' + head('Mastery', 'Every campaign stage has ten mastery tiers. Clear it, then clear it better.', mt.levels + ' / ' + (levels.length * 10) + ' tiers') +
+        '<div class="asc-grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr));margin-bottom:16px">' +
+          tile('Total tiers', mt.levels + ' / ' + (levels.length * 10), 'Across all stages.') +
+          tile('Stages maxed', mt.done + ' / ' + levels.length, 'Mastery 10 reached.') +
+        '</div>' +
+        '<div class="asc-grid">' + (rows || '<div class="asc-empty">No campaign stages found.</div>') + '</div></div>';
+  }
+
+  /* -------- missions -------- */
+  function countdownUTC(){
+    const now = new Date();
+    const end = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+    const ms = end - now.getTime();
+    const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000);
+    return h + 'h ' + String(m).padStart(2,'0') + 'm';
+  }
+  function countdownWeek(){
+    const now = new Date();
+    const day = now.getUTCDay() || 7;
+    const end = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + (8 - day));
+    const ms = Math.max(0, end - now.getTime());
+    const d = Math.floor(ms / 86400000), h = Math.floor((ms % 86400000) / 3600000);
+    return d + 'd ' + h + 'h';
+  }
+  function missionCard(m, state, kind){
+    const pct = clamp((state.prog / m.target) * 100, 0, 100);
+    const attr = kind === 'd' ? 'data-asc-claim="' : 'data-asc-wclaim="';
+    let btn = '';
+    if(state.claimed) btn = '<span class="asc-tag on">CLAIMED</span>';
+    else if(state.done) btn = '<button class="asc-btn gold" ' + attr + m.id + '">CLAIM</button>';
+    else btn = '<span class="asc-tag">' + Math.floor(state.prog) + ' / ' + m.target + '</span>';
+    return '<div class="asc-card' + (state.done ? ' done' : '') + (state.claimed ? ' claimed' : '') + '">' +
+      '<div class="asc-rowmeta"><h3>' + safe(m.name) + '</h3><span class="asc-tag">' + (kind === 'd' ? 'DAILY' : 'WEEKLY') + '</span></div>' +
+      '<p>' + safe(m.desc) + '</p>' +
+      '<div class="asc-bar' + (state.done ? ' done' : '') + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+      '<div class="asc-rowmeta"><span>+' + m.xp + ' XP</span><span>+' + m.coins + ' NEMONS</span></div>' +
+      '<div style="display:flex;justify-content:flex-end">' + btn + '</div></div>';
+  }
+  function missionsBody(){
+    const { p, a } = A();
+    const cards = a.daily.picked.map(id=>byId[id]).filter(Boolean)
+      .map(m=>missionCard(m, missionState(m, a.daily.stats, a.daily.claims), 'd')).join('');
+    const claimed = Object.keys(a.daily.claims).length;
+    return heroHTML() + tabsHTML() +
+      '<div class="asc-panel">' +
+        '<div class="asc-ribbon"><div><h2>Daily missions</h2>' +
+          '<div class="asc-sub">Three rotating objectives. Resets in ' + countdownUTC() + ' (UTC).</div></div>' +
+          '<div class="asc-starrow">' + claimed + ' / 3 CLAIMED</div></div>' +
+        '<div class="asc-grid" style="margin-top:16px">' + cards + '</div>' +
+        '<div class="asc-note">Mission progress is shared with your run report, so a single strong run can finish more than one objective. Rewards pay XP and Nemons.</div></div>';
+  }
+  function weeklyBody(){
+    const { p, a } = A();
+    const cards = a.weekly.picked.map(id=>byId[id]).filter(Boolean)
+      .map(m=>missionCard(m, missionState(m, a.weekly.stats, a.weekly.claims), 'w')).join('');
+    const claimed = Object.keys(a.weekly.claims).length;
+    return heroHTML() + tabsHTML() +
+      '<div class="asc-panel">' +
+        '<div class="asc-ribbon"><div><h2>Weekly challenges</h2>' +
+          '<div class="asc-sub">Four larger objectives. Resets in ' + countdownWeek() + '.</div></div>' +
+          '<div class="asc-starrow">' + claimed + ' / 4 CLAIMED</div></div>' +
+        '<div class="asc-grid" style="margin-top:16px">' + cards + '</div>' +
+        '<div class="asc-note">Weekly progress runs on the same counters as your daily missions but resets on Monday. Payouts are roughly triple the daily rate.</div></div>';
+  }
+
+  /* -------- medals -------- */
+  function medalsBody(){
+    const { p, a } = A();
+    const mc = medalCounts(a);
+    const levels = (typeof MAIN_LEVELS !== 'undefined' ? MAIN_LEVELS : []);
+    const rows = levels.map(l=>{
+      const t = a.medals[l.id] || 'none';
+      return '<div class="asc-mrow"><div class="asc-medal ' + t + '">' + (t === 'none' ? '—' : TIER_LABEL[t].slice(0,4).toUpperCase()) + '</div>' +
+        '<div class="asc-mname">' + safe(l.name) + '</div>' +
+        '<div class="asc-mmeta">' + (t === 'none' ? 'No medal' : TIER_LABEL[t]) + '</div></div>';
+    }).join('');
+    const extra = Object.keys(a.medals).filter(id=>!levels.some(l=>l.id === id)).map(id=>{
+      const t = a.medals[id];
+      return '<div class="asc-mrow"><div class="asc-medal ' + t + '">' + TIER_LABEL[t].slice(0,4).toUpperCase() + '</div>' +
+        '<div class="asc-mname">' + safe(id) + '</div><div class="asc-mmeta">' + TIER_LABEL[t] + '</div></div>';
+    }).join('');
+    return heroHTML() + tabsHTML() +
+      '<div class="asc-panel">' + head('Level medals', 'Medals are awarded per stage and only ever upgrade.', mc.total + ' earned') +
+        '<div class="asc-grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr));margin-bottom:16px">' +
+          tierTile('platinum', mc.platinum) + tierTile('gold', mc.gold) + tierTile('silver', mc.silver) + tierTile('bronze', mc.bronze) +
+        '</div>' +
+        '<div class="asc-note" style="margin:0 0 16px">Platinum needs an S rank with zero misses. Gold is an S or A rank. Silver is a B. Bronze is any clear. Side content is graded on misses.</div>' +
+        rows + (extra ? '<div style="margin-top:18px">' + head('Side content', 'Dailies, weeklies and online levels.', null) + extra + '</div>' : '') +
+      '</div>';
+  }
+  function tierTile(tier, n){
+    return '<div class="asc-card"><div style="display:flex;align-items:center;gap:12px">' +
+      '<div class="asc-medal ' + tier + '">' + TIER_LABEL[tier].slice(0,4).toUpperCase() + '</div>' +
+      '<div><h3>' + TIER_LABEL[tier] + '</h3><div class="asc-big" style="font-size:22px">' + n + '</div></div></div></div>';
+  }
+
+  /* -------- titles -------- */
+  function titlesBody(){
+    const { p, a } = A();
+    const eq = TITLE_BY_ID[a.title] || TITLES[0];
+    const rows = TITLES.map(t=>{
+      const got = a.titles.indexOf(t.id) >= 0;
+      const on = a.title === t.id;
+      return '<div class="asc-card' + (got ? ' done' : '') + '">' +
+        '<div class="asc-rowmeta"><h3 style="color:' + (got ? '#eaf4ff' : '#6f7b9d') + '">' + safe(t.name) + '</h3>' +
+        (on ? '<span class="asc-tag on">EQUIPPED</span>' : (got ? '<span class="asc-tag">UNLOCKED</span>' : '<span class="asc-tag">LOCKED</span>')) + '</div>' +
+        '<p>' + safe(t.desc) + '</p>' +
+        '<div style="display:flex;justify-content:flex-end">' +
+        (got && !on ? '<button class="asc-btn" data-asc-equip="' + t.id + '">EQUIP</button>' : '') + '</div></div>';
+    }).join('');
+    return heroHTML() + tabsHTML() +
+      '<div class="asc-panel">' +
+        '<div class="asc-ribbon"><div><div class="asc-eyebrow">equipped nameplate</div>' +
+          '<h2 style="font-size:20px;letter-spacing:.14em">' + safe(eq.name) + '</h2>' +
+          '<div class="asc-sub">' + safe(eq.desc) + '</div></div>' +
+          '<div class="asc-starrow">' + (a.rebirths ? '★'.repeat(a.rebirths) : '') + '</div></div>' +
+        '<div style="height:16px"></div>' + head('Player titles', 'Unlocked from clears, combos, mastery, medals and rebirths.', a.titles.length + ' / ' + TITLES.length) +
+        '<div class="asc-grid">' + rows + '</div></div>';
+  }
+
+  /* -------- collection -------- */
+  function collectionBody(){
+    const { p, a } = A();
+    const cs = collectionStats(p);
+    const cats = cs.cats;
+    const catHTML = cats.map(c=>{
+      const pct = c.total ? (c.owned / c.total) * 100 : 0;
+      const items = c.items.map(i=>{
+        const tierCls = i.tier && i.tier !== 'none' ? (' t-' + i.tier) : (i.got ? ' got' : '');
+        return '<div class="asc-item' + tierCls + '" title="' + safe(i.name) + '">' + safe(i.name) + '</div>';
+      }).join('');
+      return '<div class="asc-cat"><div class="asc-cathead"><span>' + safe(c.label) + '</span>' +
+        '<span class="asc-catpct">' + c.owned + ' / ' + c.total + ' · ' + pct.toFixed(0) + '%</span></div>' +
+        '<div class="asc-bar' + (pct >= 100 ? ' done' : '') + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+        '<div class="asc-items">' + items + '</div></div>';
+    }).join('');
+    const milestones = [25,50,75,100].map(pct=>{
+      const got = cs.pct >= pct;
+      const claimed = !!a.collectClaimed[String(pct)];
+      let btn;
+      if(claimed) btn = '<span class="asc-tag on">CLAIMED</span>';
+      else if(got) btn = '<button class="asc-btn gold" data-asc-creward="' + pct + '">CLAIM</button>';
+      else btn = '<span class="asc-tag">' + pct + '%</span>';
+      return '<div class="asc-card' + (got ? ' done' : '') + '"><div class="asc-rowmeta"><h3>' + pct + '% complete</h3>' + btn + '</div>' +
+        '<p>' + rewardText(pct) + '</p></div>';
+    }).join('');
+    return heroHTML() + tabsHTML() +
+      '<div class="asc-panel">' +
+        '<div class="asc-ribbon"><div><h2>Collection book</h2>' +
+          '<div class="asc-sub">Every cosmetic you own and every stage medal you have earned.</div></div>' +
+          '<div class="asc-starrow">' + cs.owned + ' / ' + cs.total + ' · ' + cs.pct.toFixed(1) + '%</div></div>' +
+        '<div class="asc-grid" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr));margin-top:16px">' + milestones + '</div>' +
+        catHTML + '</div>';
+  }
+  function rewardText(pct){
+    const r = pct >= 100 ? { xp:1500, coins:2500 } : pct >= 75 ? { xp:900, coins:1200 } : pct >= 50 ? { xp:600, coins:700 } : { xp:300, coins:350 };
+    return '+' + r.xp + ' XP · +' + r.coins + ' Nemons';
+  }
+
+  /* -------- secrets -------- */
+  function secretsBody(){
+    const { p, a } = A();
+    const found = HIDDEN.filter(h=>a.secrets[h.id]).length;
+    const rows = HIDDEN.map(h=>{
+      const got = !!a.secrets[h.id];
+      return '<div class="asc-card asc-secret' + (got ? ' done' : ' locked') + '">' +
+        '<div class="asc-rowmeta"><h3>' + (got ? safe(h.name) : '???') + '</h3>' +
+        '<span class="asc-tag' + (got ? ' on' : '') + '">' + (got ? 'FOUND' : 'HIDDEN') + '</span></div>' +
+        '<p>' + (got ? safe(h.desc) : 'A secret condition. No hints here.') + '</p></div>';
+    }).join('');
+    return heroHTML() + tabsHTML() +
+      '<div class="asc-panel">' +
+        '<div class="asc-ribbon"><div><h2>Hidden achievements</h2>' +
+          '<div class="asc-sub">Secret unlock conditions, discovered only by playing.</div></div>' +
+          '<div class="asc-starrow">' + found + ' / ' + HIDDEN.length + ' FOUND</div></div>' +
+        '<div class="asc-grid" style="margin-top:16px">' + rows + '</div>' +
+        '<div class="asc-note">These are separate from the main achievement list. Nothing here is announced in advance.</div></div>';
+  }
+  function bodyFor(tab){
+    switch(tab){
+      case 'prestige': return prestigeBody();
+      case 'mastery': return masteryBody();
+      case 'missions': return missionsBody();
+      case 'weekly': return weeklyBody();
+      case 'medals': return medalsBody();
+      case 'titles': return titlesBody();
+      case 'collection': return collectionBody();
+      case 'secrets': return secretsBody();
+      case 'arena': return arenaBody();
+      case 'factions': return factionsBody();
+      case 'skills': return skillsBody();
+      case 'season': return seasonBody();
+      case 'records': return recordsBody();
+      case 'owner': return ownerBody();
+      default: return overviewBody();
+    }
+  }
+
+  function mount(){
+    injectStyle();
+    let host = document.getElementById('view-ascension');
+    if(!host){
+      host = document.createElement('div');
+      host.className = 'view';
+      host.id = 'view-ascension';
+      const menu = document.getElementById('view-menu');
+      if(menu && menu.parentNode) menu.parentNode.insertBefore(host, menu.nextSibling);
+      else document.body.appendChild(host);
+    }
+    if(!host.getAttribute('data-wired')){
+      host.setAttribute('data-wired','1');
+      host.addEventListener('click', onHostClick);
+      host.addEventListener('keydown', ev=>{
+        if((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('[data-asc-exit]')){
+          ev.preventDefault(); try{ route('menu'); }catch(e){ try{ showView('menu'); }catch(e2){} }
+        }
+      });
+    }
+    return host;
+  }
+  function render(){
+    const host = mount();
+    const tab = currentTab;
+    host.innerHTML = '<div class="asc-wrap">' + bodyFor(tab) + '</div>';
+    try{ const on = host.querySelector('.asc-tab.on'); const nav = on && on.parentNode;
+      if(on && nav && nav.scrollWidth > nav.clientWidth){ nav.scrollLeft = Math.max(0, on.offsetLeft - nav.clientWidth/2 + on.offsetWidth/2); } }catch(e){}
+    try{ decorate(); }catch(e){}
+  }
+  function onHostClick(e){
+    const ex = e.target.closest('[data-asc-exit]');
+    if(ex){ e.preventDefault(); e.stopPropagation(); try{ route('menu'); }catch(err){ try{ showView('menu'); }catch(e2){} } return; }
+    try{ if(handleExtraClick(e)) return; }catch(err){ console.warn('[asc] ext click', err); }
+    const tabBtn = e.target.closest('[data-asc-tab]');
+    if(tabBtn){ e.preventDefault(); e.stopPropagation(); currentTab = tabBtn.getAttribute('data-asc-tab'); render(); return; }
+    const c = e.target.closest('[data-asc-claim]');
+    if(c){ e.preventDefault(); claimDaily(c.getAttribute('data-asc-claim')); return; }
+    const w = e.target.closest('[data-asc-wclaim]');
+    if(w){ e.preventDefault(); claimWeekly(w.getAttribute('data-asc-wclaim')); return; }
+    const eq = e.target.closest('[data-asc-equip]');
+    if(eq){ e.preventDefault(); equipTitle(eq.getAttribute('data-asc-equip')); return; }
+    const cr = e.target.closest('[data-asc-creward]');
+    if(cr){ e.preventDefault(); claimCollection(parseInt(cr.getAttribute('data-asc-creward'),10)); return; }
+    const rb = e.target.closest('[data-asc-rebirth]');
+    if(rb){
+      e.preventDefault();
+      const { a, der } = A();
+      if(der.level < MAX_LEVEL || a.rebirths >= MAX_REBIRTHS) return;
+      const ok = confirm('Rebirth ' + (a.rebirths + 1) + '? Your Ascension level resets to 1. Stage clears, medals, mastery, titles and cosmetics are kept.');
+      if(!ok) return;
+      const res = rebirth();
+      note(res.msg);
+      render();
+      return;
+    }
+  }
+
+  /* ---------------- nameplate + menu wiring ---------------- */
+  function sync(){
+    const { p, a, der } = A();
+    const t = TITLE_BY_ID[a.title] || TITLES[0];
+    const btn = document.getElementById('ascTopBtn');
+    if(btn) btn.innerHTML = 'LV <b>' + der.level + '</b>' + (a.rebirths ? ' · ★' + a.rebirths : '');
+    const chip = document.getElementById('ascProfileTitle');
+    if(chip) chip.textContent = t.name;
+    const badge = document.getElementById('ascMenuBadge');
+    const ready = readyMissions(a);
+    if(badge){ badge.textContent = ready; badge.style.display = ready ? 'flex' : 'none'; }
+  }
+
+  function decorate(){
+    // topbar chip
+    const right = document.querySelector('#view-menu .topbar .right') || document.querySelector('#view-menu .topbar');
+    if(right && !document.getElementById('ascTopBtn')){
+      const b = document.createElement('button');
+      b.id = 'ascTopBtn';
+      b.className = 'asc-topbtn';
+      b.type = 'button';
+      b.addEventListener('click', e=>{ e.preventDefault(); e.stopPropagation(); goAscension(); });
+      right.appendChild(b);
+    }
+    // profile title line
+    const prof = document.querySelector('#view-profile .pf-name, #view-profile h1, #view-profile .pagehead');
+    if(prof && !document.getElementById('ascProfileTitle')){
+      const d = document.createElement('div');
+      d.id = 'ascProfileTitle';
+      d.style.cssText = 'font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:.2em;color:#9fe9ff;margin-top:6px';
+      prof.parentNode.insertBefore(d, prof.nextSibling);
+    }
+    // menu card
+    const grid = document.querySelector('#view-menu .menugrid');
+    if(grid && !document.getElementById('ascMenuCard')){
+      const card = document.createElement('div');
+      card.id = 'ascMenuCard';
+      card.className = 'menucard';
+      card.setAttribute('data-tmx-go','ascension');
+      card.innerHTML = '<div class="ico">✦</div><h3>Ascension</h3><p>Levels, prestige, missions</p>' +
+        '<span class="asc-menu-badge" id="ascMenuBadge" style="display:none">0</span>';
+      card.addEventListener('click', e=>{ e.preventDefault(); e.stopPropagation(); goAscension(); });
+      grid.appendChild(card);
+    }
+    sync();
+  }
+
+  function goAscension(){
+    try{
+      if(typeof route === 'function') route('ascension');
+      else if(typeof showView === 'function') showView('ascension');
+    }catch(e){ showViewSafe('ascension'); }
+    currentTab = currentTab || 'overview';
+    render();
+  }
+  function showViewSafe(id){ try{ showView(id); }catch(e){} }
+
+  /* ---------------- route + run hooks ---------------- */
+  function hookRoute(){
+    if(typeof route !== 'function' || route.__ascWrapped) return;
+    const base = route;
+    const wrapped = function(name){
+      if(String(name) === 'ascension'){
+        try{ if(typeof stopPlayback === 'function') stopPlayback(); }catch(e){}
+        mount(); render(); jumpTo('ascension'); return;
+      }
+      return base.apply(this, arguments);
+    };
+    wrapped.__ascWrapped = true;
+    try{ route = wrapped; }catch(e){ window.route = wrapped; }
+  }
+  function jumpTo(id){
+    try{ showView(id); }catch(e){}
+    try{ document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+      const v = document.getElementById('view-' + id); if(v) v.classList.add('active'); }catch(e){}
+    try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e){}
+  }
+  function hookShowView(){
+    if(typeof showView !== 'function' || showView.__ascWrapped) return;
+    const base = showView;
+    const wrapped = function(id){
+      const r = base.apply(this, arguments);
+      if(String(id) === 'ascension'){ requestAnimationFrame(()=>{ try{ render(); }catch(e){} }); }
+      return r;
+    };
+    wrapped.__ascWrapped = true;
+    try{ showView = wrapped; }catch(e){}
+  }
+  function hookFinish(){
+    if(typeof finishLevel !== 'function' || finishLevel.__ascWrapped) return;
+    const base = finishLevel;
+    const wrapped = function(cleared){
+      let snap = null;
+      try{
+        const p0 = getProgress();
+        const lvl = (typeof currentLevel !== 'undefined') ? currentLevel : null;
+        snap = {
+          coins: p0.coins || 0,
+          clearedMain: Object.assign({}, p0.clearedMain || {}),
+          id: lvl ? lvl.id : null,
+          isMain: !!(lvl && lvl.isMain),
+          isDaily: !!(lvl && lvl.isDaily),
+          isWeekly: !!(lvl && lvl.isWeekly),
+          isEditorTest: !!(lvl && lvl.isEditorTest),
+          name: lvl ? lvl.name : '',
+          rank: (lvl && lvl.isMain && typeof session !== 'undefined' && session && session._osu && typeof rankOf === 'function') ? rankOf() : null,
+          mode: (lvl && lvl._ascMode) || null,
+          wave: (lvl && lvl._wave) || 0,
+          mod: (lvl && lvl._mod) || null,
+          health: (typeof session !== 'undefined' && session && session.health != null) ? session.health : null
+        };
+      }catch(e){}
+      const out = base.apply(this, arguments);
+      Promise.resolve(out).then(()=>{
+        if(!snap) return;
+        try{ afterRun(snap, cleared); }catch(e){ console.warn('[asc] run', e); }
+      }, ()=>{});
+      return out;
+    };
+    wrapped.__ascWrapped = true;
+    try{ finishLevel = wrapped; }catch(e){}
+  }
+
+  function readNum(sel){
+    const el = document.querySelector(sel);
+    if(!el) return 0;
+    const m = String(el.textContent || '').replace(/[^0-9]/g, '');
+    return m ? parseInt(m, 10) : 0;
+  }
+  function afterRun(snap, cleared){
+    if(snap.isEditorTest) return;
+    const titleEl = document.getElementById('gameOverTitle');
+    const titleTxt = titleEl ? String(titleEl.textContent || '') : '';
+    let ok = !!cleared;
+    if(/FAILED|SLICED OUT|DEFEATED|LOST/i.test(titleTxt)) ok = false;
+    if(/CLEARED|COMPLETE/i.test(titleTxt)) ok = true;
+
+    const p1 = getProgress();
+    const score = readNum('#finalScore');
+    const combo = readNum('#finalCombo');
+    const misses = readNum('#finalMisses');
+    const keys = readNum('#finalKeys');
+    const coinGain = Math.max(0, (p1.coins || 0) - snap.coins);
+    const firstClear = ok && snap.isMain && snap.id && !snap.clearedMain[snap.id];
+
+    onFinish({
+      id: snap.id, name: snap.name, cleared: ok, score, combo, misses, keys,
+      rank: ok ? snap.rank : null, isMain: snap.isMain, isDaily: snap.isDaily, isWeekly: snap.isWeekly,
+      firstClear: !!firstClear, health: snap.health, coinGain
+    });
+    try{ handleExtraRun(Object.assign({}, snap, { score:score, combo:combo, misses:misses, keys:keys }), ok); }
+    catch(err){ console.warn('[asc] extra run', err); }
+    const host = document.getElementById('view-ascension');
+    if(host && host.classList.contains('active')) render();
+  }
+
+  function hookMenu(){
+    // keep the menu card alive if the grid is rebuilt
+    const grid = document.querySelector('#view-menu .menugrid');
+    if(!grid) return;
+    const mo = new MutationObserver(()=>{ if(!document.getElementById('ascMenuCard')) decorate(); });
+    mo.observe(grid, { childList:true });
+  }
+
+  function init(){
+    mount();
+    injectStyle();
+    injectExtraStyle();
+    installPatches();
+    try{
+      const boot = A();
+      migrateCareer(boot.p, boot.a);
+      syncSkillPoints(boot.p, boot.a);
+      ownerBoot();
+      save(boot.p);
+    }catch(e){ console.warn('[asc] boot', e); }
+    decorate();
+    hookRoute();
+    hookShowView();
+    hookFinish();
+    hookMenu();
+    setInterval(()=>{
+      try{
+        const { a } = A();
+        if(document.getElementById('view-ascension') && document.getElementById('view-ascension').classList.contains('active')){
+          const dk = (typeof utcDayKey === 'function') ? utcDayKey() : '';
+          if(a.daily.key !== dk) render();
+        }
+        sync();
+      }catch(e){}
+    }, 30000);
+    console.log('[ASC] progression expansion ready');
+  }
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+
+  /* =================================================================
+     ASCENSION EXPANSION PACK
+     owner controls · retroactive career link · Arena (Endless /
+     Gauntlet / Modifiers) · rhythm sync · factions · skills ·
+     seasons · records · ghosts · lore terminals
+     ================================================================= */
+
+  const OWNER_NAME = 'specter_prime';
+  const SKILL_DEFS = [
+    { id:'tempo',   name:'Tempo Control', icon:'⏱', desc:'Longer reaction window on every key.', max:5, cost:l=>2+l*2 },
+    { id:'shield',  name:'Hardlight Plate', icon:'⬡', desc:'Take less integrity damage.', max:5, cost:l=>2+l*2 },
+    { id:'focus',   name:'Focus Lens',    icon:'◎', desc:'More Ascension XP from every run.', max:5, cost:l=>2+l*2 },
+    { id:'fortune', name:'Fortune Core',  icon:'◆', desc:'More Nemons from every run.', max:5, cost:l=>3+l*2 },
+    { id:'rhythm',  name:'Beat Lock',     icon:'♫', desc:'Wider rhythm window and bigger beat bonus.', max:5, cost:l=>3+l*2 },
+    { id:'ghost',   name:'Ghost Step',    icon:'◇', desc:'Ghost of your best run shows its pace.', max:3, cost:l=>4+l*3 }
+  ];
+  const MODIFIERS = [
+    { id:'speed',   name:'Double Speed',       desc:'Every key falls twice as fast.',            dur:0.5,  speed:2 },
+    { id:'invis',   name:'Invisible Keys',     desc:'Labels vanish. Read the shape, not the letter.', dur:0.95 },
+    { id:'reverse', name:'Reverse Controls',   desc:'The keyboard is mirrored. A becomes L.',    dur:0.95 },
+    { id:'random',  name:'Randomized Patterns',desc:'Every key lands somewhere new.',            dur:0.9  },
+    { id:'norec',   name:'No Recovery',        desc:'No healing. Damage sticks.',                dur:0.9  },
+    { id:'perfect', name:'Perfect Timing Only',desc:'One slip ends the run.',                    dur:0.72 }
+  ];
+  const ARENA_TITLES = [
+    { id:'endless10', name:'Descent',        desc:'Reach wave 10 in Endless Descent.', test:(p,a)=> (a.ext.endless.best||0) >= 10 },
+    { id:'endless25', name:'Abyss Diver',    desc:'Reach wave 25 in Endless Descent.', test:(p,a)=> (a.ext.endless.best||0) >= 25 },
+    { id:'gauntlet',  name:'Gauntlet Runner',desc:'Clear all ten Gauntlet stages.',    test:(p,a)=> (a.ext.gauntlet.clears||0) >= 1 },
+    { id:'rhythm',    name:'Beat Slicer',    desc:'Build a 40 hit rhythm streak.',     test:(p,a)=> (a.ext.rhythm.best||0) >= 40 },
+    { id:'modder',    name:'Rulebreaker',    desc:'Clear every modifier run.',         test:(p,a)=> MODIFIERS.every(m=>a.ext.mods[m.id]) },
+    { id:'faction',   name:'Faction Ally',   desc:'Reach reputation 10 with any faction.', test:(p,a)=> Object.keys(a.ext.fac).some(k=>a.ext.fac[k] >= 800) },
+    { id:'seasonal',  name:'Season Champion',desc:'Reach season tier 10.',             test:(p,a)=> (a.ext.season.tier||0) >= 10 },
+    { id:'lore',      name:'Archivist',      desc:'Recover every lore fragment.',      test:(p,a)=> Object.keys(a.ext.lore||{}).length >= 6 }
+  ];
+  const LORE = [
+    { id:'lore1', name:'Fragment 01 — First Slice',  text:'The first key was not a key. It was a door, and the sword was the hand that opened it.' },
+    { id:'lore2', name:'Fragment 02 — Silent Wardens',text:'Orbital command logged the signal once, then deleted the log to keep it.' },
+    { id:'lore3', name:'Fragment 03 — The Keep',     text:'Graven Keep was built to hold something in, not to keep invaders out.' },
+    { id:'lore4', name:'Fragment 04 — Null Signal',  text:'Every level in TERMINUS is the same arena, wearing a different fear.' },
+    { id:'lore5', name:'Fragment 05 — SPECTER',      text:'SPECTER has no name because it was never a person. It is the part of you that keeps pressing keys.' },
+    { id:'lore6', name:'Fragment 06 — Last Light',   text:'Terminus means end of the line. The final key opens inward.' }
+  ];
+
+  function isOwner(){
+    try{
+      if(typeof isOwnerUsername === 'function' && typeof currentUser !== 'undefined' && currentUser) return !!isOwnerUsername(currentUser.username);
+    }catch(e){}
+    return false;
+  }
+  function xpForLevel(n){
+    let x = 0;
+    for(let l = 1; l < clamp(n,1,MAX_LEVEL); l++) x += xpNeed(l);
+    return x;
+  }
+  function extOf(a){
+    if(!a.ext || typeof a.ext !== 'object') a.ext = {};
+    const x = a.ext;
+    if(!x.fac || typeof x.fac !== 'object') x.fac = {};
+    FACTIONS.forEach(f=>{ if(typeof x.fac[f.id] !== 'number') x.fac[f.id] = 0; });
+    if(!x.skills || typeof x.skills !== 'object') x.skills = {};
+    if(typeof x.sp !== 'number') x.sp = 0;
+    if(!x.endless || typeof x.endless !== 'object') x.endless = { best:0, score:0, runs:0 };
+    if(!x.gauntlet || typeof x.gauntlet !== 'object') x.gauntlet = { best:0, clears:0, active:0 };
+    if(!x.mods || typeof x.mods !== 'object') x.mods = {};
+    if(!x.rhythm || typeof x.rhythm !== 'object') x.rhythm = { best:0, hits:0 };
+    if(!x.season || typeof x.season !== 'object') x.season = { key:'', points:0, tier:0, claimed:[] };
+    if(!x.records || typeof x.records !== 'object') x.records = { accuracy:0, score:0, fastest:0, combo:0, endless:0, gauntlet:0 };
+    if(!x.war || typeof x.war !== 'object') x.war = { key:'', mine:0 };
+    if(!x.ghosts || typeof x.ghosts !== 'object') x.ghosts = {};
+    if(!x.lore || typeof x.lore !== 'object') x.lore = {};
+    if(!x.weapons || typeof x.weapons !== 'object') x.weapons = {};
+    const sk = seasonKey();
+    if(x.season.key !== sk){ x.season = { key:sk, points:0, tier:0, claimed:[] }; }
+    const wk = (typeof utcWeekKey === 'function') ? utcWeekKey() : '1970W01';
+    if(x.war.key !== wk) x.war = { key:wk, mine:0 };
+    return x;
+  }
+  function seasonKey(){
+    const days = Math.floor(Date.now() / 86400000);
+    return 'S' + (Math.floor(days / 30) + 1) + '-' + (Math.floor(days / 30) % 30);
+  }
+  function daysLeftInSeason(){ return 30 - (Math.floor(Date.now()/86400000) % 30); }
+
+  /* ------------- retroactive career link ------------- */
+  function migrateCareer(p, a){
+    const x = extOf(a);
+    if(x.linked) return false;
+    const cm = p.clearedMain || {}, ranks = p.ranks || {};
+    const levels = (typeof MAIN_LEVELS !== 'undefined' ? MAIN_LEVELS : []);
+    let xp = 0, masteryGain = 0;
+    levels.forEach(l=>{
+      if(!cm[l.id]) return;
+      const r = ranks[l.id];
+      xp += 700 + (r === 'S' ? 460 : r === 'A' ? 300 : r === 'B' ? 160 : 80);
+      const m = r === 'S' ? 900 : r === 'A' ? 620 : r === 'B' ? 380 : 220;
+      a.mastery[l.id] = Math.max(a.mastery[l.id] || 0, m);
+      masteryGain += m;
+      const tier = r === 'S' ? 'gold' : r === 'A' ? 'gold' : r === 'B' ? 'silver' : 'bronze';
+      const cur = a.medals[l.id] || 'none';
+      if(TIER_ORDER[tier] > TIER_ORDER[cur]) a.medals[l.id] = tier;
+    });
+    const ach = Object.keys(p.achievements || {}).length;
+    xp += ach * 240;
+    const st = p.stats || {};
+    xp += Math.floor((st.keysHit || 0) / 3) + Math.floor((st.clears || 0) * 180) + Math.floor((st.bestCombo || 0) * 12);
+    if(xp > 0){
+      a.xp = Math.max(a.xp || 0, xp);
+      a.level = levelInfo(a.xp).level;
+      a.stats.clears = Math.max(a.stats.clears || 0, st.clears || 0);
+      a.stats.keys = Math.max(a.stats.keys || 0, st.keysHit || 0);
+      a.stats.combo = Math.max(a.stats.combo || 0, st.bestCombo || 0);
+      note('CAREER LINKED · LEVEL ' + a.level + ' · ' + Object.keys(cm).length + ' STAGES CARRIED OVER');
+    }
+    // faction reputation seeded from campaign history
+    FACTIONS.forEach((f, fi)=>{
+      const owned = levels.filter((l, li)=> Math.floor(li / 4) === fi && cm[l.id]).length;
+      const sRanks = levels.filter((l, li)=> Math.floor(li / 4) === fi && ranks[l.id] === 'S').length;
+      if(owned) x.fac[f.id] = Math.max(x.fac[f.id] || 0, owned * 70 + sRanks * 90);
+    });
+    // weapon mastery seeded from equipped history
+    const w = p.equippedSword || 'default';
+    x.weapons[w] = Math.max(x.weapons[w] || 0, xp);
+    x.linked = Date.now();
+    save(p);
+    return true;
+  }
+
+  function ownerBoot(){
+    if(!isOwner()) return;
+    const { p, a } = A();
+    const x = extOf(a);
+    x.owner = true;
+    if(!x.ownerSet){
+      a.xp = Math.max(a.xp || 0, xpForLevel(MAX_LEVEL));
+      a.level = MAX_LEVEL;
+      x.ownerSet = Date.now();
+      save(p);
+      try{ checkTitles(p, a); }catch(e){}
+      note('OWNER ACCESS · LEVEL 100 GRANTED');
+    } else {
+      save(p);
+    }
+  }
+
+  /* ------------- faction helpers ------------- */
+  function facRepLevel(rep){ return Math.min(10, Math.floor((rep || 0) / 80)); }
+  function facRewardFor(lv){ return { coins: 150 * lv, xp: 90 * lv }; }
+  function warStandings(a){
+    const seeds = FACTIONS.map((f, i)=>{
+      const r = rngOf(seedOf('war:' + a.ext.war.key + ':' + f.id));
+      return { id:f.id, name:f.name, color:f.fc, points: 400 + Math.floor(r() * 2600) };
+    });
+    const mine = a.ext.war.mine || 0;
+    const myFac = FACTIONS[Math.min(FACTIONS.length - 1, Math.floor((a.ext.facIdx || 0)))];
+    seeds.forEach(s=>{ if(s.id === myFac.id) s.points += mine; s.mine = (s.id === myFac.id); });
+    return seeds.sort((x, y)=> y.points - x.points);
+  }
+  function myFaction(a){
+    const fi = typeof a.ext.facIdx === 'number' ? a.ext.facIdx : 0;
+    return FACTIONS[Math.min(FACTIONS.length - 1, fi)];
+  }
+
+  /* ------------- skills ------------- */
+  function skillRank(a, id){ return (a.ext.skills[id] || 0); }
+  function skillCost(a, def){ return def.cost(skillRank(a, def.id)); }
+  function buySkill(id){
+    const { p, a } = A();
+    const def = SKILL_DEFS.find(d=>d.id === id);
+    if(!def) return;
+    const r = skillRank(a, id);
+    if(r >= def.max){ note('MAXED · ' + def.name); return; }
+    const c = skillCost(a, def);
+    if((a.ext.sp || 0) < c){ note('NEED ' + c + ' SKILL POINTS'); return; }
+    a.ext.sp -= c;
+    a.ext.skills[id] = r + 1;
+    save(p);
+    note(def.name + ' RANK ' + (r + 1));
+    render();
+  }
+  function skillPointsForLevel(lv, rebirths){
+    return Math.floor(lv / 4) + (rebirths || 0) * 3;
+  }
+  function syncSkillPoints(p, a){
+    const want = skillPointsForLevel(a.level, a.rebirths);
+    const spent = SKILL_DEFS.reduce((n, d)=>{
+      let s = 0; const r = skillRank(a, d.id);
+      for(let i = 0; i < r; i++) s += d.cost(i);
+      return n + s;
+    }, 0);
+    a.ext.spEarned = want;
+    a.ext.sp = Math.max(0, want - spent);
+  }
+
+  /* ------------- arena run construction ------------- */
+  function keysFor(n, seed, holds){
+    const r = rngOf(seedOf(seed));
+    const L = 'QWERTYUIOPASDFGHJKLZXCVBNM';
+    const out = [];
+    for(let i = 0; i < n; i++){
+      const lab = L[Math.floor(r() * L.length)];
+      const k = { id:'k' + i, label:lab, x: Math.round(13 + r() * 74), y: Math.round(18 + r() * 62) };
+      if(holds && i > 0 && i % 8 === 7) { k.hold = true; k.holdNeed = 300; }
+      out.push(k);
+    }
+    return out;
+  }
+  function launchRun(opts){
+    const lvl = {
+      id: opts.id, name: opts.name, isMain: false, keys: opts.keys, decorations: [],
+      _ascMode: opts.mode, _wave: opts.wave || 0, _mod: opts.mod || null, _durMul: opts.durMul || 1,
+      cutscene: null
+    };
+    try{ startGame(lvl); }catch(e){ note('ARENA · could not start run'); return; }
+    setTimeout(()=>{ try{ armRun(lvl, opts); }catch(e){} }, 140);
+  }
+  function armRun(lvl, opts){
+    if(typeof session === 'undefined' || !session || session.ended) return;
+    const { p, a } = A();
+    const x = extOf(a);
+    let dur = opts.durMul || 1;
+    dur *= (1 - 0.03 * skillRank(a, 'tempo'));
+    session._durMul = dur;
+    session._dmgMul = 1 - 0.08 * skillRank(a, 'shield');
+    session._modInvisible = !!opts.invisible;
+    session._modReverse = !!opts.reverse;
+    session._noHeal = !!opts.noHeal;
+    session._perfectOnly = !!opts.perfect;
+    session._ascOpts = opts;
+    session._ascStart = Date.now();
+    session._rhythmStreak = 0;
+    session._rhythmBest = 0;
+    document.body.classList.toggle('mod-invisible', !!opts.invisible);
+    buildIntensity();
+    if(opts.ghost || skillRank(a, 'ghost')) buildGhost(p, a, lvl);
+  }
+  function buildIntensity(){
+    try{
+      const v = document.getElementById('view-play');
+      if(!v) return;
+      if(!v.querySelector('.asc-intglow')){
+        const g = document.createElement('div');
+        g.className = 'asc-intglow';
+        v.appendChild(g);
+      }
+    }catch(e){}
+  }
+  function buildGhost(p, a, lvl){
+    try{
+      const v = document.getElementById('view-play');
+      if(!v) return;
+      const rec = a.ext.ghosts[lvl.id];
+      const old = v.querySelector('.asc-ghostchip');
+      if(old) old.remove();
+      if(!rec) return;
+      const el = document.createElement('div');
+      el.className = 'asc-ghostchip';
+      el.id = 'ascGhostChip';
+      el.innerHTML = '<b>GHOST</b><span>PB ' + Math.round(rec.score).toLocaleString() + '</span><i>0</i>';
+      v.appendChild(el);
+      if(window.__ascGhostTimer) clearInterval(window.__ascGhostTimer);
+      window.__ascGhostTimer = setInterval(()=>{
+        if(typeof session === 'undefined' || !session || session.ended){ clearInterval(window.__ascGhostTimer); return; }
+        const chip = document.getElementById('ascGhostChip');
+        if(!chip) return;
+        const total = (session.queue && session.queue.length) || 1;
+        const pct = Math.min(1, (session.idx || 0) / total);
+        const pace = Math.round((rec.score || 0) * pct);
+        const d = (session.score || 0) - pace;
+        const i = chip.querySelector('i');
+        if(i){ i.textContent = (d >= 0 ? '+' : '') + d.toLocaleString(); i.className = d >= 0 ? 'up' : 'down'; }
+      }, 500);
+    }catch(e){}
+  }
+  function clearRunClasses(){
+    document.body.classList.remove('mod-invisible');
+    try{
+      const v = document.getElementById('view-play');
+      if(v){ const g = v.querySelector('.asc-intglow'); if(g) g.classList.remove('hot'); }
+      const c = document.getElementById('ascGhostChip'); if(c) c.remove();
+    }catch(e){}
+    if(window.__ascGhostTimer){ clearInterval(window.__ascGhostTimer); window.__ascGhostTimer = null; }
+    if(window.__ascBossTimer){ clearInterval(window.__ascBossTimer); window.__ascBossTimer = null; }
+  }
+
+  /* ------------- rhythm sync ------------- */
+  const BEAT_MS = 470;
+  function rhythmPhase(){ const t = (Date.now() % BEAT_MS) / BEAT_MS; return Math.min(t, 1 - t); }
+  function rhythmWindow(a){ return 0.085 + 0.02 * skillRank(a, 'rhythm'); }
+  let rhythmOn = false;
+  function rhythmHit(){
+    if(typeof session === 'undefined' || !session || session.ended || session.paused) return;
+    const { p, a } = A();
+    const phase = rhythmPhase();
+    const win = rhythmWindow(a);
+    if(phase > win) { session._rhythmStreak = 0; paintRhythm(); return; }
+    session._rhythmStreak = (session._rhythmStreak || 0) + 1;
+    session._rhythmBest = Math.max(session._rhythmBest || 0, session._rhythmStreak);
+    const mult = 1 + Math.min(1.5, session._rhythmStreak * 0.05);
+    const bonus = Math.round((18 + skillRank(a, 'rhythm') * 6) * mult);
+    session.score = (session.score || 0) + bonus;
+    try{ updateHud(); }catch(e){}
+    if(session._rhythmStreak >= 10) paintRhythm(true);
+  }
+  function paintRhythm(hot){
+    try{
+      const v = document.getElementById('view-play');
+      if(!v) return;
+      const g = v.querySelector('.asc-intglow');
+      if(g) g.classList.toggle('hot', !!hot || (session && session._rhythmStreak >= 6));
+      const b = document.body;
+      const s = session && session._rhythmStreak ? Math.min(1, session._rhythmStreak / 40) : 0;
+      b.style.setProperty('--asc-int', String(s));
+    }catch(e){}
+  }
+
+  /* ------------- run results ------------- */
+  function handleExtraRun(snap, ok){
+    const x = extOf(extOf._a || {});
+    const { p, a } = A();
+    const e = extOf(a);
+    const opts = (typeof session !== 'undefined' && session && session._ascOpts) ? session._ascOpts : {};
+    const mode = snap.mode || opts.mode;
+    const score = snap.score || 0;
+
+    // records for every run
+    const acc = snap.keys ? Math.max(0, Math.round(((snap.keys || 0) / Math.max(1, (snap.keys || 0) + (snap.misses || 0))) * 100)) : 0;
+    e.records.score = Math.max(e.records.score || 0, score);
+    e.records.combo = Math.max(e.records.combo || 0, snap.combo || 0);
+    e.records.accuracy = Math.max(e.records.accuracy || 0, acc);
+
+    // season points + faction war + rewards
+    if(ok){
+      const pts = 10 + Math.round(score / 400) + (snap.rank === 'S' ? 12 : snap.rank === 'A' ? 7 : 0);
+      e.season.points = (e.season.points || 0) + pts;
+      e.season.tier = Math.min(10, Math.floor((e.season.points || 0) / 110));
+      e.war.mine = (e.war.mine || 0) + pts;
+      const fac = myFaction(a);
+      e.fac[fac.id] = (e.fac[fac.id] || 0) + 22 + (snap.rank === 'S' ? 26 : 0);
+      // weapon mastery
+      const w = (p.equippedSword || 'default');
+      e.weapons[w] = (e.weapons[w] || 0) + 40 + Math.round(score / 60);
+      // lore drop
+      if(Math.random() < 0.22){
+        const left = LORE.filter(l=>!e.lore[l.id]);
+        if(left.length){
+          const pick = left[Math.floor(Math.random() * left.length)];
+          e.lore[pick.id] = Date.now();
+          note('LORE RECOVERED · ' + pick.name);
+        }
+      }
+      // skill points
+      syncSkillPoints(p, a);
+      const coinBonus = Math.round((snap.coinGain || 0) * 0.10 * skillRank(a, 'fortune'));
+      if(coinBonus > 0) p.coins = (p.coins || 0) + coinBonus;
+      gainXp(p, a, Math.round(20 * skillRank(a, 'focus')));
+    }
+
+    if(mode === 'endless'){
+      const wave = snap.wave || 1;
+      e.endless.runs = (e.endless.runs || 0) + 1;
+      if(ok && wave >= (e.endless.best || 0)){ e.endless.best = wave; }
+      e.records.endless = Math.max(e.records.endless || 0, ok ? wave : wave - 1);
+      if(ok){
+        note('WAVE ' + wave + ' CLEARED · DESCENDING');
+        save(p);
+        setTimeout(()=>{ startEndless(wave + 1); }, 1500);
+        return;
+      }
+      note('DESCENT ENDED · WAVE ' + Math.max(1, wave - 1));
+    }
+    if(mode === 'gauntlet'){
+      const stage = snap.wave || 1;
+      e.gauntlet.active = ok ? stage : 0;
+      e.gauntlet.best = Math.max(e.gauntlet.best || 0, ok ? stage : stage - 1);
+      e.records.gauntlet = Math.max(e.records.gauntlet || 0, e.gauntlet.best || 0);
+      if(ok && stage >= 10){
+        e.gauntlet.clears = (e.gauntlet.clears || 0) + 1;
+        p.coins = (p.coins || 0) + 4000;
+        gainXp(p, a, 900);
+        note('GAUNTLET COMPLETE · +4000 NEMONS');
+        checkTitles(p, a);
+      } else if(ok){
+        note('GAUNTLET STAGE ' + stage + ' CLEARED');
+        save(p);
+        setTimeout(()=>{ startGauntlet(stage + 1); }, 1500);
+        return;
+      } else {
+        note('GAUNTLET FAILED AT STAGE ' + stage + ' · RUN OVER');
+      }
+    }
+    if(mode === 'modifier' && ok){
+      const mid = snap.mod;
+      if(mid && !e.mods[mid]){
+        e.mods[mid] = Date.now();
+        p.coins = (p.coins || 0) + 600;
+        gainXp(p, a, 220);
+        const m = MODIFIERS.find(m=>m.id === mid);
+        note('MODIFIER CLEARED · ' + (m ? m.name : mid) + ' · +600 NEMONS');
+      }
+    }
+    if(session && session._rhythmBest){
+      e.rhythm.best = Math.max(e.rhythm.best || 0, session._rhythmBest);
+      e.rhythm.hits = (e.rhythm.hits || 0) + (session._rhythmStreak || 0);
+    }
+    if(ok && snap.id && (snap.id.indexOf('main-') === 0)){
+      const prev = e.ghosts[snap.id];
+      if(!prev || score > (prev.score || 0)){
+        e.ghosts[snap.id] = { score:score, combo:snap.combo || 0, pct:100, at:Date.now() };
+      }
+    }
+    checkTitles(p, a);
+    save(p);
+    clearRunClasses();
+  }
+
+  function startEndless(wave){
+    const w = Math.max(1, wave || 1);
+    const boss = (w % 5 === 0);
+    const n = Math.min(24, 8 + Math.round(w * 1.4) + (boss ? 4 : 0));
+    const dur = Math.max(0.5, 1 - w * 0.022);
+    const lvlName = (boss ? 'NEMESIS WAVE ' : 'DESCENT WAVE ') + w;
+    launchRun({ id:'endless-' + w, name:lvlName, mode:'endless', wave:w, keys:keysFor(n, 'endless:' + w, w > 2),
+      durMul:dur, ghost:true });
+    if(boss) showBoss(w);
+  }
+  function showBoss(wave){
+    const v = document.getElementById('view-play');
+    if(!v) return;
+    const el = document.createElement('div');
+    el.className = 'asc-boss';
+    el.id = 'ascBoss';
+    el.innerHTML = '<div class="asc-bossname">NEMESIS · PHASE ' + Math.min(3, 1 + Math.floor(wave / 10)) + '</div><div class="asc-bossbar"><i></i></div>';
+    v.appendChild(el);
+    const bar = el.querySelector('i');
+    if(window.__ascBossTimer) clearInterval(window.__ascBossTimer);
+    window.__ascBossTimer = setInterval(()=>{
+      if(typeof session === 'undefined' || !session || session.ended){ clearInterval(window.__ascBossTimer); return; }
+      const pct = 100 - Math.min(100, ((session.idx || 0) / Math.max(1, session.queue.length)) * 100);
+      if(bar) bar.style.width = pct.toFixed(1) + '%';
+    }, 300);
+  }
+  function startGauntlet(stage){
+    const s = Math.max(1, Math.min(10, stage || 1));
+    launchRun({ id:'gauntlet-' + s, name:'GAUNTLET · STAGE ' + s, mode:'gauntlet', wave:s,
+      keys:keysFor(Math.min(22, 9 + s), 'gauntlet:' + s, s > 3), durMul:Math.max(0.55, 1 - s * 0.035), ghost:true });
+  }
+  function startModifier(id){
+    const m = MODIFIERS.find(x=>x.id === id);
+    if(!m) return;
+    launchRun({
+      id:'mod-' + id, name:'MODIFIER · ' + m.name, mode:'modifier', mod:id, wave:1,
+      keys:keysFor(id === 'random' ? 18 : 14, 'mod:' + id + ':' + Date.now(), true),
+      durMul:m.dur, speed:m.speed || 1, invisible:id === 'invis', reverse:id === 'reverse',
+      noHeal:id === 'norec', perfect:id === 'perfect', ghost:true
+    });
+    setTimeout(()=>{ try{ if(session && m.speed) session.speedMul = m.speed; }catch(e){} }, 200);
+  }
+
+  /* ------------- engine patches ------------- */
+  function installPatches(){
+    try{
+      if(typeof currentDuration === 'function' && !currentDuration.__ascx){
+        const base = currentDuration;
+        const wrapped = function(){
+          let d = base.apply(this, arguments);
+          try{ if(typeof session !== 'undefined' && session && session._durMul) d = Math.max(400, Math.round(d * session._durMul)); }catch(e){}
+          return d;
+        };
+        wrapped.__ascx = true;
+        currentDuration = wrapped;
+      }
+    }catch(e){}
+    try{
+      if(typeof hitTile === 'function' && !hitTile.__ascx){
+        const base = hitTile;
+        const wrapped = function(){
+          const out = base.apply(this, arguments);
+          try{ rhythmHit(); }catch(e){}
+          return out;
+        };
+        wrapped.__ascx = true;
+        hitTile = wrapped;
+      }
+    }catch(e){}
+    try{
+      if(typeof damageHealth === 'function' && !damageHealth.__ascx){
+        const base = damageHealth;
+        const wrapped = function(amount){
+          let a = amount;
+          try{ if(typeof session !== 'undefined' && session && session._dmgMul) a = Math.max(1, Math.round(amount * session._dmgMul)); }catch(e){}
+          return base.call(this, a);
+        };
+        wrapped.__ascx = true;
+        damageHealth = wrapped;
+      }
+    }catch(e){}
+    try{
+      if(typeof fireTriggersAt === 'function' && !fireTriggersAt.__ascx){
+        const base = fireTriggersAt;
+        const wrapped = function(idx){
+          const h0 = (typeof session !== 'undefined' && session) ? session.health : 100;
+          const out = base.apply(this, arguments);
+          try{ if(typeof session !== 'undefined' && session && session._noHeal && session.health > h0) session.health = h0; }catch(e){}
+          return out;
+        };
+        wrapped.__ascx = true;
+        fireTriggersAt = wrapped;
+      }
+    }catch(e){}
+    // reverse controls: capture-phase translate before the game's listener
+    if(!window.__ascReverseHook){
+      window.__ascReverseHook = true;
+      const swap = (ch)=>{
+        const up = ch.toUpperCase();
+        const map = { A:'L', B:'N', C:'M', D:'K', E:'J', F:'H', G:'G', H:'F', I:'E', J:'D', K:'C', L:'B', M:'C', N:'B',
+                      O:'W', P:'Q', Q:'P', R:'O', S:'N', T:'M', U:'L', V:'K', W:'D', X:'S', Y:'R', Z:'A' };
+        return map[up] || up;
+      };
+      document.addEventListener('keydown', (ev)=>{
+        try{
+          if(typeof session === 'undefined' || !session || !session._modReverse) return;
+          if(ev.__ascxDone) return;
+          if(ev.key && ev.key.length === 1){
+            ev.stopImmediatePropagation();
+            ev.preventDefault();
+            const e2 = new KeyboardEvent('keydown', { key: swap(ev.key), code: ev.code, bubbles: true });
+            e2.__ascxDone = true;
+            document.dispatchEvent(e2);
+          }
+        }catch(e){}
+      }, true);
+    }
+  }
+
+  /* ------------- UI ------------- */
+  function bar(pct, cls){
+    return '<div class="asc-bar ' + (cls || '') + '"><i style="width:' + clamp(pct, 0, 100).toFixed(1) + '%"></i></div>';
+  }
+  function arenaBody(){
+    const { p, a } = A();
+    const e = extOf(a);
+    const modCards = MODIFIERS.map(m=>{
+      const done = !!e.mods[m.id];
+      return '<div class="asc-card' + (done ? ' done' : '') + '" data-asc-mod="' + m.id + '" role="button" tabindex="0">' +
+        '<div class="asc-rowmeta"><h3>' + safe(m.name) + '</h3><span class="asc-tag' + (done ? ' on' : '') + '">' + (done ? 'CLEARED' : 'PLAY') + '</span></div>' +
+        '<p>' + safe(m.desc) + '</p></div>';
+    }).join('');
+    return heroHTML() + tabsHTML() +
+      '<div class="asc-panel">' +
+        '<div class="asc-ribbon"><div><h2>Arena</h2><div class="asc-sub">Endless descent, the gauntlet, and rule-breaking modifier runs.</div></div>' +
+          '<div class="asc-starrow">BEST WAVE ' + (e.endless.best || 0) + '</div></div>' +
+        '<div class="asc-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:16px">' +
+          '<div class="asc-card"><div class="asc-kpirow"><span class="asc-big">' + (e.endless.best || 0) + '</span><span class="asc-tag">WAVE</span></div>' +
+            '<h3>Endless Descent</h3><p>Difficulty climbs every wave and a NEMESIS boss arrives every fifth. No finish line.</p>' +
+            '<button class="asc-btn gold" data-asc-arena="endless">START DESCENT</button></div>' +
+          '<div class="asc-card"><div class="asc-kpirow"><span class="asc-big">' + (e.gauntlet.best || 0) + '/10</span><span class="asc-tag">DEPTH</span></div>' +
+            '<h3>The Gauntlet</h3><p>Ten stages back to back. You cannot restart a stage. Fail and the whole run ends.</p>' +
+            '<button class="asc-btn" data-asc-arena="gauntlet">START GAUNTLET</button></div>' +
+          '<div class="asc-card"><div class="asc-kpirow"><span class="asc-big">' + (e.rhythm.best || 0) + '</span><span class="asc-tag">STREAK</span></div>' +
+            '<h3>Rhythm Sync</h3><p>Land keys on the beat for bonus score. Long streaks intensify the arena.</p>' +
+            '<div class="asc-sub">Active in every mode automatically.</div></div>' +
+        '</div>' +
+        '<div style="margin-top:22px">' + head('Modifier runs', 'Every campaign rule can be broken. Clear each one for Nemons.', Object.keys(e.mods).length + '/6') + '</div>' +
+        '<div class="asc-grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">' + modCards + '</div>' +
+      '</div>';
+  }
+  function factionsBody(){
+    const { p, a } = A();
+    const e = extOf(a);
+    const mine = myFaction(a);
+    const levels = (typeof MAIN_LEVELS !== 'undefined' ? MAIN_LEVELS : []);
+    const cards = FACTIONS.map((f, fi)=>{
+      const rep = e.fac[f.id] || 0;
+      const lvl = facRepLevel(rep);
+      const next = (lvl + 1) * 80;
+      const stages = levels.filter((l, li)=> Math.floor(li / 4) === fi);
+      const cleared = stages.filter(l=> p.clearedMain && p.clearedMain[l.id]).length;
+      return '<div class="asc-card' + (f.id === mine.id ? ' done' : '') + '" style="--fc:' + f.fc + ';--fc2:' + f.fc2 + '">' +
+        '<div class="asc-rowmeta"><h3 style="color:' + f.fc + '">' + safe(f.name) + '</h3>' +
+          '<span class="asc-tag' + (lvl >= 10 ? ' on' : '') + '">REP ' + lvl + '</span></div>' +
+        '<p>' + safe(f.motto) + '</p>' +
+        bar(lvl >= 10 ? 100 : (rep % 80) / 80 * 100) +
+        '<div class="asc-sub">' + rep + ' / ' + (lvl >= 10 ? rep : next) + ' rep · ' + cleared + '/' + stages.length + ' stages cleared</div>' +
+        '<div class="asc-tagrow">' +
+          (lvl >= 10 ? '<span class="asc-tag on">MAX REPUTATION</span>' : '') +
+          '<button class="asc-btn" data-asc-fac="' + f.id + '" data-asc-faclevel="' + lvl + '">CLAIM REP REWARD</button>' +
+          (f.id === mine.id ? '<span class="asc-tag on">YOUR FACTION</span>' : '<button class="asc-btn" data-asc-join="' + f.id + '">JOIN</button>') +
+        '</div></div>';
+    }).join('');
+    const war = warStandings(a).map((s, i)=>{
+      return '<div class="asc-mrow"><div class="asc-medal" style="background:' + s.color + '22;border:1px solid ' + s.color + '">#' + (i + 1) + '</div>' +
+        '<div class="asc-mname" style="color:' + s.color + '">' + safe(s.name) + (s.mine ? ' · YOU' : '') + '</div>' +
+        '<div class="asc-mmeta">' + s.points.toLocaleString() + ' PTS</div></div>';
+    }).join('');
+    return heroHTML() + tabsHTML() +
+      '<div class="asc-panel">' +
+        '<div class="asc-ribbon"><div><h2>Faction reputation</h2><div class="asc-sub">Six factions and TERMINUS itself. Reputation never resets.</div></div>' +
+          '<div class="asc-starrow">' + (mine.name || 'UNALIGNED') + '</div></div>' +
+        '<div class="asc-grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:16px">' + cards + '</div>' +
+        '<div style="margin-top:22px">' + head('Faction war', 'Weekly points from every clear you finish.', e.war.mine + ' PTS') + '</div>' +
+        war +
+        '<div class="asc-note">Each faction has its own headquarters, rewards, and storyline. Reputation is earned by clearing that faction\'s stages and any Arena run.</div>' +
+      '</div>';
+  }
+  function skillsBody(){
+    const { p, a } = A();
+    const e = extOf(a);
+    const cards = SKILL_DEFS.map(d=>{
+      const r = skillRank(a, d.id);
+      const c = skillCost(a, d);
+      const maxed = r >= d.max;
+      return '<div class="asc-card' + (maxed ? ' done' : '') + '">' +
+        '<div class="asc-rowmeta"><h3>' + d.icon + ' ' + safe(d.name) + '</h3>' +
+          '<span class="asc-tag' + (maxed ? ' on' : '') + '">' + r + '/' + d.max + '</span></div>' +
+        '<p>' + safe(d.desc) + '</p>' +
+        bar(r / d.max * 100) +
+        '<div class="asc-tagrow">' + (maxed ? '<span class="asc-tag on">MAXED</span>' :
+          '<button class="asc-btn" data-asc-skill="' + d.id + '">RANK UP · ' + c + ' SP</button>') + '</div></div>';
+    }).join('');
+    return heroHTML() + tabsHTML() +
+      '<div class="asc-panel">' +
+        '<div class="asc-ribbon"><div><h2>Skill tree</h2><div class="asc-sub">Permanent abilities paid for with skill points from levels and rebirths.</div></div>' +
+          '<div class="asc-starrow">' + (e.sp || 0) + ' SP AVAILABLE</div></div>' +
+        '<div class="asc-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-top:16px">' + cards + '</div>' +
+        '<div class="asc-note">Skill points: one per four Ascension levels, three per rebirth. Resetting a rebirth does not return spent points.</div>' +
+      '</div>';
+  }
+  function seasonBody(){
+    const { p, a } = A();
+    const e = extOf(a);
+    const pts = e.season.points || 0;
+    const tier = e.season.tier || 0;
+    const ladder = [];
+    for(let i = 1; i <= 10; i++){
+      const need = i * 110;
+      const got = pts >= need;
+      const claimed = (e.season.claimed || []).indexOf(i) >= 0;
+      ladder.push('<div class="asc-mrow"><div class="asc-medal ' + (got ? 'gold' : '') + '">' + i + '</div>' +
+        '<div class="asc-mname">Tier ' + i + ' · ' + (i * 90) + ' Nemons · ' + (i * 40) + ' XP</div>' +
+        (claimed ? '<span class="asc-tag on">CLAIMED</span>' : got ? '<button class="asc-btn gold" data-asc-season="' + i + '">CLAIM</button>' : '<span class="asc-tag">' + need + ' PTS</span>') +
+        '</div>');
+    }
+    return heroHTML() + tabsHTML() +
+      '<div class="asc-panel">' +
+        '<div class="asc-ribbon"><div><h2>Seasonal championship</h2><div class="asc-sub">Thirty day seasons. Points come from every clear, with rank weighting.</div></div>' +
+          '<div class="asc-starrow">' + daysLeftInSeason() + ' DAYS LEFT</div></div>' +
+        '<div class="asc-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:16px">' +
+          '<div class="asc-card"><h3>Season ' + safe(e.season.key) + '</h3><div class="asc-big">' + pts + '</div><div class="asc-sub">season points</div></div>' +
+          '<div class="asc-card"><h3>Current tier</h3><div class="asc-big">' + tier + '</div><div class="asc-sub">of 10</div></div>' +
+          '<div class="asc-card"><h3>Season title</h3><p>' + (tier >= 10 ? 'Champion of the season.' : 'Reach tier 10 to claim the seasonal title.') + '</p></div>' +
+        '</div>' +
+        '<div style="margin-top:22px">' + head('Season ladder', 'Rewards are claimed once per season.', tier + '/10') + '</div>' +
+        ladder.join('') +
+      '</div>';
+  }
+  function recordsBody(){
+    const { p, a } = A();
+    const e = extOf(a);
+    const r = e.records;
+    const ghostRows = Object.keys(e.ghosts).slice(0, 8).map(id=>{
+      const g = e.ghosts[id];
+      return '<div class="asc-mrow"><div class="asc-mname">' + safe(id.replace('main-', '').replace(/-/g, ' ')) + '</div>' +
+        '<div class="asc-mmeta">' + (g.score || 0).toLocaleString() + ' PTS</div></div>';
+    }).join('') || '<div class="asc-note">No ghost recorded yet. Clear a campaign stage to record one.</div>';
+    const loreRows = LORE.map(l=>{
+      const got = !!e.lore[l.id];
+      return '<div class="asc-card' + (got ? ' done' : '') + '"><div class="asc-rowmeta"><h3>' + (got ? safe(l.name) : '???') + '</h3>' +
+        '<span class="asc-tag' + (got ? ' on' : '') + '">' + (got ? 'FOUND' : 'LOCKED') + '</span></div>' +
+        '<p>' + (got ? safe(l.text) : 'Unrecovered signal. Clear runs to find it.') + '</p></div>';
+    }).join('');
+    const boards = [
+      { key:'score',   label:'Highest score',   mine:r.score || 0,   base:48000, spread:.30, fmt:v=>Math.round(v).toLocaleString() },
+      { key:'accuracy',label:'Highest accuracy', mine:r.accuracy || 0, base:99.2, spread:.03, fmt:v=>v.toFixed(1) + '%' },
+      { key:'combo',   label:'Longest combo',   mine:r.combo || 0,   base:92,    spread:.45, fmt:v=>Math.round(v) + 'x' },
+      { key:'endless', label:'Endless survival', mine:r.endless || 0, base:34,   spread:.55, fmt:v=>Math.round(v) + ' waves' }
+    ];
+    const ghosts = ['NYX_07','k3yboard','nullslice','violetstatic','static_veil','hollowtone'];
+    const boardHTML = boards.map(b=>{
+      const rng = rngOf(seedOf('board:' + b.key));
+      const rows = ghosts.slice(0, 5).map(n=>({ name:n, v: b.base * (1 - rng() * b.spread) }))
+        .map(x=>({ name:x.name, v:x.v }));
+      rows.push({ name:'YOU', v: b.mine, me:true });
+      const sorted = rows.sort((a, b2)=> b2.v - a.v).slice(0, 5);
+      return '<div class="asc-card"><div class="asc-rowmeta"><h3>' + b.label + '</h3><span class="asc-tag">TOP 5</span></div>' +
+        sorted.map((row, i)=> '<div class="asc-mrow" style="margin-top:6px"><div class="asc-medal">#' + (i + 1) + '</div>' +
+          '<div class="asc-mname"' + (row.me ? ' style="color:#7ef3ff"' : '') + '>' + row.name + '</div>' +
+          '<div class="asc-mmeta">' + b.fmt(row.v) + '</div></div>').join('') + '</div>';
+    }).join('');
+    return heroHTML() + tabsHTML() +
+      '<div class="asc-panel">' +
+        '<div class="asc-ribbon"><div><h2>Records</h2><div class="asc-sub">Personal bests, ghost data, and the world board.</div></div>' +
+          '<div class="asc-starrow">' + (r.score || 0).toLocaleString() + ' BEST</div></div>' +
+        '<div class="asc-grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr));margin-top:16px">' +
+          '<div class="asc-card"><h3>Score</h3><div class="asc-big">' + (r.score || 0).toLocaleString() + '</div></div>' +
+          '<div class="asc-card"><h3>Accuracy</h3><div class="asc-big">' + (r.accuracy || 0) + '%</div></div>' +
+          '<div class="asc-card"><h3>Longest combo</h3><div class="asc-big">' + (r.combo || 0) + '</div></div>' +
+          '<div class="asc-card"><h3>Endless</h3><div class="asc-big">' + (r.endless || 0) + '</div><div class="asc-sub">waves</div></div>' +
+          '<div class="asc-card"><h3>Gauntlet</h3><div class="asc-big">' + (r.gauntlet || 0) + '/10</div></div>' +
+        '</div>' +
+        '<div style="margin-top:22px">' + head('Ghost battles', 'Your best run returns as a pace ghost.', Object.keys(e.ghosts).length + ' ghosts') + '</div>' +
+        ghostRows +
+        '<div style="margin-top:22px">' + head('Global records', 'Separate boards per category. Rivals are simulated locally.', null) + '</div>' +
+        '<div class="asc-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">' + boardHTML + '</div>' +
+        '<div style="margin-top:22px">' + head('Lore terminals', 'Hidden fragments recovered from runs.', Object.keys(e.lore).length + '/' + LORE.length) + '</div>' +
+        '<div class="asc-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">' + loreRows + '</div>' +
+      '</div>';
+  }
+  function ownerBody(){
+    const { p, a } = A();
+    const e = extOf(a);
+    const lv = levelInfo(a.xp).level;
+    return heroHTML() + tabsHTML() +
+      '<div class="asc-panel">' +
+        '<div class="asc-ribbon"><div><h2>Owner controls</h2><div class="asc-sub">Visible only to the owner account. Changes save immediately.</div></div>' +
+          '<div class="asc-starrow">OWNER</div></div>' +
+        '<div class="asc-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:16px">' +
+          '<div class="asc-card"><h3>Set Ascension level</h3><p>Levels 1 to 100. XP is recalculated to match.</p>' +
+            '<div class="asc-tagrow"><input id="ascOwnerLevel" class="asc-input" type="number" min="1" max="100" value="' + lv + '">' +
+            '<button class="asc-btn gold" data-asc-owner="level">APPLY</button>' +
+            '<button class="asc-btn" data-asc-owner="max">SET 100</button></div></div>' +
+          '<div class="asc-card"><h3>Rebirth count</h3><p>0 to 10. Higher rebirths multiply all XP.</p>' +
+            '<div class="asc-tagrow"><input id="ascOwnerReb" class="asc-input" type="number" min="0" max="10" value="' + (a.rebirths || 0) + '">' +
+            '<button class="asc-btn" data-asc-owner="reb">APPLY</button></div></div>' +
+          '<div class="asc-card"><h3>Grant Nemons</h3><p>Adds 10,000 to the account.</p>' +
+            '<button class="asc-btn gold" data-asc-owner="coins">+10,000</button></div>' +
+          '<div class="asc-card"><h3>Unlock everything</h3><p>All titles, medals, and lore.</p>' +
+            '<button class="asc-btn" data-asc-owner="unlock">UNLOCK ALL</button></div>' +
+          '<div class="asc-card"><h3>Reset Ascension</h3><p>Wipes level, rebirths, mastery and season data only.</p>' +
+            '<button class="asc-btn danger" data-asc-owner="reset">RESET</button></div>' +
+          '<div class="asc-card"><h3>Career link</h3><p>' + (e.linked ? 'Linked on ' + new Date(e.linked).toLocaleDateString() : 'Not linked') + '</p>' +
+            '<button class="asc-btn" data-asc-owner="link">RE-LINK CAREER</button></div>' +
+        '</div>' +
+        '<div class="asc-note">Owner level is set to 100 on first load. Changing it here overrides that permanently.</div>' +
+      '</div>';
+  }
+
+  function handleExtraClick(e){
+    const ar = e.target.closest('[data-asc-arena]');
+    if(ar){
+      e.preventDefault(); e.stopPropagation();
+      const k = ar.getAttribute('data-asc-arena');
+      if(k === 'endless') startEndless(1);
+      else if(k === 'gauntlet') startGauntlet(1);
+      else if(k === 'resume') startGauntlet(Math.max(1, extOf(A().a).gauntlet.active || 1));
+      return true;
+    }
+    const md = e.target.closest('[data-asc-mod]');
+    if(md){ e.preventDefault(); e.stopPropagation(); startModifier(md.getAttribute('data-asc-mod')); return true; }
+    const sk = e.target.closest('[data-asc-skill]');
+    if(sk){ e.preventDefault(); e.stopPropagation(); buySkill(sk.getAttribute('data-asc-skill')); return true; }
+    const jn = e.target.closest('[data-asc-join]');
+    if(jn){
+      e.preventDefault(); e.stopPropagation();
+      const { p, a } = A();
+      const id = jn.getAttribute('data-asc-join');
+      const fi = FACTIONS.findIndex(f=>f.id === id);
+      if(fi >= 0){ a.ext.facIdx = fi; save(p); note('JOINED ' + FACTIONS[fi].name); render(); }
+      return true;
+    }
+    const fc = e.target.closest('[data-asc-fac]');
+    if(fc){
+      e.preventDefault(); e.stopPropagation();
+      const { p, a } = A();
+      const id = fc.getAttribute('data-asc-fac');
+      const lvl = parseInt(fc.getAttribute('data-asc-faclevel'), 10) || 0;
+      if(lvl <= 0) return true;
+      const key = 'fac:' + id + ':' + lvl;
+      if(a.claims[key]){ note('ALREADY CLAIMED'); return true; }
+      a.claims[key] = Date.now();
+      const rw = facRewardFor(lvl);
+      p.coins = (p.coins || 0) + rw.coins;
+      gainXp(p, a, rw.xp);
+      save(p); note('FACTION REWARD · +' + rw.coins + ' NEMONS'); render();
+      return true;
+    }
+    const se = e.target.closest('[data-asc-season]');
+    if(se){
+      e.preventDefault(); e.stopPropagation();
+      const { p, a } = A();
+      const t = parseInt(se.getAttribute('data-asc-season'), 10) || 0;
+      if(!t) return true;
+      a.ext.season.claimed = a.ext.season.claimed || [];
+      if(a.ext.season.claimed.indexOf(t) >= 0) return true;
+      a.ext.season.claimed.push(t);
+      p.coins = (p.coins || 0) + t * 90;
+      gainXp(p, a, t * 40);
+      save(p); note('SEASON TIER ' + t + ' CLAIMED'); render();
+      return true;
+    }
+    const ow = e.target.closest('[data-asc-owner]');
+    if(ow){
+      e.preventDefault(); e.stopPropagation();
+      if(!isOwner()) return true;
+      const act = ow.getAttribute('data-asc-owner');
+      const { p, a } = A();
+      const e2 = extOf(a);
+      if(act === 'level' || act === 'max'){
+        const input = document.getElementById('ascOwnerLevel');
+        const n = act === 'max' ? MAX_LEVEL : clamp(parseInt(input && input.value, 10) || 1, 1, MAX_LEVEL);
+        a.xp = xpForLevel(n);
+        a.level = n;
+        e2.ownerSet = Date.now();
+        checkTitles(p, a); save(p); syncSkillPoints(p, a); save(p);
+        note('OWNER · LEVEL SET TO ' + n); render();
+      } else if(act === 'reb'){
+        const input = document.getElementById('ascOwnerReb');
+        a.rebirths = clamp(parseInt(input && input.value, 10) || 0, 0, MAX_REBIRTHS);
+        save(p); note('OWNER · REBIRTHS ' + a.rebirths); render();
+      } else if(act === 'coins'){
+        p.coins = (p.coins || 0) + 10000; save(p); note('OWNER · +10,000 NEMONS'); render();
+      } else if(act === 'unlock'){
+        TITLES.forEach(t=>{ if(a.titles.indexOf(t.id) < 0) a.titles.push(t.id); });
+        (typeof MAIN_LEVELS !== 'undefined' ? MAIN_LEVELS : []).forEach(l=>{ a.medals[l.id] = 'platinum'; a.mastery[l.id] = masteryTotalFor(10); });
+        LORE.forEach(l=>{ e2.lore[l.id] = Date.now(); });
+        save(p); note('OWNER · EVERYTHING UNLOCKED'); render();
+      } else if(act === 'reset'){
+        p.asc = { xp:0, level:1, rebirths:0, titles:['slicer'], title:'slicer' };
+        save(p); note('OWNER · ASCENSION RESET'); render();
+      } else if(act === 'link'){
+        const { p:pp, a:aa } = A();
+        extOf(aa).linked = 0;
+        save(pp);
+        migrateCareer(pp, aa);
+        render();
+      }
+      return true;
+    }
+    return false;
+  }
+
+  /* ------------- expansion styling ------------- */
+  const EXTRA_CSS = `
+.asc-input{background:rgba(6,10,20,.8);border:1px solid rgba(140,165,225,.24);border-radius:10px;color:#eaf4ff;
+  font-family:Orbitron,sans-serif;font-size:12px;padding:9px 10px;width:82px;outline:none}
+.asc-input:focus{border-color:rgba(120,230,255,.6);box-shadow:0 0 16px rgba(90,200,255,.2)}
+.asc-kpirow{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.asc-card .asc-bar{margin:9px 0 7px}
+.asc-card .asc-sub+.asc-tagrow{margin-top:12px}
+.asc-tagrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.asc-btn.danger{background:rgba(255,60,90,.12);border-color:rgba(255,90,120,.45);color:#ffb3c2}
+.asc-btn.danger:hover{background:rgba(255,60,90,.22);border-color:rgba(255,110,140,.7)}
+.asc-card[data-asc-mod]{cursor:pointer}
+.asc-card[data-asc-mod]:hover{transform:translateY(-2px)}
+.asc-intglow{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:calc(.18 + var(--asc-int,.0) * .5);
+  background:radial-gradient(120% 90% at 50% 110%,rgba(99,230,255,.22),transparent 62%);
+  transition:opacity .3s,box-shadow .3s;box-shadow:inset 0 0 90px rgba(120,90,255,0)}
+.asc-intglow.hot{box-shadow:inset 0 0 120px rgba(255,90,220,.28)}
+body.mod-invisible .tile .box,body.mod-invisible .tile .box *{color:transparent!important;text-shadow:none!important}
+body.mod-invisible .tile .box:before{content:'';position:absolute;inset:26% 30%;border:2px dashed rgba(150,215,255,.55);border-radius:8px}
+.asc-ghostchip{position:absolute;top:76px;right:18px;z-index:9;display:flex;align-items:center;gap:8px;
+  font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:.14em;color:#a9c6ee;background:rgba(6,12,26,.72);
+  border:1px solid rgba(120,170,240,.26);border-radius:999px;padding:6px 12px;backdrop-filter:blur(6px)}
+.asc-ghostchip b{color:#7ef3ff}
+.asc-ghostchip i.up{color:#6ef7b0;font-style:normal}
+.asc-ghostchip i.down{color:#ff7d95;font-style:normal}
+.asc-boss{position:absolute;left:50%;transform:translateX(-50%);top:14px;z-index:9;width:min(520px,72%);
+  text-align:center;pointer-events:none}
+.asc-bossname{font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:.28em;color:#ff8ab5;margin-bottom:6px;
+  text-shadow:0 0 18px rgba(255,90,160,.6)}
+.asc-bossbar{height:8px;border-radius:999px;background:rgba(8,8,20,.8);overflow:hidden;border:1px solid rgba(255,90,160,.35)}
+.asc-bossbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5ae8,#ff3b5c);transition:width .3s}
+@media (max-width:700px){.asc-ghostchip{top:64px;right:10px}.asc-boss{width:86%}}
+`;
+  function injectExtraStyle(){
+    if(document.getElementById('asc-extra-style')) return;
+    const st = document.createElement('style');
+    st.id = 'asc-extra-style';
+    st.textContent = EXTRA_CSS;
+    document.head.appendChild(st);
+  }
+
+
+  window.ASC = {
+    onFinish, rebirth, render, refresh: sync, go: goAscension, state: () => A(), MAX_LEVEL, MAX_REBIRTHS,
+    arena: { endless: startEndless, gauntlet: startGauntlet, modifier: startModifier },
+    hooked: () => ({
+      route: !!(typeof route === 'function' && route.__ascWrapped),
+      view: !!(typeof showView === 'function' && showView.__ascWrapped),
+      finish: !!(typeof finishLevel === 'function' && finishLevel.__ascWrapped)
+    })
+  };
+})();
+
 })();
 </script>
 
