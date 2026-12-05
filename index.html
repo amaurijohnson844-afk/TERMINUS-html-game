@@ -2259,6 +2259,113 @@
 
   ::-webkit-scrollbar{ width:8px; }
   ::-webkit-scrollbar-thumb{ background: rgba(51,255,240,0.25); border-radius:4px; }
+
+  /* ================= GRAVEN KEEP — castle stage, torches, falling-key rain ================= */
+  .stage.bg-castle{
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(255,170,90,0.20), transparent 55%),
+      radial-gradient(ellipse at 50% 108%, rgba(120,96,70,0.55), transparent 62%),
+      linear-gradient(180deg,#0c0a11 0%, #171219 52%, #0a0810 100%) !important;
+  }
+  .stage.bg-castle::after{
+    content:''; position:absolute; left:0; right:0; top:0; height:120px; z-index:1; pointer-events:none;
+    background:
+      repeating-linear-gradient(90deg, rgba(228,216,191,0.14) 0 44px, transparent 44px 88px),
+      linear-gradient(180deg, rgba(228,216,191,0.10), transparent);
+    -webkit-mask-image:linear-gradient(180deg,#000,transparent);
+    mask-image:linear-gradient(180deg,#000,transparent);
+  }
+  .stage.rain-stage .play-ground-floor{
+    border-top-color: rgba(255,178,92,0.7) !important;
+    box-shadow: 0 0 30px rgba(255,150,60,0.35), inset 0 0 40px rgba(255,170,80,0.12);
+  }
+  .deco-castleTower{
+    position:relative; width:76px; height:180px; border-radius:8px 8px 0 0;
+    background:linear-gradient(180deg,#3d3546,#241d2c 68%,#151019);
+    border:2px solid rgba(228,216,191,0.35);
+    box-shadow:0 0 26px rgba(255,159,67,0.22), inset 0 0 26px rgba(0,0,0,0.65);
+  }
+  .deco-castleTower::before{
+    content:''; position:absolute; left:-8px; right:-8px; top:-14px; height:16px;
+    background:repeating-linear-gradient(90deg,#3d3546 0 12px, transparent 12px 24px);
+    border-top:2px solid rgba(228,216,191,0.4);
+  }
+  .deco-castleTower::after{
+    content:''; position:absolute; left:50%; top:34%; width:13px; height:22px; margin-left:-6.5px;
+    border-radius:7px 7px 0 0;
+    background:radial-gradient(circle at 50% 30%, #ffe9b8, #ffb347 55%, rgba(255,120,40,0.15) 85%);
+    box-shadow:0 0 24px rgba(255,170,80,0.85);
+    animation:torchFlick 2.4s ease-in-out infinite alternate;
+  }
+  .deco-torchFire{ position:relative; width:18px; height:76px; }
+  .deco-torchFire::before{
+    content:''; position:absolute; left:50%; bottom:0; width:7px; height:48px; margin-left:-3.5px;
+    background:linear-gradient(180deg,#6f5c44,#2a2118); border-radius:4px;
+  }
+  .deco-torchFire::after{
+    content:''; position:absolute; left:50%; bottom:42px; width:20px; height:28px; margin-left:-10px;
+    border-radius:50% 50% 45% 45%;
+    background:radial-gradient(circle at 50% 68%, #fff6cf, #ffb347 45%, rgba(255,90,20,0.3) 76%, transparent 82%);
+    box-shadow:0 0 28px rgba(255,160,70,0.9);
+    animation:torchFlick 1.8s ease-in-out infinite alternate;
+  }
+  .deco-brazierFire{ position:relative; width:44px; height:60px; }
+  .deco-brazierFire::before{
+    content:''; position:absolute; left:50%; bottom:0; width:26px; height:22px; margin-left:-13px;
+    background:linear-gradient(180deg,#4a3f33,#241d18); border-radius:4px 4px 10px 10px;
+    border:1px solid rgba(228,216,191,0.35);
+  }
+  .deco-brazierFire::after{
+    content:''; position:absolute; left:50%; bottom:18px; width:24px; height:30px; margin-left:-12px;
+    border-radius:50% 50% 40% 40%;
+    background:radial-gradient(circle at 50% 70%, #fff8d8, #ffb347 50%, rgba(255,90,20,0.25) 80%, transparent 84%);
+    box-shadow:0 0 30px rgba(255,165,70,0.9);
+    animation:torchFlick 2.1s ease-in-out infinite alternate;
+  }
+  .deco-bannerCloth{
+    position:relative; width:56px; height:126px;
+    background:linear-gradient(180deg,#8c2230,#4a1018);
+    clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);
+    border:1px solid rgba(228,216,191,0.35);
+    box-shadow:0 0 22px rgba(255,120,70,0.22);
+  }
+  .deco-bannerCloth::after{
+    content:'✦'; position:absolute; left:0; right:0; top:34%; text-align:center;
+    color:#ffe066; font-size:20px; text-shadow:0 0 12px rgba(255,200,80,0.9);
+  }
+  @keyframes torchFlick{
+    0%{ opacity:.86; transform:scale(.96) translateY(1px); }
+    50%{ opacity:1; transform:scale(1.03) translateY(-1px); }
+    100%{ opacity:.92; transform:scale(.99) translateY(0); }
+  }
+  .tile.rain-tile{ z-index:12; }
+  .tile.rain-tile .bar{ display:none !important; }
+  .tile.rain-tile .box{
+    width:60px; height:60px; border-radius:14px;
+    background:linear-gradient(165deg, rgba(255,196,120,0.42), rgba(228,216,191,0.24), rgba(255,159,67,0.22));
+    border:2px solid #ffe9c4;
+    box-shadow:0 0 26px rgba(255,170,80,0.6), 0 0 12px rgba(255,120,40,0.4), inset 0 0 16px rgba(255,255,255,0.2);
+    color:#fff8e8; text-shadow:0 0 10px rgba(255,170,80,0.95);
+  }
+  .tile.rain-tile::before{
+    content:''; position:absolute; left:50%; top:-46px; width:3px; height:48px; margin-left:-1.5px;
+    background:linear-gradient(180deg, transparent, rgba(255,196,120,0.85));
+    filter:blur(.6px);
+  }
+  .fc-keep{ position:absolute; left:50%; top:50%; width:120%; height:60%; margin:-15% 0 0 -60%; pointer-events:none; }
+  .fc-keep i{
+    position:absolute; bottom:0; width:18%; height:62%;
+    background:linear-gradient(180deg,rgba(228,216,191,.20),rgba(228,216,191,.02));
+    border:1px solid rgba(255,196,120,.35); border-bottom:none; border-radius:6px 6px 0 0;
+  }
+  .fc-keep i:nth-child(1){ left:2%; height:48%; }
+  .fc-keep i:nth-child(2){ left:41%; height:70%; }
+  .fc-keep i:nth-child(3){ right:2%; height:48%; }
+  .fc-keep i::before{
+    content:''; position:absolute; left:30%; right:30%; top:32%; height:26%;
+    background:radial-gradient(circle,#ffd9a0,rgba(255,159,67,0)); animation:torchFlick 2.4s ease-in-out infinite alternate;
+  }
+
 </style>
 <style id="specter-v5-styles">
   /* =====================================================================
@@ -2649,10 +2756,11 @@
     filter: blur(40px); animation: auroraSpin 30s linear infinite; opacity:.9;
   }
   .stage.fac-0{ --sfc:rgba(93,255,245,0.20); --sfc2:rgba(255,90,232,0.14); background: radial-gradient(ellipse at 50% 0%, rgba(93,255,245,0.22), transparent 55%), radial-gradient(ellipse at 50% 110%, rgba(255,90,232,0.22), transparent 60%), #081028 !important; }
+  .stage.fac-2{ --sfc:rgba(255,159,67,0.22); --sfc2:rgba(228,216,191,0.14); background: radial-gradient(ellipse at 50% 0%, rgba(255,159,67,0.18), transparent 55%), radial-gradient(ellipse at 50% 100%, rgba(120,100,80,0.38), transparent 62%), #100d12 !important; }
   .stage.fac-1{ --sfc:rgba(183,148,255,0.24); --sfc2:rgba(93,255,245,0.12); background: radial-gradient(ellipse at 50% 0%, rgba(183,148,255,0.3), transparent 55%), radial-gradient(ellipse at 20% 100%, rgba(93,255,245,0.14), transparent 55%), #0e0a26 !important; }
-  .stage.fac-2{ --sfc:rgba(255,179,71,0.2); --sfc2:rgba(255,224,102,0.12); background: radial-gradient(ellipse at 50% 110%, rgba(255,159,67,0.28), transparent 60%), radial-gradient(ellipse at 80% 10%, rgba(255,224,102,0.14), transparent 50%), #160d12 !important; }
-  .stage.fac-3{ --sfc:rgba(255,90,232,0.22); --sfc2:rgba(183,148,255,0.14); background: radial-gradient(ellipse at 50% 0%, rgba(255,90,232,0.24), transparent 55%), radial-gradient(ellipse at 50% 100%, rgba(183,148,255,0.18), transparent 60%), #14061e !important; }
-  .stage.fac-4{ --sfc:rgba(255,59,92,0.22); --sfc2:rgba(255,159,67,0.12); background: radial-gradient(circle at 50% 45%, rgba(255,59,92,0.16), transparent 45%), radial-gradient(circle at 50% 50%, rgba(30,10,30,0.6), #030206 75%) !important; }
+  .stage.fac-3{ --sfc:rgba(255,179,71,0.2); --sfc2:rgba(255,224,102,0.12); background: radial-gradient(ellipse at 50% 110%, rgba(255,159,67,0.28), transparent 60%), radial-gradient(ellipse at 80% 10%, rgba(255,224,102,0.14), transparent 50%), #160d12 !important; }
+  .stage.fac-4{ --sfc:rgba(255,90,232,0.22); --sfc2:rgba(183,148,255,0.14); background: radial-gradient(ellipse at 50% 0%, rgba(255,90,232,0.24), transparent 55%), radial-gradient(ellipse at 50% 100%, rgba(183,148,255,0.18), transparent 60%), #14061e !important; }
+  .stage.fac-5{ --sfc:rgba(255,59,92,0.22); --sfc2:rgba(255,159,67,0.12); background: radial-gradient(circle at 50% 45%, rgba(255,59,92,0.16), transparent 45%), radial-gradient(circle at 50% 50%, rgba(30,10,30,0.6), #030206 75%) !important; }
   body.ldm-on .stage.fac-stage::before, body.reduce-motion .stage.fac-stage::before{ animation:none; }
 
   /* gameover unlock chip */
@@ -3915,11 +4023,11 @@ body.perf-mid .stage .tile.v6-key .box::after{ animation-duration:4s; }
     <div class="v6-auth">
       <div class="va-show">
         <div class="va-logo"><span class="ht-a">TERM</span><span>INUS</span></div>
-        <div class="va-kick"><i></i>NEON ARENA · 24 STAGES · 6 FACTIONS</div>
+        <div class="va-kick"><i></i>NEON ARENA · 28 STAGES · 7 FACTIONS</div>
         <h2 class="va-head">Your arena.<br><em>Your rules.</em></h2>
         <p class="va-copy">Sign in to sync progress, publish levels to the community and climb the tournament boards.</p>
         <ul class="va-feats">
-          <li><b>24</b><span>campaign stages across 6 factions</span></li>
+          <li><b>28</b><span>campaign stages across 7 factions</span></li>
           <li><b>10</b><span>animated wallpaper worlds</span></li>
           <li><b>✕○□△</b><span>PlayStation controller ready</span></li>
         </ul>
@@ -3999,7 +4107,7 @@ body.perf-mid .stage .tile.v6-key .box::after{ animation-duration:4s; }
           <div class="b3-face">
             <div class="b3-ring"></div>
             <div class="gp-icon"><svg viewBox="0 0 40 40"><path d="M13 8 L32 20 L13 32 Z" fill="currentColor"/></svg></div>
-            <div class="gp-text"><h3>PLAY</h3><p>Campaign · 6 factions · <span id="menuCampaignProg">0/24</span></p></div>
+            <div class="gp-text"><h3>PLAY</h3><p>Campaign · 7 factions · <span id="menuCampaignProg">0/28</span></p></div>
           </div>
         </div>
         <div class="gd-row">
@@ -4885,7 +4993,7 @@ window.__SPECTER_THEME_B64="SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYyLjMuMTAwAAAAAAAA
    TERMINUS v11 — SPECTER styles
    ===================================================================== */
 /* ---------- gameplay backdrop for SPECTER ---------- */
-.stage.fac-6{ --sfc:rgba(255,59,92,.22); --sfc2:rgba(255,215,106,.18);
+.stage.fac-7{ --sfc:rgba(255,59,92,.22); --sfc2:rgba(255,215,106,.18);
   background: radial-gradient(ellipse at 0% 50%, rgba(255,59,92,.22), transparent 55%), radial-gradient(ellipse at 100% 50%, rgba(255,215,106,.18), transparent 55%), radial-gradient(circle at 50% 45%, rgba(255,255,255,.05), transparent 60%), #05020a !important; }
 
 /* ---------- quest toasts ---------- */
@@ -5240,7 +5348,7 @@ body.perf-low .spx-bg .fog, body.perf-low .spx-rune, body.perf-low .spx-wing > g
   border:1px solid rgba(255,255,255,.12);
   box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12), 0 0 24px color-mix(in srgb, var(--hb-a) 18%, transparent);
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: box-shadow .3s, border-color .3s; }
-.stage.fac-6 .health-bar-wrap.hb-v12{ --hb-a:#ffd76a; --hb-b:#ff3b5c; }
+.stage.fac-7 .health-bar-wrap.hb-v12{ --hb-a:#ffd76a; --hb-b:#ff3b5c; }
 .hb-v12 .hb-head{ display:flex; align-items:center; gap:8px; margin-bottom:7px; }
 .hb-v12 .hb-ic{ width:16px; height:16px; color:var(--hb-a); filter:drop-shadow(0 0 6px var(--hb-a)); display:grid; place-items:center; }
 .hb-v12 .hb-ic svg{ width:100%; height:100%; }
@@ -6146,22 +6254,24 @@ let session = { score:0, combo:0, health:100, queue:[], idx:0, activeTile:null, 
 const FACTIONS = [
   { id:'syndicate', name:'NEON SYNDICATE', motto:'Rule the streets in light. Every alley is ours.', fc:'#5dfff5', fc2:'#ff5ae8', lockName:'Circuit Lock' },
   { id:'covenant',  name:'STORM COVENANT', motto:'Bend the lightning. Break the sky open.', fc:'#b794ff', fc2:'#5dfff5', lockName:'Rune Seal' },
+  { id:'keep',      name:'GRAVEN KEEP', motto:'Stone remembers every siege. The keep never falls.', fc:'#e4d8bf', fc2:'#ff9f43', lockName:'Portcullis' },
   { id:'wardens',   name:'ORBITAL WARDENS', motto:'Hold the line above the world.', fc:'#ffb347', fc2:'#ffe066', lockName:'Orbit Lock' },
   { id:'phantom',   name:'PHANTOM CIRCUIT', motto:'Trust nothing you can see. Slice what you cannot.', fc:'#ff5ae8', fc2:'#b794ff', lockName:'Phantom Eye' },
   { id:'void',      name:'VOID DOMINION', motto:'Everything ends in the dark. Be the last light.', fc:'#ff3b5c', fc2:'#ff9f43', lockName:'Void Sigil' },
   { id:'terminus',  name:'TERMINUS', motto:'The last signal. No exit, only the final key.', fc:'#e8f0ff', fc2:'#00ff9d', lockName:'Null Gate' }
 ];
-const ROMAN_F = ['I','II','III','IV','V','VI'];
+const ROMAN_F = ['I','II','III','IV','V','VI','VII'];
 
-function facOf(i){ return FACTIONS[Math.min(5, Math.floor(i/4))]; }
+function facOf(i){ return FACTIONS[Math.min(FACTIONS.length-1, Math.floor(i/4))]; }
 function facVars(f){ return '--fc:'+f.fc+';--fc2:'+f.fc2+';'; }
 
 function emblemSVG(fi){
   const s = 'fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
   if(fi===0) return '<svg viewBox="0 0 64 64" '+s+'><polygon points="32,4 56,18 56,46 32,60 8,46 8,18"/><path d="M41 22 H27 a5 5 0 0 0 0 10 H37 a5 5 0 0 1 0 10 H23"/><circle cx="41" cy="22" r="2.5" fill="currentColor"/><circle cx="23" cy="42" r="2.5" fill="currentColor"/><path d="M32 4 V11 M32 53 V60 M8 18 L14 21 M56 46 L50 43" opacity=".7"/></svg>';
   if(fi===1) return '<svg viewBox="0 0 64 64" '+s+'><circle cx="32" cy="32" r="27"/><circle cx="32" cy="32" r="21" stroke-dasharray="3 5" opacity=".7"/><path d="M36 9 L20 35 H31 L27 55 L45 27 H34 Z" fill="currentColor" fill-opacity=".28"/></svg>';
-  if(fi===2) return '<svg viewBox="0 0 64 64" '+s+'><circle cx="32" cy="32" r="13" fill="currentColor" fill-opacity=".22"/><ellipse cx="32" cy="32" rx="28" ry="9" transform="rotate(-22 32 32)"/><ellipse cx="32" cy="32" rx="25" ry="7" transform="rotate(40 32 32)" opacity=".6"/><circle cx="56" cy="22" r="3" fill="currentColor"/><circle cx="12" cy="44" r="2" fill="currentColor"/></svg>';
-  if(fi===3) return '<svg viewBox="0 0 64 64" '+s+'><path d="M5 32 Q32 6 59 32 Q32 58 5 32 Z"/><circle cx="32" cy="32" r="9" fill="currentColor" fill-opacity=".25"/><circle cx="32" cy="32" r="3.5" fill="currentColor"/><path d="M32 3 V10 M32 54 V61 M12 12 L17 17 M52 12 L47 17" opacity=".7"/></svg>';
+  if(fi===2) return '<svg viewBox="0 0 64 64" '+s+'><path d="M12 58 V22 h7 v6 h6 v-6 h7 v6 h6 v-6 h7 v6 h6 v-6 h7 v36 Z"/><path d="M26 58 V44 a6 6 0 0 1 12 0 V58" fill="currentColor" fill-opacity=".25"/><path d="M12 22 V14 h7 v8 M45 22 V14 h7 v8" opacity=".8"/></svg>';
+  if(fi===3) return '<svg viewBox="0 0 64 64" '+s+'><circle cx="32" cy="32" r="13" fill="currentColor" fill-opacity=".22"/><ellipse cx="32" cy="32" rx="28" ry="9" transform="rotate(-22 32 32)"/><ellipse cx="32" cy="32" rx="25" ry="7" transform="rotate(40 32 32)" opacity=".6"/><circle cx="56" cy="22" r="3" fill="currentColor"/><circle cx="12" cy="44" r="2" fill="currentColor"/></svg>';
+  if(fi===4) return '<svg viewBox="0 0 64 64" '+s+'><path d="M5 32 Q32 6 59 32 Q32 58 5 32 Z"/><circle cx="32" cy="32" r="9" fill="currentColor" fill-opacity=".25"/><circle cx="32" cy="32" r="3.5" fill="currentColor"/><path d="M32 3 V10 M32 54 V61 M12 12 L17 17 M52 12 L47 17" opacity=".7"/></svg>';
   return '<svg viewBox="0 0 64 64" '+s+'><path d="M32 2 L37 22 L54 10 L42 27 L62 32 L42 37 L54 54 L37 42 L32 62 L27 42 L10 54 L22 37 L2 32 L22 27 L10 10 L27 22 Z" fill="currentColor" fill-opacity=".12"/><circle cx="32" cy="32" r="8" fill="currentColor"/></svg>';
 }
 
@@ -6185,14 +6295,20 @@ function lockSVG(fi, cracks){
       '<path d="M50 54 l3 5 h-6z M50 110 l3 -5 h-6z M22 82 l5 3 v-6z M78 82 l-5 3 v-6z" fill="currentColor"/></g>'+
       '<g class="lk-spin rev"><polygon points="50,62 67,92 33,92" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6"/><polygon points="50,102 67,72 33,72" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6"/></g>'+
       '<path class="lk-glow" d="M53 66 L42 85 H50 L47 99 L59 79 H51 Z" fill="#fff" stroke="currentColor" stroke-width="1.5"/>';
-  } else if(fi===2){ // Orbit lock
+  } else if(fi===2){ // Keep portcullis lock
+    body = '<rect x="8" y="52" width="84" height="62" rx="8" fill="url(#'+g+')" stroke="currentColor" stroke-width="2.6"/>'+
+      '<g stroke="currentColor" stroke-width="2" opacity=".85"><path d="M22 58 V108"/><path d="M38 58 V108"/><path d="M50 58 V108"/><path d="M62 58 V108"/><path d="M78 58 V108"/><path d="M12 70 H88"/><path d="M12 86 H88"/><path d="M12 100 H88"/></g>'+
+      '<path d="M8 52 V42 h10 v6 h8 v-6 h10 v6 h8 v-6 h10 v6 h8 v-6 h10 v6 h6 v10 Z" fill="url(#'+g+')" stroke="currentColor" stroke-width="2.2"/>'+
+      '<circle class="lk-glow" cx="50" cy="82" r="7" fill="currentColor" fill-opacity=".4"/>'+
+      '<path d="M50 74 a5 5 0 0 1 2.6 9.2 L54 92 H46 L47.4 83.2 A5 5 0 0 1 50 74 Z" fill="#fff"/>';
+  } else if(fi===3){ // Orbit lock
     body = '<circle cx="50" cy="82" r="30" fill="url(#'+g+')" stroke="currentColor" stroke-width="2.6"/>'+
       '<circle cx="50" cy="82" r="30" fill="currentColor" fill-opacity=".08"/>'+
       '<g class="lk-spin"><ellipse cx="50" cy="82" rx="46" ry="11" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-18 50 82)"/><circle cx="94" cy="68" r="3.5" fill="currentColor"/></g>'+
       '<g class="lk-spin rev"><ellipse cx="50" cy="82" rx="40" ry="8" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6" transform="rotate(32 50 82)"/></g>'+
       '<circle class="lk-glow" cx="50" cy="80" r="7" fill="currentColor" fill-opacity=".35"/>'+
       '<path d="M50 74 a5 5 0 0 1 2.6 9.2 L54 92 H46 L47.4 83.2 A5 5 0 0 1 50 74 Z" fill="#fff"/>';
-  } else if(fi===3){ // Phantom eye
+  } else if(fi===4){ // Phantom eye
     body = '<path d="M16 116 V80 a34 34 0 0 1 68 0 V116 l-8.5 -8 l-8.5 8 l-8.5 -8 l-8.5 8 l-8.5 -8 l-8.5 8 l-8.5 -8 Z" fill="url(#'+g+')" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>'+
       '<path d="M28 84 Q50 64 72 84 Q50 104 28 84 Z" fill="#f4eaff" stroke="currentColor" stroke-width="2"/>'+
       '<g class="lk-pupil"><circle cx="50" cy="84" r="8" fill="currentColor"/><circle cx="50" cy="84" r="3.2" fill="#0a0418"/><circle cx="52.5" cy="81.5" r="1.6" fill="#fff"/></g>'+
@@ -8203,6 +8319,23 @@ function getProgress(uname){
   if(p.stats.keysMissed == null) p.stats.keysMissed = 0;
   if(!p.passcode) p.passcode = makePasscode();
   if(!p.avatar) p.avatar = '';
+  // GRAVEN KEEP insertion: players who already pushed past the wardens keep their progress
+  if(!p._keepMigrated){
+    try{
+      if(typeof MAIN_LEVELS !== 'undefined' && MAIN_LEVELS.length){
+        p._keepMigrated = true;
+        const cm = p.clearedMain || {}, keep = MAIN_LEVELS.filter(l=>l.rain);
+        const past = MAIN_LEVELS.slice(12).some(l=>cm[l.id]);
+        if(past && keep.length){
+          if(!p.ranks) p.ranks = {};
+          keep.forEach(l=>{ if(!cm[l.id]) cm[l.id] = 1; if(!p.ranks[l.id]) p.ranks[l.id] = 'A'; });
+          if(!Array.isArray(p.unlockSeen)) p.unlockSeen = [];
+          keep.forEach(l=>{ if(!p.unlockSeen.includes(l.id)) p.unlockSeen.push(l.id); });
+        }
+        saveProgress(p, uname);
+      }
+    }catch(e){}
+  }
   return p;
 }
 function setProgress(p, uname){ saveProgress(p, uname); if(!uname || (currentUser && uname.toLowerCase()===currentUser.username.toLowerCase())) updateCoinDisplay(); }
@@ -8434,6 +8567,34 @@ const MAIN_LEVELS = [
       {type:'pillar', x:8, y:40, s:1.3}, {type:'pillar', x:92, y:40, s:1.3},
       {type:'ring', x:50, y:25, s:1.5}, {type:'star', x:50, y:55, s:1}
     ] },
+  { id:'main-keep-gate', wallLabel:'Graven Keep', name:'KEEP GATE', isMain:true, rain:true,
+    keys: [],
+    decorations: [
+      {type:'castleTower', x:8, y:58, s:1.25}, {type:'castleTower', x:92, y:58, s:1.25},
+      {type:'torchFire', x:26, y:44, s:1}, {type:'torchFire', x:74, y:44, s:1},
+      {type:'bannerCloth', x:50, y:26, s:1.1}
+    ] },
+  { id:'main-battlements', wallLabel:'Battlements', name:'BATTLEMENTS', isMain:true, rain:true,
+    keys: [],
+    decorations: [
+      {type:'castleTower', x:14, y:60, s:1.1}, {type:'castleTower', x:50, y:64, s:1.35}, {type:'castleTower', x:86, y:60, s:1.1},
+      {type:'torchFire', x:32, y:40, s:1}, {type:'torchFire', x:68, y:40, s:1},
+      {type:'bannerCloth', x:20, y:24, s:1}, {type:'bannerCloth', x:80, y:24, s:1}
+    ] },
+  { id:'main-throne-hall', wallLabel:'Throne Hall', name:'THRONE HALL', isMain:true, rain:true,
+    keys: [],
+    decorations: [
+      {type:'pillar', x:12, y:52, s:1.4}, {type:'pillar', x:88, y:52, s:1.4},
+      {type:'brazierFire', x:26, y:50, s:1}, {type:'brazierFire', x:74, y:50, s:1},
+      {type:'bannerCloth', x:50, y:22, s:1.3}
+    ] },
+  { id:'main-long-siege', wallLabel:'Long Siege', name:'LONG SIEGE', isMain:true, rain:true,
+    keys: [],
+    decorations: [
+      {type:'castleTower', x:6, y:54, s:1.2}, {type:'castleTower', x:94, y:54, s:1.2},
+      {type:'torchFire', x:20, y:36, s:0.9}, {type:'torchFire', x:50, y:32, s:0.9}, {type:'torchFire', x:80, y:36, s:0.9},
+      {type:'bannerCloth', x:34, y:22, s:1}, {type:'bannerCloth', x:66, y:22, s:1}
+    ] },
   { id:'main-keystorm', name:'Keystorm', isMain:true,
     keys: scatterKeys(['Q','W','E','R','T','Y','U','I','O','P','A','S','D','F','G','H','J','K'], 7, true),
     decorations: [
@@ -8552,8 +8713,9 @@ const V9_EASE = { timer:1.2, miss:13, wrong:6, hold:0.85, rival:1.15 };
 /* Campaign balance pass: Void Dominion gets a real breather, TERMINUS a small one. */
 function levelBalance(levelIndex){
   const i = levelIndex|0;
-  if(i >= 16 && i <= 19) return { timer:1.38, trap:0.5, rival:1.55, damage:0.8 };  // VOID DOMINION
-  if(i >= 20)             return { timer:1.12, trap:0.85, rival:1.18, damage:0.94 }; // TERMINUS
+  if(i >= 8 && i <= 11)   return { timer:1.15, trap:1, rival:1, damage:0.72 };      // GRAVEN KEEP (gentle)
+  if(i >= 20 && i <= 23) return { timer:1.38, trap:0.5, rival:1.55, damage:0.8 };  // VOID DOMINION
+  if(i >= 24)             return { timer:1.12, trap:0.85, rival:1.18, damage:0.94 }; // TERMINUS
   return { timer:1, trap:1, rival:1, damage:1 };
 }
 function holdNeedForDifficulty(levelIndex){ return Math.round(v9HoldNeedBase(levelIndex) * V9_EASE.hold); }
@@ -8620,7 +8782,7 @@ MAIN_LEVELS.forEach((lvl,i)=>{
   lvl.numericId = i + 1; // main levels 1..N
   lvl.cutscene = CUTSCENE_LINES[i % CUTSCENE_LINES.length];
   lvl.bg = BG_CLASSES[i % BG_CLASSES.length];
-  lvl.factionIndex = Math.min(5, Math.floor(i / 4));
+  lvl.factionIndex = Math.min(FACTIONS.length-1, Math.floor(i / 4));
   lvl.factionSlot = i % 4;
   // Scale chart length toward typical song length (~2–3.5 min).
   // Early: more breathing room; late: denser but still song-length.
@@ -10018,7 +10180,7 @@ function levelRow(id, name, keyCount, meta, rating, scoreCount, onClick, levelIn
   row.className = 'levelrow'+(cleared?' cleared':'');
   const ratingTxt = rating && rating.count ? '&#9733; ' + rating.avg.toFixed(1) + ' (' + rating.count + ')' : '';
   const stars = (typeof levelIndex === 'number') ? ' '+difficultyStarsHtml(levelIndex) : '';
-  const fire = (typeof levelIndex === 'number' && levelIndex >= 16) ? ' <span class="level-fire" title="Extreme">🔥🔥</span>' : (typeof levelIndex === 'number' && levelIndex >= 12 ? ' <span class="level-fire" title="Hard">🔥</span>' : '');
+  const fire = (typeof levelIndex === 'number' && levelIndex >= 20) ? ' <span class="level-fire" title="Extreme">🔥🔥</span>' : (typeof levelIndex === 'number' && levelIndex >= 16 ? ' <span class="level-fire" title="Hard">🔥</span>' : '');
   const idBit = (typeof levelIndex === 'number') ? ('#'+(levelIndex+1)+' · ') : '';
   const clearBadge = cleared ? ' <span class="clear-badge" title="Level completed"><span class="pct">100%</span> CLEARED</span>' : '';
   const metaText = cleared && meta && !/cleared/i.test(String(meta)) ? ('Completed · '+meta) : meta;
@@ -10660,7 +10822,7 @@ function beginPlay(lvl){
   }catch(e){}
   decolayer.innerHTML = '';
   const stage = document.getElementById('stage');
-  stage.className = 'stage '+(lvl.bg || BG_CLASSES[0]) + ((lvl.isMain && typeof lvl.factionIndex==='number') ? (' fac-stage fac-'+lvl.factionIndex) : '');
+  stage.className = 'stage '+(lvl.bg || BG_CLASSES[0]) + ((lvl.isMain && typeof lvl.factionIndex==='number') ? (' fac-stage fac-'+lvl.factionIndex) : '') + (lvl.rain ? ' rain-stage' : '');
   try{ if(typeof stopLevelPreview==='function') stopLevelPreview(true); }catch(e){}
   try{ const uc=document.getElementById('unlockChip'); if(uc) uc.remove(); }catch(e){}
   if(lvl.editorBg){ stage.style.background = lvl.editorBg; }
@@ -10694,7 +10856,7 @@ function beginPlay(lvl){
 
   const levelIndex = typeof lvl.levelIndex === 'number' ? lvl.levelIndex : 0;
   let queue = lvl.keys.map(k=>({...k, fake: !lvl.isMain && !!k.fake}));
-  if(lvl.isMain && !lvl.isEditorTest){
+  if(lvl.isMain && !lvl.isEditorTest && !lvl.rain){
     const out = [], L = 'QWERTYUIOPASDFGHJKLZXCVBNM';
     queue.forEach((k,i)=>{
       out.push(k);
@@ -10707,7 +10869,7 @@ function beginPlay(lvl){
     queue = out;
   }
   // final main levels: only 3 misses, rival AI cubes racing you
-  const isFinal = (lvl.isMain && levelIndex >= 16) || (!lvl.isMain && !!lvl.rivalRace);
+  const isFinal = (lvl.isMain && levelIndex >= 20) || (!lvl.isMain && !!lvl.rivalRace);
   session = {
     score:0, combo:0, health:100, queue, idx:0, activeTile:null, activeTiles:[],
     timerHandle:null, ended:false, levelIndex, trapsHit:0, maxCombo:0, isFinal,
@@ -10718,8 +10880,14 @@ function beginPlay(lvl){
     hideBars:false,
     _retries: (window._specterPendingRetries||0),
     attempt: (window._specterAttempt || 1),
-    isEditorTest: !!lvl.isEditorTest
+    isEditorTest: !!lvl.isEditorTest,
+    rain: !!lvl.rain
   };
+  if(lvl.rain){
+    session._p2 = true;              // no phase-2 speed spike
+    session._rainMax = 3;            // at most 3 keys falling at once
+    session._rainGap = [820, 780, 740, 700][(levelIndex-8) % 4] || 760;
+  }
   clearRivals();
   document.getElementById('view-play').classList.remove('drag-mode');
   stopSoftPiano();
@@ -11120,6 +11288,7 @@ function spawnOneTile(kdef){
   }
   if(session.isMain && kdef.timerOverride) dur = Math.round(dur * V9_EASE.timer * levelBalance(session.levelIndex).timer);
   dur = Math.round(dur / (session.speedMul||1));
+  if(session.rain) dur = Math.round(2150 / (session.speedMul||1)); // slow rain, faction 3
   const holdNeed = kdef.hold ? (kdef.holdNeed || holdNeedForDifficulty(session.levelIndex||0)) : 0;
   if(kdef.hold){
     // give enough window to complete the hold + a little slack
@@ -11132,6 +11301,17 @@ function spawnOneTile(kdef){
   const holdLabel = kdef.hold ? ('HOLD '+Math.round(holdNeed/100)/10+'s') : '';
   tile.innerHTML = '<div class="box" data-holdlabel="'+holdLabel+'">'+(kdef.hold?'<div class="hold-fill"></div>':'')+escapeHtml(kdef.label)+'</div><div class="bar"'+(session.hideBars?' style="opacity:0"':'')+'><i></i></div>';
   keylayer.appendChild(tile);
+
+  if(session.rain){
+    tile.classList.add('rain-tile');
+    tile.style.left = kdef.x+'%';
+    tile.style.top = '-12%';
+    tile.style.transition = 'none';
+    requestAnimationFrame(()=>{ requestAnimationFrame(()=>{
+      tile.style.transition = 'top '+dur+'ms linear';
+      tile.style.top = '96%';
+    }); });
+  }
 
   requestAnimationFrame(()=>{
     const bar = tile.querySelector('.bar i');
@@ -11225,10 +11405,13 @@ document.addEventListener('keydown', (ev)=>{
   if(pressed === ' ') return;
   // only letter/digit keys can be "wrong"
   const isKeyish = pressed.length === 1 && /[A-Z0-9]/.test(pressed);
-  const match = session.activeTiles.find(a=>{
+  const _hits = session.activeTiles.filter(a=>{
     const label = String(a.def.label||'').toUpperCase();
     return pressed === label || ev.code === 'Digit'+label || ev.code === 'Key'+label;
   });
+  const match = session.rain
+    ? _hits.slice().sort((a,b)=> (parseFloat(b.el.style.top)||0) - (parseFloat(a.el.style.top)||0))[0]
+    : _hits[0];
   if(!match){
     if(isKeyish){
       ev.preventDefault();
@@ -11325,6 +11508,10 @@ function hitTile(kdef, tile){
   if(session.ended || session.paused) return;
   const entry = (session.activeTiles||[]).find(a=>a.el===tile || (a.def===kdef && a.el===tile));
   if(!entry || entry._resolved) return;
+  if(session.rain && tile && tile.style.top){
+    const ty = parseFloat(tile.style.top);
+    if(isFinite(ty)){ entry.def.y = Math.min(96, Math.max(0, ty)); kdef.y = entry.def.y; }
+  }
   entry._resolved = true;
   clearTimeout(entry.timer);
   session.activeTiles = session.activeTiles.filter(a=>a!==entry);
@@ -12689,6 +12876,7 @@ const V6_SCENES = ['Neon Synthwave','Neon Skyline','Aurora Peaks','Hyperspace','
 const V6_MAIN_RAW = [
   [1,'#5dfff5','#ff5ae8','#ffd36b'], [0,'#5dfff5','#ff3fd0','#ffdf5a'], [8,'#5dfff5','#ff5ae8','#ffffff'], [9,'#5dfff5','#7a5cff','#ffcf6b'],
   [5,'#b794ff','#5a3cff','#ffffff'], [2,'#5dffb0','#b794ff','#ffffff'], [3,'#b794ff','#5dfff5','#e9e2ff'], [1,'#b794ff','#5dfff5','#c9d6ff'],
+  [5,'#e4d8bf','#ff9f43','#ffe9c2'], [2,'#d8c9a8','#ffb347','#fff2d0'], [6,'#cbb894','#ff8c42','#ffe6bd'], [4,'#e8dcc4','#ff7043','#fff6e0'],
   [6,'#ffb347','#7a4cff','#ffe066'], [4,'#ffb347','#a03cff','#ff9a3c'], [2,'#ffe066','#ff7a3c','#ffffff'], [9,'#ffb347','#ff7a3c','#ffe066'],
   [8,'#ff5ae8','#b794ff','#ffffff'], [3,'#ff5ae8','#b794ff','#ffd1f6'], [0,'#b794ff','#ff5ae8','#ff9ff0'], [5,'#ff5ae8','#6a2cff','#ffffff'],
   [7,'#ff3b5c','#ff3b5c','#ffb347'], [4,'#ff3b5c','#5a0a2a','#ff6a3c'], [6,'#ff3b5c','#8a1030','#ff9f43'], [7,'#ff9f43','#ff1f4c','#ffe066']
@@ -12819,7 +13007,7 @@ function v6WallDiv(w, cls){
 }
 levelBgHTML = function(lvl){
   const w = v6WallFor(lvl);
-  return '<div class="lc-bg v6bg">'+v6WallDiv(w)+'<div class="lc-scene"><i></i>'+V6_SCENES[w.scene]+'</div></div>';
+  return '<div class="lc-bg v6bg">'+v6WallDiv(w)+'<div class="lc-scene"><i></i>'+escapeHtml((lvl&&lvl.wallLabel)||V6_SCENES[w.scene])+'</div></div>';
 };
 
 /* ---------- view → wallpaper + body state ---------- */
@@ -14369,7 +14557,7 @@ function P(rng,L,n){
     ladder(){const col=Math.floor(R(1,3.99));return Array.from({length:n},(_,i)=>({x:X(15+(i%col)*(70/Math.max(1,col-1||1))+R(-3,3)),y:Y(18+(Math.floor(i/col)%7)*10)}));}
   };
 }
-const FACPAT=[['line','zig','ladder','wave'],['wave','circle','line','cross'],['circle','spiral','wave','zig'],['zig','jumps','cross','corners'],['jumps','spiral','corners','cross'],['jumps','spiral','corners','circle','cross','zig','wave','ladder']];
+const FACPAT=[['line','zig','ladder','wave'],['wave','circle','line','cross'],['line','ladder','zig','wave'],['circle','spiral','wave','zig'],['zig','jumps','cross','corners'],['jumps','spiral','corners','cross'],['jumps','spiral','corners','circle','cross','zig','wave','ladder']];
 const ROWS={top:'QWERTYUIOP',home:'ASDFGHJKL',bot:'ZXCVBNM',num:'1234567890'};
 function rowsFor(L){const r=[ROWS.home];if(L>=4)r.push(ROWS.top);if(L>=9)r.push(ROWS.bot);if(L>=14)r.push(ROWS.num.slice(0,5));if(L>=19)r[r.length-1]=ROWS.num;return r;}
 function mirrorKey(ch,L){const rows=rowsFor(L);for(const r of rows){const i=r.indexOf(ch);if(i>=0){let j=r.length-1-i;if(j===i)j=(i+3)%r.length;return r[j];}}return ch==='A'?'L':'A';}
@@ -14395,7 +14583,7 @@ function genWord(rng,L){
   return s;
 }
 function genKeys(L){
-  const rng=rngFor(9100+L*7919),fi=Math.min(5,Math.floor(L/4));
+  const rng=rngFor(9100+L*7919),fi=Math.min(FACTIONS.length-1,Math.floor(L/4));
   const n=Math.round(52*Math.pow(1.05,L)*(L>=20?1.12:1)),pats=FACPAT[fi];
   const keys=[];let lastPat='',rhythmPrev='',gid=1;
   const early=L<=EARLY_END;
@@ -14437,7 +14625,6 @@ function chalFor(L,lvl){
   if(L===0)return c;
   const mode=L%4;
   if(mode===1||mode===3||last)c.score=Math.round(keys*100*clamp(0.3+0.012*L+(L<=EARLY_END?0.07:0),0.3,0.6)/100)*100;
-  if(L>=6&&(L%5===4||last||(L<=EARLY_END&&L%5===1)))c.maxMisses=Math.max(8,18-Math.floor(L/3)-(L<=EARLY_END?2:0));
   if(L>=8&&(L%6===5||last))c.combo=Math.min(24,5+Math.floor(L*0.6));
   if(L>=14&&(L%7===6||last))c.noTraps=true;
   return c;
@@ -14452,11 +14639,54 @@ function fxFor(L){
   return out.slice(0,Math.max(n,1));
 }
 MAIN_LEVELS.forEach((lvl,i)=>{lvl.keys=genKeys(i);lvl.challenges=chalFor(i,lvl);lvl.fx=fxFor(i);lvl.osu=true;});
+
+/* ============ GRAVEN KEEP — castle faction, falling-key rain stages ============ */
+const RAIN_SONGS = [
+  { name:'Majestic Hills — cinematic epic (incompetech)', url:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Majestic%20Hills.mp3' },
+  { name:'Five Armies — cinematic epic (incompetech)', url:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Five%20Armies.mp3' },
+  { name:'Crusade — cinematic epic (incompetech)', url:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Crusade.mp3' },
+  { name:'Heroic Age — cinematic epic (incompetech)', url:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Heroic%20Age.mp3' }
+];
+const RAIN_LINES = [
+  'Rain on the portcullis. The keys fall, the keep waits.',
+  'Along the battlements the storm comes down one key at a time.',
+  'The throne hall is cold. Let nothing reach the floor.',
+  'The long siege begins. Stone holds. So do you.'
+];
+/* Only single-character keys — no words, no strings, no chords */
+function genRainKeys(L){
+  const rng = rngFor(3300 + L*977);
+  const rows = [ROWS.home, ROWS.home, ROWS.home, ROWS.top];
+  const lanes = 7, n = Math.round(96 + L*4), out = [];
+  let prev = '';
+  for(let i=0;i<n;i++){
+    const row = rows[i % rows.length];
+    let ch; do { ch = row[Math.floor(rng()*row.length)]; } while(ch === prev);
+    prev = ch;
+    const lane = Math.floor(rng()*lanes);
+    out.push({ id:'r'+L+'_'+i, label:ch, x:Math.round(14 + lane*(72/(lanes-1))), y:0, gapMul:1 });
+  }
+  return out;
+}
+MAIN_LEVELS.forEach((lvl,i)=>{
+  if(!lvl.rain) return;
+  lvl.keys = genRainKeys(i);
+  lvl.challenges = {};
+  lvl.fx = [];
+  lvl.bg = 'bg-castle';
+  lvl.multiKeys = false;
+  lvl.speedMul = 1;
+  lvl.cutscene = RAIN_LINES[i-8] || 'The keys fall like rain on old stone.';
+  const song = RAIN_SONGS[i-8] || RAIN_SONGS[0];
+  lvl.song = { type:'url', name:song.name, url:song.url, mp3:song.url, startAt:0, fadeMs:1200 };
+  lvl.songDurationSec = 185;
+  try{ localStorage.setItem(STORAGE_PREFIX+'level_music_url:'+lvl.id, song.url); }catch(e){}
+});
 const NEWSONGS={
-  20:{name:'Cipher — electronic (incompetech)',url:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Cipher.mp3'},
-  21:{name:'Noise Attack — heavy metal (incompetech)',url:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Noise%20Attack.mp3'},
-  22:{name:'The Beauty of Dubstep — AudioSphere (archive.org)',url:'https://archive.org/download/jamendo-419632/01-1420125-AudioSphere-The%20Beauty%20of%20Dubstep.mp3'},
-  23:{name:'Stoneworld Battle — cinematic (incompetech)',url:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Stoneworld%20Battle.mp3'}
+  24:{name:'Cipher — electronic (incompetech)',url:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Cipher.mp3'},
+  25:{name:'Noise Attack — heavy metal (incompetech)',url:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Noise%20Attack.mp3'},
+  26:{name:'The Beauty of Dubstep — AudioSphere (archive.org)',url:'https://archive.org/download/jamendo-419632/01-1420125-AudioSphere-The%20Beauty%20of%20Dubstep.mp3'},
+  27:{name:'Stoneworld Battle — cinematic (incompetech)',url:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Stoneworld%20Battle.mp3'}
 };
 Object.keys(NEWSONGS).forEach(k=>{const l=MAIN_LEVELS[k];if(!l)return;const t=NEWSONGS[k];
   l.song={type:'url',name:t.name,url:t.url,mp3:t.url,startAt:0,fadeMs:1200};l.fadeInAt=0;delete l._customMusicUrl;
@@ -14495,6 +14725,26 @@ nextTile=function(){
   if(!session||!session._osu)return _origNext();
   if(session.ended)return;
   if(!session.activeTiles.length){clearTimeout(session._spawnT);session._spawnT=setTimeout(osuSpawn,200);}
+};
+/* GRAVEN KEEP: steady, slow rain of keys — no bursts, never overcrowded */
+const _osuSpawnBase = osuSpawn;
+osuSpawn = function(){
+  if(!session || !session.rain) return _osuSpawnBase();
+  if(session.ended) return;
+  clearTimeout(session._spawnT); session._spawnT = 0;
+  if(session.paused){ session._spawnT = setTimeout(osuSpawn, 220); return; }
+  if(session.idx >= session.queue.length){
+    if(!session.activeTiles.length) finishLevel(true);
+    else session._spawnT = setTimeout(osuSpawn, 220);
+    return;
+  }
+  const maxOn = session._rainMax || 3;
+  if(session.activeTiles.length < maxOn){
+    const kd = session.queue[session.idx]; session.idx += 1;
+    spawnOneTile(kd);
+    try{ updateHud(); }catch(e){}
+  }
+  session._spawnT = setTimeout(osuSpawn, session._rainGap || 760);
 };
 function strRender(a){
   const lab=String(a.def.label),t=a._typed||0,box=a.el.querySelector('.box');if(!box)return;
@@ -14576,7 +14826,6 @@ missTile=function(kdef,tile){
 function chalText(){
   const c=session._ch||{},parts=[];
   if(c.score)parts.push('SCORE '+session.score+'/'+c.score);
-  if(c.maxMisses!=null)parts.push('MISSES '+(session.misses||0)+'/'+c.maxMisses);
   if(c.combo)parts.push('COMBO '+(session.maxCombo||0)+'/'+c.combo);
   if(c.noTraps)parts.push('NO TRAPS');
   return parts.join('  ·  ');
@@ -14584,7 +14833,6 @@ function chalText(){
 function chalCheck(){
   const c=session._ch||{};
   if(c.score&&session.score<c.score)return 'NEED SCORE '+c.score;
-  if(c.maxMisses!=null&&(session.misses||0)>c.maxMisses)return 'TOO MANY MISSES';
   if(c.combo&&(session.maxCombo||0)<c.combo)return 'NEED COMBO x'+c.combo;
   if(c.noTraps&&(session.trapsHit||0)>0)return 'TRAP HIT';
   return null;
@@ -14647,7 +14895,6 @@ beginPlay=function(lvl){
       session._chT=setInterval(()=>{
         if(!session||session.ended){clearInterval(session._chT);return;}
         chip.textContent=chalText();
-        if(session._ch.maxMisses!=null&&(session.misses||0)>session._ch.maxMisses){popToast('TOO MANY MISSES');session._tmFail='TOO MANY MISSES';finishLevel(false);}
       },300);
       fxStart(lvl.fx||[]);
       levelCard(lvl.isMain?('LEVEL '+(lvl.numericId||'')+' · '+lvl.name):lvl.name,lvl.isMain?(facOf(lvl.levelIndex).name):'TOURNAMENT MATCH');
@@ -15186,7 +15433,7 @@ body.shake,body.hit-shake,body .shake,#unlockCine.shake .uc-stage,#unlockCine .u
 document.head.appendChild(st3);
 
 const st=document.createElement('style');st.textContent=`
-.stage.fac-5{--sfc:rgba(232,240,255,.18);--sfc2:rgba(0,255,157,.12);background:radial-gradient(circle at 50% 45%,rgba(0,255,157,.10),transparent 60%),#04060c}
+.stage.fac-6{--sfc:rgba(232,240,255,.18);--sfc2:rgba(0,255,157,.12);background:radial-gradient(circle at 50% 45%,rgba(0,255,157,.10),transparent 60%),#04060c}
 #tmChal{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:60;padding:6px 14px;border-radius:999px;background:rgba(8,12,30,.82);border:1px solid rgba(93,255,245,.5);font:700 11px Orbitron,sans-serif;letter-spacing:1.5px;color:#5dfff5;pointer-events:none;white-space:nowrap;display:none}
 #tmFx{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
 .tm-scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 2px,transparent 2px 5px);mix-blend-mode:multiply}
@@ -15557,8 +15804,8 @@ const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s));
 const calm = () => document.body.classList.contains('perf-low') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const SPECTER_ID = 'main-specter';
-const SPECTER_INDEX = 24;
-const FINALE_SLOTS = [3,7,11,15,19,23];
+const SPECTER_INDEX = 28;
+const FINALE_SLOTS = [3,7,11,15,19,23,27];
 const FX_ALL = ['pixelrain','blocks','scanlines','glitch','sway','tilt','flicker','hue'];
 const FX_NAME = {pixelrain:'Pixel Rain',blocks:'Block Dissolve',scanlines:'Scanlines',glitch:'Glitch',sway:'Drift',tilt:'Tilt',flicker:'Blackout',hue:'Hue Shift'};
 
@@ -15632,10 +15879,11 @@ const SFX = (function(){
     faction(fi){ const c = C(); if(!c) return; const v = V(), t = c.currentTime;
       if(fi===0){ const g = c.createGain(); g.gain.value = 0.05*v+0.002; g.connect(c.destination); const o = c.createOscillator(); o.type='sawtooth'; o.frequency.value=120; const lf = c.createOscillator(); lf.frequency.value = 22; const lg = c.createGain(); lg.gain.value = 0.04*v; lf.connect(lg).connect(g.gain); o.connect(g); o.start(t); lf.start(t); o.stop(t+1.4); lf.stop(t+1.4); osc(c,'square',880,880,t+0.2,0.08,0.03*v+0.001); osc(c,'square',880,880,t+0.45,0.08,0.03*v+0.001); }
       else if(fi===1){ noise(c,t,0.15,0.3*v+0.004,'highpass',3000); noise(c,t+0.05,2.2,0.2*v+0.003,'lowpass',900,60,0.7); noise(c,t+0.9,0.12,0.2*v+0.003,'highpass',4000); }
-      else if(fi===2){ [880,1320,1760,2640].forEach((f,i)=> osc(c,'sine',f,f*0.998,t+i*0.02,2.2,0.05*v/(i+1)+0.001,0.003)); osc(c,'sine',220,220,t,1.8,0.06*v+0.001,0.01); }
-      else if(fi===3){ for(let i=0;i<10;i++) osc(c,'square',200+Math.random()*1800,100+Math.random()*900,t+i*0.06,0.05,0.035*v+0.001,0.002); osc(c,'sine',660,330,t,1.4,0.04*v+0.001,0.3); }
-      else if(fi===4){ const lp = c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value = 380; lp.connect(c.destination); osc(c,'sawtooth',55,41,t,1.8,0.18*v+0.003,0.1,lp); osc(c,'sawtooth',55.6,40,t,1.8,0.14*v+0.003,0.1,lp); noise(c,t,1.6,0.1*v+0.002,'lowpass',300,80); }
-      else if(fi===5){ [0,1,2,3,4,5,6,7].forEach(i=> osc(c,'square',i%2?1200:1600,null,t+i*0.07,0.04,0.025*v+0.001,0.002)); osc(c,'sine',110,55,t+0.6,1,0.12*v+0.002,0.01); }
+      else if(fi===2){ [98,146.8,196,294].forEach((f,i)=> osc(c,'sawtooth',f,f,t+i*0.09,2.4,0.06*v/(i+1)+0.002,0.06)); noise(c,t,1.1,0.06*v+0.001,'lowpass',700,140,0.5); }
+      else if(fi===3){ [880,1320,1760,2640].forEach((f,i)=> osc(c,'sine',f,f*0.998,t+i*0.02,2.2,0.05*v/(i+1)+0.001,0.003)); osc(c,'sine',220,220,t,1.8,0.06*v+0.001,0.01); }
+      else if(fi===4){ for(let i=0;i<10;i++) osc(c,'square',200+Math.random()*1800,100+Math.random()*900,t+i*0.06,0.05,0.035*v+0.001,0.002); osc(c,'sine',660,330,t,1.4,0.04*v+0.001,0.3); }
+      else if(fi===5){ const lp = c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value = 380; lp.connect(c.destination); osc(c,'sawtooth',55,41,t,1.8,0.18*v+0.003,0.1,lp); osc(c,'sawtooth',55.6,40,t,1.8,0.14*v+0.003,0.1,lp); noise(c,t,1.6,0.1*v+0.002,'lowpass',300,80); }
+      else if(fi===6){ [0,1,2,3,4,5,6,7].forEach(i=> osc(c,'square',i%2?1200:1600,null,t+i*0.07,0.04,0.025*v+0.001,0.002)); osc(c,'sine',110,55,t+0.6,1,0.12*v+0.002,0.01); }
       else { api.devil(); setTimeout(()=>api.angel(), 250); }
     }
   };
@@ -15694,7 +15942,7 @@ const realKeyCount = specterKeys.filter(k=>!k.fake).length;
 const SPECTER = {
   id: SPECTER_ID, name: 'SPECTER', isSpecter: true, levelIndex: SPECTER_INDEX, numericId: 25,
   factionIndex: 6, factionSlot: 3, keys: specterKeys, osu: true, fx: FX_ALL.slice(),
-  challenges: { score: Math.round(realKeyCount*100*0.55/100)*100, maxMisses: 10, combo: 22 },
+  challenges: { score: Math.round(realKeyCount*100*0.55/100)*100, combo: 22 },
   multiKeys: true, bg: 'bg-void', decorations: [], cutscene: '', fadeInAt: 0,
   song: specterSong, songDurationSec: 250, speedMul: 1.04,
   triggers: [
@@ -15725,7 +15973,7 @@ try{ const _emb = emblemSVG; emblemSVG = function(fi){ return fi === 6 ? specter
 function prog(){ try{ return getProgress(); }catch(e){ return {}; } }
 function isOwner(){ try{ return !!(currentUser && isOwnerUsername(currentUser.username)); }catch(e){ return false; } }
 function facLevels(fi){ return MAIN_LEVELS.slice(fi*4, fi*4+4); }
-function sRankedFactions(p){ const r = (p && p.ranks) || {}; const out = []; for(let fi=0; fi<6; fi++){ const l = facLevels(fi); if(l.length===4 && l.every(x=>r[x.id]==='S')) out.push(fi); } return out; }
+function sRankedFactions(p){ const r = (p && p.ranks) || {}; const out = []; for(let fi=0; fi<FACTIONS.length; fi++){ const l = facLevels(fi); if(l.length===4 && l.every(x=>r[x.id]==='S')) out.push(fi); } return out; }
 function facCleared(p, fi){ const cm = (p && p.clearedMain) || {}; return facLevels(fi).every(l=>cm[l.id]); }
 function mainClearedCount(p){ const cm = (p && p.clearedMain) || {}; return MAIN_LEVELS.filter(l=>cm[l.id]).length; }
 const POST_SPECTER = ['q_sp_ascend','q_sp_relic'];
@@ -15747,10 +15995,10 @@ function finalesCleared(p){ const cm = p.clearedMain||{}; return FINALE_SLOTS.fi
 function finalesS(p){ const r = p.ranks||{}; return FINALE_SLOTS.filter(i=>MAIN_LEVELS[i] && r[MAIN_LEVELS[i].id]==='S').length; }
 function achCount(p){ const g = p.achievements||{}; return Object.keys(g).filter(k=>g[k]).length; }
 const keysOf = o => Object.keys(o||{}).length;
-const FN = ['Neon Syndicate','Storm Covenant','Orbital Wardens','Phantom Circuit','Void Dominion','TERMINUS'];
-const FICO = ['🏙','⚡','🛰','👁','🌑','⌬'];
-const FTIER_C = ['common','rare','rare','epic','epic','legendary'];
-const FTIER_S = ['rare','epic','epic','legendary','legendary','legendary'];
+const FN = ['Neon Syndicate','Storm Covenant','Graven Keep','Orbital Wardens','Phantom Circuit','Void Dominion','TERMINUS'];
+const FICO = ['🏙','⚡','🏰','🛰','👁','🌑','⌬'];
+const FTIER_C = ['common','rare','rare','rare','epic','epic','legendary'];
+const FTIER_S = ['rare','epic','rare','epic','legendary','legendary','legendary'];
 // [id, name, desc, icon, tier, check(c), progress(c)->[v,n]]
 const Q = [];
 function q(id, name, desc, ico, tier, check, pr){ Q.push({ id, name, desc, ico, tier, check, pr }); }
@@ -15790,7 +16038,7 @@ q('q_ach5','Collector','Complete 5 quests or achievements','📜','common', c=>a
 q('q_combohabit','Combo Habit','Hit a 10x combo 5 different times','🔥','common', ...st('combo10s',5));
 q('q_fullhp','Untouched','Clear a run without losing any health','💚','common', c=>!!c.q.fullhp, null);
 // --- FACTION CLEARS + PERFECTIONS
-for(let fi=0; fi<6; fi++){
+for(let fi=0; fi<FACTIONS.length; fi++){
   q('q_fac'+fi, FN[fi]+' Breaker', 'Clear all 4 stages of '+FN[fi], FICO[fi], FTIER_C[fi], c=>facCleared(c.p,fi), c=>[facLevels(fi).filter(l=>(c.p.clearedMain||{})[l.id]).length,4]);
   q('q_facS'+fi, FN[fi]+' Perfection', 'Earn an S rank on all 4 stages of '+FN[fi], '✪', FTIER_S[fi], c=>sRankedFactions(c.p).includes(fi), c=>[facLevels(fi).filter(l=>(c.p.ranks||{})[l.id]==='S').length,4]);
 }
@@ -15929,7 +16177,7 @@ function diffInfo(lvl, isMain){
   if(lvl && lvl.isSpecter) return { label:'SPECTER', seg:10, cls:'d-specter', num:'∞' };
   if(isMain && typeof lvl.levelIndex === 'number'){
     const i = lvl.levelIndex; const labels = ['EASY','NORMAL','HARD','EXPERT','INSANE','EXTREME'];
-    return { label: labels[Math.min(5, Math.floor(i/4))], seg: Math.max(1, Math.ceil((i+1)/24*10)), cls:'d-'+Math.min(5, Math.floor(i/4)), num: (typeof romanNumeral==='function'? romanNumeral(Math.min(15,i+1)) : String(i+1)) };
+    return { label: labels[Math.min(6, Math.floor(i/4))], seg: Math.max(1, Math.ceil((i+1)/28*10)), cls:'d-'+Math.min(6, Math.floor(i/4)), num: (typeof romanNumeral==='function'? romanNumeral(Math.min(15,i+1)) : String(i+1)) };
   }
   const n = (lvl && lvl.keys && lvl.keys.length) || 0; const seg = Math.max(1, Math.min(10, Math.round(n/18)));
   return { label: seg<=2?'EASY':seg<=4?'NORMAL':seg<=6?'HARD':seg<=8?'EXPERT':'INSANE', seg, cls:'d-'+Math.min(5, Math.floor((seg-1)/2)), num: String(seg) };
@@ -15953,7 +16201,6 @@ function buildBriefing(lvl, isMain){
   const idx = main ? lvl.levelIndex : 0; const baseMs = Math.max(900, Math.round((3800 - idx*140)*1.2));
   const ch = lvl.challenges || {}; const chl = [];
   if(ch.score) chl.push('<li><b>Score</b> at least '+ch.score.toLocaleString()+'</li>');
-  if(ch.maxMisses != null) chl.push('<li><b>Misses</b> no more than '+ch.maxMisses+'</li>');
   if(ch.combo) chl.push('<li><b>Combo</b> reach '+ch.combo+'x</li>');
   if(ch.noTraps) chl.push('<li><b>No traps</b> do not hit a single trap key</li>');
   const fx = (lvl.fx||[]).map(x=>'<span class="v11-fx">'+(FX_NAME[x]||x)+'</span>').join('');
@@ -16103,11 +16350,11 @@ window.__specterLockSVG = specterLockSVG;
    --------------------------------------------------------------- */
 function renderSpecterSection(){
   const host = $('mainLevelList'); if(!host) return;
-  const old = $('fac-6'); if(old) old.remove();
+  const old = $('fac-spx'); if(old) old.remove();
   const p = prog(); const sf = sRankedFactions(p); const sq = specterQuestsDone(p);
   const dv = isOwner() || sf.length >= 2, an = isOwner() || sq.length >= 1; const open = dv && an;
   const cleared = (p.specterCleared||0) > 0; const rank = (p.ranks||{})[SPECTER_ID];
-  const sec = document.createElement('section'); sec.className = 'fac-sec spx-sec'+(open?'':' locked'); sec.id = 'fac-6'; sec.dataset.fi = '6';
+  const sec = document.createElement('section'); sec.className = 'fac-sec spx-sec'+(open?'':' locked'); sec.id = 'fac-spx'; sec.dataset.fi = 'spx';
   sec.setAttribute('style', facVars(SPECTER_FAC));
   const facPips = FACTIONS.map((f,fi)=> '<span class="spx-fp'+(sf.includes(fi)?' on':'')+'" style="--fc:'+f.fc+'" title="'+esc(f.name)+(sf.includes(fi)?' · all S':'')+'">'+emblemSVG(fi)+'</span>').join('');
   const sqList = specterQuestIds().map(id=>{ const a = ACHIEVEMENTS.find(x=>x.id===id); const done = sq.includes(id); return '<li class="'+(done?'on':'')+'"><span>'+(a?a.ico:'')+'</span>'+esc(a?a.name:id)+'<em>'+esc(a?a.desc:'')+'</em></li>'; }).join('');
@@ -16152,9 +16399,9 @@ function renderSpecterSection(){
   const tabs = $('facTabs');
   if(tabs){
     const ot = tabs.querySelector('.spx-tab'); if(ot) ot.remove();
-    const t = document.createElement('div'); t.className = 'fac-tab spx-tab'+(open?'':' locked')+(cleared?' done':''); t.dataset.fi = '6'; t.setAttribute('style', facVars(SPECTER_FAC));
+    const t = document.createElement('div'); t.className = 'fac-tab spx-tab'+(open?'':' locked')+(cleared?' done':''); t.dataset.fi = 'spx'; t.setAttribute('style', facVars(SPECTER_FAC));
     t.innerHTML = specterEmblem()+'<span>SPECTER</span><span class="ft-p">'+(open?(cleared?'CONQUERED':'OPEN'):'SEALED')+'</span>';
-    t.addEventListener('click', ()=>{ const s = $('fac-6'); if(s) s.scrollIntoView({ behavior:'smooth', block:'start' }); });
+    t.addEventListener('click', ()=>{ const s = $('fac-spx'); if(s) s.scrollIntoView({ behavior:'smooth', block:'start' }); });
     tabs.appendChild(t);
   }
   try{ const cpn = document.querySelector('#view-mainlevels .cp-num span'); if(cpn) cpn.textContent = '/'+MAIN_LEVELS.length; }catch(e){}
@@ -16319,16 +16566,17 @@ try{
    "FINAL LEVEL OF THIS FACTION" 3D caption before the countdown
    --------------------------------------------------------------- */
 function captionHTML(lvl){
-  const sp = !!lvl.isSpecter; const fi = sp ? 6 : Math.min(5, Math.floor(lvl.levelIndex/4)); const f = sp ? SPECTER_FAC : FACTIONS[fi];
+  const sp = !!lvl.isSpecter; const fi = sp ? 7 : Math.min(FACTIONS.length-1, Math.floor(lvl.levelIndex/4)); const f = sp ? SPECTER_FAC : FACTIONS[fi];
   const big = sp ? 'THE FINAL LEVEL' : 'FINAL LEVEL';
   const small = sp ? 'NO FACTION · NO RETURN' : 'OF THIS FACTION';
   let extra = '';
   if(fi === 1){ extra = '<svg class="fc-bolt b1" viewBox="0 0 40 120"><path d="M24 0 L6 64 H20 L12 120 L36 44 H22 Z"/></svg><svg class="fc-bolt b2" viewBox="0 0 40 120"><path d="M24 0 L6 64 H20 L12 120 L36 44 H22 Z"/></svg>'; }
-  if(fi === 2){ extra = '<div class="fc-orbit o1"><i></i></div><div class="fc-orbit o2"><i></i></div>'; }
-  if(fi === 4 || fi === 6){ let e = ''; for(let i=0;i<(calm()?10:40);i++) e += '<i style="left:'+(Math.random()*100).toFixed(1)+'%;--d:'+(1.6+Math.random()*2).toFixed(2)+'s;--dl:-'+(Math.random()*2).toFixed(2)+'s;--x:'+((Math.random()-.5)*120).toFixed(0)+'px;--s:'+(2+Math.random()*5).toFixed(1)+'px"></i>'; extra = '<div class="fc-embers">'+e+'</div>'; }
-  if(fi === 5){ let m = ''; const ch = '01アイウエオカキクケコ#$%&ΣΔΩ'; for(let i=0;i<(calm()?8:26);i++){ let s=''; for(let k=0;k<16;k++) s += ch[Math.floor(Math.random()*ch.length)]+'<br>'; m += '<span style="left:'+(i/26*100).toFixed(1)+'%;--d:'+(1.4+Math.random()*1.8).toFixed(2)+'s;--dl:-'+(Math.random()*2).toFixed(2)+'s">'+s+'</span>'; } extra = '<div class="fc-matrix">'+m+'</div>'; }
-  if(fi === 3){ extra = '<div class="fc-eye">'+emblemSVG(3)+'</div>'; }
-  if(fi === 6){ extra += '<div class="fc-halo"></div><div class="fc-wings">'+specterEmblem()+'</div>'; }
+  if(fi === 2){ extra = '<div class="fc-keep"><i></i><i></i><i></i></div>'; }
+  if(fi === 3){ extra = '<div class="fc-orbit o1"><i></i></div><div class="fc-orbit o2"><i></i></div>'; }
+  if(fi === 5 || fi === 7){ let e = ''; for(let i=0;i<(calm()?10:40);i++) e += '<i style="left:'+(Math.random()*100).toFixed(1)+'%;--d:'+(1.6+Math.random()*2).toFixed(2)+'s;--dl:-'+(Math.random()*2).toFixed(2)+'s;--x:'+((Math.random()-.5)*120).toFixed(0)+'px;--s:'+(2+Math.random()*5).toFixed(1)+'px"></i>'; extra = '<div class="fc-embers">'+e+'</div>'; }
+  if(fi === 6){ let m = ''; const ch = '01アイウエオカキクケコ#$%&ΣΔΩ'; for(let i=0;i<(calm()?8:26);i++){ let s=''; for(let k=0;k<16;k++) s += ch[Math.floor(Math.random()*ch.length)]+'<br>'; m += '<span style="left:'+(i/26*100).toFixed(1)+'%;--d:'+(1.4+Math.random()*1.8).toFixed(2)+'s;--dl:-'+(Math.random()*2).toFixed(2)+'s">'+s+'</span>'; } extra = '<div class="fc-matrix">'+m+'</div>'; }
+  if(fi === 4){ extra = '<div class="fc-eye">'+emblemSVG(4)+'</div>'; }
+  if(fi === 7){ extra += '<div class="fc-halo"></div><div class="fc-wings">'+specterEmblem()+'</div>'; }
   return '<div class="fc-scene">'+extra+
     '<div class="fc-kick">'+esc(f.name)+'</div>'+
     '<div class="fc-3d" data-t="'+big+'">'+big+'</div>'+
@@ -16337,7 +16585,7 @@ function captionHTML(lvl){
 }
 function finaleCaption(lvl){
   return new Promise(res=>{
-    const sp = !!lvl.isSpecter; const fi = sp ? 6 : Math.min(5, Math.floor(lvl.levelIndex/4)); const f = sp ? SPECTER_FAC : FACTIONS[fi];
+    const sp = !!lvl.isSpecter; const fi = sp ? 7 : Math.min(FACTIONS.length-1, Math.floor(lvl.levelIndex/4)); const f = sp ? SPECTER_FAC : FACTIONS[fi];
     const ov = document.createElement('div'); ov.id = 'v11Cap'; ov.className = 'fcap fcap-'+fi;
     ov.setAttribute('style', '--fc:'+f.fc+';--fc2:'+f.fc2);
     ov.innerHTML = captionHTML(lvl);
@@ -16465,6 +16713,7 @@ function afterRun(lvl, s, before){
 const FAC_END = [
   { t:'THE STREETS ARE YOURS', e:'The neon signs bow as you walk past. Every alley in the Syndicate now glows in your colors, and the city finally knows your name.' },
   { t:'THE STORM IS BROKEN', e:'The last bolt fades into a quiet sky. The Covenant\'s lightning now answers to your blade instead of theirs.' },
+  { t:'THE KEEP HOLDS FOR YOU', e:'The portcullis groans open and the rain of keys finally stops. Every stone in Graven Keep answers to your name, and the torches burn in your colors.' },
   { t:'THE ORBIT HAS FALLEN', e:'The Wardens\' line is shattered. Their stations drift in silence while the world below turns without them.' },
   { t:'NOTHING HIDES FROM YOU', e:'The Phantom Circuit flickers out, illusion by illusion. You sliced what could not be seen.' },
   { t:'YOU WERE THE LAST LIGHT', e:'The Void Dominion swallowed everything, except you. In the dark, one blade kept shining, and it was enough.' },
@@ -16488,7 +16737,7 @@ function factionEnding(fi, s, rank){
   ov.setAttribute('style', '--fc:'+f.fc+';--fc2:'+f.fc2);
   const nextHtml = next
     ? '<div class="fe-next"><span>NEXT FACTION BREACHED</span><div class="fe-next-row"><i style="color:'+next.fc+'">'+emblemSVG(fi+1)+'</i><b style="color:'+next.fc+'">'+esc(next.name)+'</b></div><em>'+esc(next.motto)+'</em></div>'
-    : '<div class="fe-next spx"><span>ALL SIX FACTIONS HAVE FALLEN</span><div class="fe-next-row"><i>'+specterEmblem()+'</i><b>SPECTER STIRS</b></div><em>'+(specterUnlocked(p) ? 'Both seals are broken. The very final level is open.' : 'Devil Seal '+(dv?'broken':'intact')+' · Angel Seal '+(an?'broken':'intact')+'. Break both to face SPECTER.')+'</em></div>';
+    : '<div class="fe-next spx"><span>ALL SEVEN FACTIONS HAVE FALLEN</span><div class="fe-next-row"><i>'+specterEmblem()+'</i><b>SPECTER STIRS</b></div><em>'+(specterUnlocked(p) ? 'Both seals are broken. The very final level is open.' : 'Devil Seal '+(dv?'broken':'intact')+' · Angel Seal '+(an?'broken':'intact')+'. Break both to face SPECTER.')+'</em></div>';
   ov.innerHTML = '<canvas class="fe-cv"></canvas><div class="fe-rays"></div><div class="fe-bars t"></div><div class="fe-bars b"></div>'+
     '<div class="fe-core">'+
       '<div class="fe-emblem"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="em">'+emblemSVG(fi)+'</div></div>'+
@@ -16796,7 +17045,7 @@ try{
     try{ if(window.__tmGenKeys) keys = window.__tmGenKeys(21); }catch(e){}
     S.keys = keys;
     const real = keys.filter(k=>!k.fake).length;
-    S.challenges = { score: Math.round(real*100*0.45/100)*100, maxMisses: 16, combo: 18 };
+    S.challenges = { score: Math.round(real*100*0.45/100)*100, combo: 18 };
     S.speedMul = 1.0;
     S.triggers = [
       { id:'t_mid', type:'flash', at: Math.floor(keys.length*0.35) },
@@ -16836,7 +17085,6 @@ let lastScore = 0, lastCombo = 0, gainT = 0;
 function chalRows(){
   const c = (session && session._ch) || {}, rows = [];
   if(c.score) rows.push({k:'score', ico:'◆', l:'SCORE', v:session.score, t:c.score, p:Math.min(1, session.score/c.score), ok:session.score>=c.score});
-  if(c.maxMisses!=null){ const m = session.misses||0; rows.push({k:'miss', ico:'✕', l:'MISSES', v:m, t:c.maxMisses, p:Math.min(1, m/Math.max(1,c.maxMisses)), ok:m<=c.maxMisses, danger: m >= c.maxMisses*0.7, inv:true}); }
   if(c.combo){ const mc = session.maxCombo||0; rows.push({k:'combo', ico:'✦', l:'COMBO', v:mc, t:c.combo, p:Math.min(1, mc/c.combo), ok:mc>=c.combo}); }
   if(c.noTraps){ const th = session.trapsHit||0; rows.push({k:'trap', ico:'☠', l:'NO TRAPS', v:th, t:0, p: th?1:0, ok:!th, danger:!!th, flag:true}); }
   return rows;
@@ -19044,11 +19292,11 @@ window.__TMX_CSS = `
     { id:'nc_lime', type:'nameColor', name:'Lime Name', cost:3, val:'#a8ff60', desc:'Toxic lime username' },
     { id:'nc_mag', type:'nameColor', name:'Magenta Name', cost:4, val:'#ff5ae8', desc:'Hot magenta username' },
     { id:'nc_rain', type:'nameColor', name:'Rainbow Name', cost:8, val:'rainbow', desc:'Animated rainbow username' },
-    { id:'bn_grid', type:'banner', name:'Neon Grid', cost:4, val:'linear-gradient(120deg,#06263a,#0b1024 60%,#2a0a3a)', desc:'Retro grid banner' },
-    { id:'bn_aurora', type:'banner', name:'Aurora', cost:6, val:'linear-gradient(120deg,#123a4a,#1a1040,#3a1a3a)', desc:'Northern lights banner' },
-    { id:'bn_lava', type:'banner', name:'Lava Flow', cost:7, val:'linear-gradient(120deg,#3a0a04,#1a0704,#4a1804)', desc:'Molten banner' },
-    { id:'bn_stars', type:'banner', name:'Starfield', cost:8, val:'radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 1px),radial-gradient(circle at 70% 60%,#fff 0 1px,transparent 1px),linear-gradient(120deg,#05081a,#101a3a)', desc:'Deep space banner' },
-    { id:'bn_circuit', type:'banner', name:'Circuit', cost:9, val:'repeating-linear-gradient(90deg,rgba(93,255,245,.15) 0 1px,transparent 1px 14px),linear-gradient(120deg,#041022,#0a2440)', desc:'Circuit board banner' },
+    { id:'bn_grid', type:'bannerCloth', name:'Neon Grid', cost:4, val:'linear-gradient(120deg,#06263a,#0b1024 60%,#2a0a3a)', desc:'Retro grid banner' },
+    { id:'bn_aurora', type:'bannerCloth', name:'Aurora', cost:6, val:'linear-gradient(120deg,#123a4a,#1a1040,#3a1a3a)', desc:'Northern lights banner' },
+    { id:'bn_lava', type:'bannerCloth', name:'Lava Flow', cost:7, val:'linear-gradient(120deg,#3a0a04,#1a0704,#4a1804)', desc:'Molten banner' },
+    { id:'bn_stars', type:'bannerCloth', name:'Starfield', cost:8, val:'radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 1px),radial-gradient(circle at 70% 60%,#fff 0 1px,transparent 1px),linear-gradient(120deg,#05081a,#101a3a)', desc:'Deep space banner' },
+    { id:'bn_circuit', type:'bannerCloth', name:'Circuit', cost:9, val:'repeating-linear-gradient(90deg,rgba(93,255,245,.15) 0 1px,transparent 1px 14px),linear-gradient(120deg,#041022,#0a2440)', desc:'Circuit board banner' },
     { id:'fr_gold', type:'frame', name:'Gold Frame', cost:4, val:'#ffd76a', desc:'Golden avatar frame' },
     { id:'fr_diamond', type:'frame', name:'Diamond Frame', cost:6, val:'#7fd8ff', desc:'Diamond avatar frame' },
     { id:'fr_flame', type:'frame', name:'Flame Frame', cost:8, val:'#ff7a3c', desc:'Burning avatar frame' },
