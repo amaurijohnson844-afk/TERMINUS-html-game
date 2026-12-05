@@ -21300,45 +21300,18 @@ window.__TMX_CSS = `
 </style>
 <script id="terminus-remove-score-challenge">
 (function(){
-  // Keep score as a normal run statistic, but remove score targets as a level-clear condition.
+  // Remove only the SCORE challenge; leave TIME, ACCURACY, and all other systems intact.
   try{
-    if(Array.isArray(window.MAIN_LEVELS)) MAIN_LEVELS.forEach(l=>{if(l&&l.challenges) delete l.challenges.score;});
-    if(typeof renderDetailHero==='function'){
-      const oldRenderDetailHero=renderDetailHero;
-      renderDetailHero=function(lvl,isMain){
-        if(!lvl) return oldRenderDetailHero.apply(this,arguments);
-        const old=lvl.challenges;
-        if(old){lvl.challenges=Object.assign({},old);delete lvl.challenges.score;}
-        try{return oldRenderDetailHero.apply(this,arguments);}
-        finally{if(old)lvl.challenges=old;}
-      };
-    }
-    if(typeof chalCheck==='function'){
-      chalCheck=function(){
-        const c=(session&&session._ch)||{};
-        if(c.maxMisses!=null&&(session.misses||0)>c.maxMisses)return 'TOO MANY MISSES';
-        if(c.combo&&(session.maxCombo||0)<c.combo)return 'NEED COMBO x'+c.combo;
-        if(c.noTraps&&(session.trapsHit||0)>0)return 'TRAP HIT';
-        return null;
-      };
-    }
-    if(typeof chalText==='function'){
-      chalText=function(){const c=(session&&session._ch)||{},p=[];if(c.maxMisses!=null)p.push('MISSES '+(session.misses||0)+'/'+c.maxMisses);if(c.combo)p.push('COMBO '+(session.maxCombo||0)+'/'+c.combo);if(c.noTraps)p.push('NO TRAPS');return p.join('  ·  ');};
-    }
-    if(typeof chalRows==='function'){
-      chalRows=function(){
-        const c=(session&&session._ch)||{},rows=[];
-        if(c.maxMisses!=null){const m=session.misses||0;rows.push({k:'miss',ico:'✕',l:'MISSES',v:m,t:c.maxMisses,p:Math.min(1,m/Math.max(1,c.maxMisses)),ok:m<=c.maxMisses,danger:m>=c.maxMisses*.7,inv:true});}
-        if(c.combo){const mc=session.maxCombo||0;rows.push({k:'combo',ico:'✦',l:'COMBO',v:mc,t:c.combo,p:Math.min(1,mc/c.combo),ok:mc>=c.combo});}
-        if(c.noTraps){const th=session.trapsHit||0;rows.push({k:'trap',ico:'!',l:'NO TRAPS',v:th,t:0,p:th?1:0,ok:!th,danger:!!th,flag:true});}
-        return rows;
-      };
-    }
-    const scoreTarget=document.getElementById('hxTarget');if(scoreTarget)scoreTarget.remove();
-    const scoreFill=document.getElementById('hxScoreFill');if(scoreFill)scoreFill.parentElement&&scoreFill.parentElement.remove();
-    const chal=document.getElementById('hxChal');if(chal){chal.innerHTML='';chal.style.display='none';}
-  }catch(e){console.warn('TERMINUS polish pass:',e);}
+    const stripScore = level => { if(level && level.challenges) delete level.challenges.score; };
+    if(Array.isArray(window.MAIN_LEVELS)) window.MAIN_LEVELS.forEach(stripScore);
+    if(window.__SPECTER_LEVEL) stripScore(window.__SPECTER_LEVEL);
+    if(typeof SPECTER!=='undefined') stripScore(SPECTER);
+    if(typeof session!=='undefined' && session && session._ch) delete session._ch.score;
+    // Keep the ordinary score counter and display; remove only the target text.
+    const goal=document.getElementById('hxTarget'); if(goal) goal.textContent='';
+  }catch(e){console.warn('TERMINUS score-challenge removal:',e);}
 })();
+</script>
 
 </body>
 </html>
