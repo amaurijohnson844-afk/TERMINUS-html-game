@@ -21253,5 +21253,92 @@ window.__TMX_CSS = `
   load();
 })();
 </script>
+
+<style id="terminus-polish-pass">
+/* TERMINUS visual polish: refined stage, tactile keycaps, cleaner HUD */
+:root{--polish-ink:#070b20;--polish-glass:rgba(11,17,43,.82)}
+.stage{border:1px solid rgba(170,205,255,.24)!important;box-shadow:0 22px 70px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08)!important;background-color:#090e25}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(180deg,rgba(255,255,255,.035),transparent 24%,transparent 78%,rgba(0,0,0,.18));}
+.stage .floor{opacity:.62}
+.hud-in.hx{padding:16px!important;gap:12px;align-items:flex-start}
+.hx-card{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(174,205,255,.16)!important;background:linear-gradient(145deg,rgba(17,25,59,.88),rgba(7,11,31,.78))!important;box-shadow:0 12px 34px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.07)!important}
+.hx-score .hx-ico{background:linear-gradient(145deg,rgba(93,255,245,.24),rgba(139,92,246,.18));border:1px solid rgba(93,255,245,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 18px rgba(93,255,245,.12)}
+.hx-combo{border-color:rgba(255,90,232,.2)!important}
+.hx-prog{border-color:rgba(183,148,255,.2)!important}
+/* New precision-cut keycaps */
+.stage .tile.v6-key{width:104px!important;filter:drop-shadow(0 12px 13px rgba(0,0,0,.28));}
+.stage .tile.v6-key .box{
+  width:78px!important;height:78px!important;margin:10px auto 0!important;border-radius:20px!important;
+  border:1px solid color-mix(in srgb,var(--kc) 72%,white)!important;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.23),transparent 27%),
+    linear-gradient(315deg,rgba(0,0,0,.42),transparent 46%),
+    radial-gradient(110% 90% at 28% 8%,color-mix(in srgb,var(--kc) 60%,#27365f),#10172f 72%)!important;
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.62),inset 0 -5px 0 rgba(0,0,0,.32),
+    inset 0 0 0 2px color-mix(in srgb,var(--kc) 74%,white),
+    0 3px 0 #080d22,0 8px 0 color-mix(in srgb,var(--kc) 38%,#090d22),
+    0 13px 24px rgba(0,0,0,.52),0 0 26px color-mix(in srgb,var(--kc) 42%,transparent)!important;
+  font-size:32px!important;letter-spacing:-1px!important;color:#fff!important;
+  text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 16px var(--kc),0 0 28px color-mix(in srgb,var(--kc) 45%,transparent)!important;
+  transition:transform .11s cubic-bezier(.2,.8,.2,1),filter .11s ease!important;
+}
+.stage .tile.v6-key .box::before{content:"INPUT";position:absolute;left:9px;top:7px;z-index:3;font:700 6px/1 Orbitron,sans-serif;letter-spacing:1.6px;color:rgba(255,255,255,.56);text-shadow:0 1px 3px #000;pointer-events:none}
+.stage .tile.v6-key .box::after{inset:0!important;top:0!important;right:0!important;width:auto!important;height:auto!important;border-radius:inherit;background:linear-gradient(120deg,transparent 22%,rgba(255,255,255,.16) 34%,transparent 47%),linear-gradient(180deg,rgba(255,255,255,.10),transparent 38%)!important;transform:none!important;animation:v6shine 3.4s ease-in-out infinite!important;}
+.stage .tile.v6-key .v6-ring{width:106px;height:106px;top:49px;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--kc) 55%,transparent));}
+.stage .tile.v6-key .v6-ring .rb{stroke:rgba(255,255,255,.19);stroke-width:3}
+.stage .tile.v6-key .v6-ring .rf{stroke-width:4.5;filter:drop-shadow(0 0 7px var(--kc))}
+.stage .tile.v6-key:hover .box{transform:translateY(-3px) scale(1.045)!important;filter:brightness(1.12)}
+.stage .tile.v6-key:active .box{transform:translateY(5px) scale(.98)!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.28),inset 0 0 0 2px var(--kc),0 2px 0 #080d22,0 0 25px var(--kc)!important}
+.stage .tile.v6-key.hold-key .box{border-color:#fff0ad!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -5px 0 rgba(0,0,0,.25),inset 0 0 0 2px #ffe066,0 3px 0 #241907,0 8px 0 #8b6518,0 0 32px rgba(255,224,102,.52)!important}
+.stage .tile.v6-key.fake .box{border-color:#ff7185!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.34),inset 0 0 0 2px #ff405e,0 3px 0 #250914,0 8px 0 #7b1830,0 0 30px rgba(255,46,77,.52)!important}
+.stage .tile.v6-key.fake .box::before{content:"HAZARD";color:#ffb4c0}
+.stage .tile.v6-key.key-gold .box{filter:saturate(1.18) brightness(1.08)}
+.stage .tile.v6-hit{filter:drop-shadow(0 0 18px var(--kc))}
+@media(max-width:700px){.hud-in.hx{padding:10px!important;gap:7px}.stage .tile.v6-key .box{width:68px!important;height:68px!important;border-radius:17px!important;font-size:28px!important}.stage .tile.v6-key{width:90px!important}.stage .tile.v6-key .v6-ring{width:94px;height:94px;top:45px}}
+@media(prefers-reduced-motion:reduce){.stage .tile.v6-key,.stage .tile.v6-key .box,.stage .tile.v6-key .box::after{animation:none!important;transition:none!important}}
+</style>
+<script id="terminus-remove-score-challenge">
+(function(){
+  // Keep score as a normal run statistic, but remove score targets as a level-clear condition.
+  try{
+    if(Array.isArray(window.MAIN_LEVELS)) MAIN_LEVELS.forEach(l=>{if(l&&l.challenges) delete l.challenges.score;});
+    if(typeof renderDetailHero==='function'){
+      const oldRenderDetailHero=renderDetailHero;
+      renderDetailHero=function(lvl,isMain){
+        if(!lvl) return oldRenderDetailHero.apply(this,arguments);
+        const old=lvl.challenges;
+        if(old){lvl.challenges=Object.assign({},old);delete lvl.challenges.score;}
+        try{return oldRenderDetailHero.apply(this,arguments);}
+        finally{if(old)lvl.challenges=old;}
+      };
+    }
+    if(typeof chalCheck==='function'){
+      chalCheck=function(){
+        const c=(session&&session._ch)||{};
+        if(c.maxMisses!=null&&(session.misses||0)>c.maxMisses)return 'TOO MANY MISSES';
+        if(c.combo&&(session.maxCombo||0)<c.combo)return 'NEED COMBO x'+c.combo;
+        if(c.noTraps&&(session.trapsHit||0)>0)return 'TRAP HIT';
+        return null;
+      };
+    }
+    if(typeof chalText==='function'){
+      chalText=function(){const c=(session&&session._ch)||{},p=[];if(c.maxMisses!=null)p.push('MISSES '+(session.misses||0)+'/'+c.maxMisses);if(c.combo)p.push('COMBO '+(session.maxCombo||0)+'/'+c.combo);if(c.noTraps)p.push('NO TRAPS');return p.join('  ·  ');};
+    }
+    if(typeof chalRows==='function'){
+      chalRows=function(){
+        const c=(session&&session._ch)||{},rows=[];
+        if(c.maxMisses!=null){const m=session.misses||0;rows.push({k:'miss',ico:'✕',l:'MISSES',v:m,t:c.maxMisses,p:Math.min(1,m/Math.max(1,c.maxMisses)),ok:m<=c.maxMisses,danger:m>=c.maxMisses*.7,inv:true});}
+        if(c.combo){const mc=session.maxCombo||0;rows.push({k:'combo',ico:'✦',l:'COMBO',v:mc,t:c.combo,p:Math.min(1,mc/c.combo),ok:mc>=c.combo});}
+        if(c.noTraps){const th=session.trapsHit||0;rows.push({k:'trap',ico:'!',l:'NO TRAPS',v:th,t:0,p:th?1:0,ok:!th,danger:!!th,flag:true});}
+        return rows;
+      };
+    }
+    const scoreTarget=document.getElementById('hxTarget');if(scoreTarget)scoreTarget.remove();
+    const scoreFill=document.getElementById('hxScoreFill');if(scoreFill)scoreFill.parentElement&&scoreFill.parentElement.remove();
+    const chal=document.getElementById('hxChal');if(chal){chal.innerHTML='';chal.style.display='none';}
+  }catch(e){console.warn('TERMINUS polish pass:',e);}
+})();
+
 </body>
 </html>
