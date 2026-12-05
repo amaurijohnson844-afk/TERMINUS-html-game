@@ -3946,7 +3946,7 @@ body.perf-mid .stage .tile.v6-key .box::after{ animation-duration:4s; }
       <div class="menugrid">
         <div class="menucard" data-go="party"><div class="ico">P</div><h3>Party</h3><p>Local lobby · 4 max · chat</p></div>
         
-        <div class="menucard" data-go="editor"><div class="ico">ED</div><h3>Editor</h3><p>Build &amp; publish.</p></div>
+        <div class="menucard" data-go="editor"><div class="ico">ED</div><h3>Editor <span class="tmx-beta">BETA</span></h3><p>Build &amp; publish.</p></div>
         <div class="menucard" data-go="mylevels"><div class="ico">ML</div><h3>My Levels</h3><p>Manage · edit · delete</p></div>
         <div class="menucard" data-go="shop"><div class="ico">N</div><h3>Shop</h3><p>Cosmetics &amp; more.</p></div>
         <div class="menucard" id="downloadGameBtn"><div class="ico">↓</div><h3>Download</h3><p>Full game · any device</p></div>
@@ -4462,7 +4462,7 @@ body.perf-mid .stage .tile.v6-key .box::after{ animation-duration:4s; }
         <div class="editor-stage" id="edStage">
           <div class="gd-top-tools">
             <span class="gd-back" data-go="menu">← Menu</span>
-            <span style="font-family:Orbitron,sans-serif;font-size:12px;letter-spacing:2px;color:var(--cyan);">EDITOR</span>
+            <span style="font-family:Orbitron,sans-serif;font-size:12px;letter-spacing:2px;color:var(--cyan);">EDITOR <span class="tmx-beta">BETA</span></span>
           </div>
           <div class="ed-test-result" id="edTestResult">
             <div class="etr-main"><b id="edTestResultTitle">NO TEST RUN YET</b><span class="sub" id="edTestResultLine">Press Test to check your level</span></div>
@@ -12227,6 +12227,7 @@ function renderEditorBoard(){
     el.className = 'editem';
     el.style.left = k.x+'%'; el.style.top = k.y+'%';
     el.innerHTML = '<div class="box">'+escapeHtml(k.label)+'</div><div class="del">&times;</div>';
+    el.dataset.kid = k.id;
     wireEditItem(el, k, 'key');
     board.appendChild(el);
   });
@@ -18569,6 +18570,2504 @@ goOnlineLevels = async function(){
   }catch(e){ console.warn('online stats', e); }
   return r;
 };
+
+/* ================= TMX EXPANSION : STYLES ================= */
+window.__TMX_CSS = `
+/* ---- shared ---- */
+.tmx-wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px;}
+.tmx-back{display:inline-flex;align-items:center;gap:6px;color:#9fb0d8;cursor:pointer;font-size:13px;letter-spacing:1px;margin-bottom:10px;}
+.tmx-back:hover{color:#5dfff5;}
+.tmx-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:6px 0 18px;}
+.tmx-title{font-family:Orbitron,sans-serif;font-size:clamp(26px,5vw,44px);letter-spacing:3px;margin:0;color:#fff;text-shadow:0 0 22px rgba(93,255,245,.35);}
+.tmx-title span{color:#ff5ae8;}
+.tmx-sub{color:#93a0c4;font-size:14px;margin:4px 0 0;max-width:640px;}
+.tmx-kick{font-size:11px;letter-spacing:3px;color:#5dfff5;font-family:Orbitron,sans-serif;}
+.tmx-btn{font-family:Orbitron,sans-serif;letter-spacing:1.5px;font-size:12px;padding:11px 20px;border-radius:10px;border:1px solid rgba(93,255,245,.5);background:linear-gradient(180deg,rgba(93,255,245,.2),rgba(93,255,245,.05));color:#dffffc;cursor:pointer;transition:.16s;text-transform:uppercase;}
+.tmx-btn:hover{transform:translateY(-1px);box-shadow:0 0 20px rgba(93,255,245,.35);}
+.tmx-btn.mag{border-color:rgba(255,90,232,.55);background:linear-gradient(180deg,rgba(255,90,232,.28),rgba(255,90,232,.06));color:#ffe6fb;}
+.tmx-btn.gold{border-color:rgba(255,215,106,.6);background:linear-gradient(180deg,rgba(255,215,106,.26),rgba(255,215,106,.05));color:#fff4cf;}
+.tmx-btn.ghost{background:rgba(255,255,255,.03);border-color:rgba(160,190,255,.3);color:#c9d4f0;}
+.tmx-btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none;}
+.tmx-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;border:1px solid rgba(160,190,255,.28);background:rgba(12,18,40,.7);font-size:11px;letter-spacing:1px;color:#b9c6e8;}
+.tmx-keycoin{color:#ffe066;font-weight:700;}
+
+/* ---- ranked hub ---- */
+.tmx-rank-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;}
+.tmx-panel{position:relative;border:1px solid rgba(160,190,255,.22);border-radius:16px;background:linear-gradient(160deg,rgba(22,28,62,.94),rgba(11,16,36,.96));box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden;}
+.tmx-panel:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 0%,rgba(93,255,245,.12),transparent 55%),radial-gradient(ellipse at 90% 100%,rgba(255,90,232,.1),transparent 55%);pointer-events:none;}
+.tmx-rank-card{padding:20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;}
+.tmx-emblem{width:112px;height:124px;flex:0 0 auto;position:relative;display:flex;align-items:center;justify-content:center;}
+.tmx-emblem svg{width:100%;height:100%;filter:drop-shadow(0 0 14px var(--rc));}
+.tmx-emblem b{position:absolute;font-family:Orbitron,sans-serif;font-size:26px;color:#fff;text-shadow:0 0 12px var(--rc);}
+.tmx-rank-meta{flex:1;min-width:190px;}
+.tmx-rank-name{font-family:Orbitron,sans-serif;font-size:clamp(20px,3vw,28px);letter-spacing:2px;color:var(--rc);text-shadow:0 0 16px var(--rc);}
+.tmx-rank-tag{font-size:10px;letter-spacing:2px;color:#8b9ac0;margin-top:2px;}
+.tmx-elo{font-family:Orbitron,sans-serif;font-size:30px;color:#fff;margin-top:8px;}
+.tmx-elo small{font-size:12px;color:#8b9ac0;letter-spacing:2px;margin-left:4px;}
+.tmx-bar{height:9px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:10px;border:1px solid rgba(255,255,255,.05);}
+.tmx-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--rc),#fff);box-shadow:0 0 12px var(--rc);transition:width .9s cubic-bezier(.2,.8,.2,1);}
+.tmx-bar-lbl{display:flex;justify-content:space-between;font-size:10px;color:#7f8db2;letter-spacing:1px;margin-top:5px;}
+.tmx-stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;}
+.tmx-stat{font-size:10px;letter-spacing:1px;color:#7f8db2;}
+.tmx-stat b{display:block;font-family:Orbitron,sans-serif;font-size:15px;color:#dfe8ff;margin-top:2px;}
+.tmx-queue{padding:20px;display:flex;flex-direction:column;justify-content:center;min-height:220px;}
+.tmx-queue h3{font-family:Orbitron,sans-serif;letter-spacing:2px;font-size:16px;margin:0 0 6px;color:#fff;}
+.tmx-queue p{color:#8f9cc0;font-size:12px;margin:0 0 14px;line-height:1.5;}
+.tmx-bigqueue{width:100%;padding:18px;font-size:15px;position:relative;overflow:hidden;}
+.tmx-bigqueue:after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.28) 50%,transparent 80%);transform:translateX(-120%);animation:tmxSheen 3.2s infinite;}
+@keyframes tmxSheen{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.tmx-radar{width:120px;height:120px;margin:6px auto 14px;border-radius:50%;position:relative;border:1px solid rgba(93,255,245,.35);background:radial-gradient(circle,rgba(93,255,245,.08),transparent 70%);overflow:hidden;}
+.tmx-radar:before{content:'';position:absolute;inset:14px;border-radius:50%;border:1px solid rgba(93,255,245,.18);box-shadow:0 0 0 18px rgba(93,255,245,.04);}
+.tmx-radar:after{content:'';position:absolute;inset:0;background:conic-gradient(from 0deg,rgba(93,255,245,.55),transparent 26%);animation:tmxSpin 1.6s linear infinite;}
+@keyframes tmxSpin{to{transform:rotate(360deg)}}
+.tmx-radar .blip{position:absolute;width:6px;height:6px;border-radius:50%;background:#ff5ae8;box-shadow:0 0 8px #ff5ae8;animation:tmxBlip 1.8s infinite;}
+@keyframes tmxBlip{0%,100%{opacity:.1;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
+.tmx-search-line{text-align:center;font-family:Orbitron,sans-serif;font-size:12px;letter-spacing:2px;color:#5dfff5;min-height:18px;}
+.tmx-search-sub{text-align:center;color:#7f8db2;font-size:11px;margin-top:6px;}
+.tmx-practice{margin-top:16px;padding:18px;}
+.tmx-sec{font-family:Orbitron,sans-serif;font-size:12px;letter-spacing:2px;color:#9fb0d8;margin:0 0 10px;text-transform:uppercase;}
+.tmx-practice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;}
+.tmx-prac{border:1px solid rgba(160,190,255,.2);border-radius:12px;padding:12px;background:rgba(255,255,255,.03);cursor:pointer;transition:.15s;}
+.tmx-prac:hover{border-color:rgba(93,255,245,.55);background:rgba(93,255,245,.07);transform:translateY(-2px);}
+.tmx-prac b{display:block;color:#e7eeff;font-size:13px;}
+.tmx-prac span{font-size:10px;letter-spacing:1px;color:#7f8db2;}
+.tmx-history{margin-top:16px;padding:16px;}
+.tmx-hrow{display:grid;grid-template-columns:60px 1fr 80px 80px;gap:8px;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px;color:#a9b6d6;align-items:center;}
+.tmx-hrow b{font-family:Orbitron,sans-serif;}
+.tmx-win{color:#6dffb0;}
+.tmx-loss{color:#ff7a95;}
+
+/* ---- overlays ---- */
+.tmx-overlay{position:fixed;inset:0;z-index:9400;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,7,18,.82);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .25s;}
+.tmx-overlay.on{opacity:1;pointer-events:auto;}
+.tmx-ov-card{width:min(880px,96vw);max-height:92vh;overflow:auto;border-radius:18px;border:1px solid rgba(93,255,245,.3);background:linear-gradient(160deg,#111834,#070b1c);box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 60px rgba(93,255,245,.08);padding:24px;position:relative;transform:translateY(14px) scale(.98);transition:.3s;}
+.tmx-overlay.on .tmx-ov-card{transform:none;}
+.tmx-vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:18px 0;}
+.tmx-vs-card{text-align:center;padding:14px;border-radius:14px;border:1px solid rgba(160,190,255,.2);background:rgba(255,255,255,.03);}
+.tmx-vs-card.you{border-color:rgba(93,255,245,.45);box-shadow:inset 0 0 30px rgba(93,255,245,.07);}
+.tmx-vs-name{font-family:Orbitron,sans-serif;font-size:15px;letter-spacing:1px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tmx-vs-rank{font-size:10px;letter-spacing:2px;margin-top:4px;color:var(--rc,#9fb0d8);}
+.tmx-vs-elo{font-size:11px;color:#8b9ac0;margin-top:2px;}
+.tmx-vs-mid{font-family:Orbitron,sans-serif;font-size:22px;color:#ff5ae8;text-shadow:0 0 16px #ff5ae8;padding:0 4px;}
+.tmx-levelpick{text-align:center;padding:14px;border-radius:14px;border:1px dashed rgba(255,215,106,.4);background:rgba(255,215,106,.05);margin:14px 0;}
+.tmx-levelpick b{display:block;font-family:Orbitron,sans-serif;color:#ffe066;font-size:17px;letter-spacing:1px;}
+.tmx-levelpick span{font-size:11px;color:#a9b6d6;letter-spacing:1px;}
+.tmx-ov-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;}
+
+/* ---- live opponent ---- */
+.tmx-live{position:absolute;top:10px;right:10px;z-index:30;background:rgba(6,10,24,.82);border:1px solid rgba(255,90,232,.4);border-radius:10px;padding:7px 10px;font-size:10px;letter-spacing:1px;color:#ffbdf3;min-width:130px;backdrop-filter:blur(4px);}
+.tmx-live b{display:block;font-family:Orbitron,sans-serif;font-size:11px;color:#fff;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tmx-live .l{display:flex;justify-content:space-between;color:#c8a9d8;}
+
+/* ---- result / podium ---- */
+.tmx-res-head{text-align:center;margin-bottom:6px;}
+.tmx-res-title{font-family:Orbitron,sans-serif;font-size:clamp(30px,6vw,52px);letter-spacing:5px;margin:0;text-shadow:0 0 30px currentColor;}
+.tmx-res-sub{color:#9fb0d8;letter-spacing:2px;font-size:11px;text-transform:uppercase;}
+.tmx-podium-stage{position:relative;height:232px;margin:10px 0 8px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,rgba(93,255,245,.12),transparent 60%),linear-gradient(180deg,rgba(6,10,24,.2),rgba(6,10,24,.75));border:1px solid rgba(255,255,255,.06);}
+.tmx-beam{position:absolute;bottom:0;width:60px;height:240px;background:linear-gradient(0deg,rgba(255,255,255,.25),transparent 80%);filter:blur(6px);transform-origin:bottom center;opacity:.5;animation:tmxBeam 4s ease-in-out infinite alternate;}
+.tmx-beam.b1{left:14%;transform:rotate(18deg);}
+.tmx-beam.b2{left:46%;animation-delay:.7s;}
+.tmx-beam.b3{right:14%;transform:rotate(-18deg);animation-delay:1.4s;}
+@keyframes tmxBeam{0%{opacity:.25;filter:blur(9px)}100%{opacity:.7;filter:blur(3px)}}
+.tmx-pod{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:190px;text-align:center;z-index:2;}
+.tmx-pod-stage{height:74px;border-radius:8px 8px 4px 4px;position:relative;overflow:hidden;background:linear-gradient(180deg,var(--p1),var(--p2));border:1px solid var(--pc);box-shadow:0 0 30px var(--pc),inset 0 8px 20px rgba(255,255,255,.15);}
+.tmx-pod-stage:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 12px,rgba(255,255,255,.12) 12px 13px);}
+.tmx-pod-stage:after{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:var(--pc);box-shadow:0 0 14px var(--pc);}
+.tmx-pod-plate{margin-top:8px;font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:2px;color:#cfe0ff;text-transform:uppercase;}
+.tmx-pod-avatar{position:absolute;left:50%;bottom:68px;transform:translateX(-50%);width:96px;height:104px;display:flex;align-items:flex-end;justify-content:center;z-index:3;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5));}
+.tmx-pod-avatar .avatar-img{width:74px;height:74px;border-radius:10px;object-fit:cover;border:2px solid var(--pc);box-shadow:0 0 18px var(--pc);}
+.tmx-pod-avatar .tmx-mini-rig{transform:scale(.72);transform-origin:bottom center;}
+.tmx-pod-avatar .tmx-mini-rig .cube{width:54px;height:54px;}
+.tmx-podium-stage.tmx-pod-royal{--p1:#4a3406;--p2:#1a1203;--pc:#ffd76a;}
+.tmx-podium-stage.tmx-pod-classic{--p1:#0d3550;--p2:#06121f;--pc:#5dfff5;}
+.tmx-podium-stage.tmx-pod-inferno{--p1:#5a1608;--p2:#1f0703;--pc:#ff7a3c;}
+.tmx-podium-stage.tmx-pod-glacier{--p1:#123c56;--p2:#061722;--pc:#8fe9ff;}
+.tmx-podium-stage.tmx-pod-void{--p1:#2a1050;--p2:#0d041f;--pc:#c38bff;}
+.tmx-podium-stage.tmx-pod-terminator{--p1:#3a0a1c;--p2:#12030a;--pc:#ff3b7a;}
+.tmx-podium-stage.tmx-pod-terminator:after{animation:tmxPulse 1.2s infinite;}
+@keyframes tmxPulse{50%{opacity:.4}}
+.tmx-opp-pod{position:absolute;right:8%;bottom:18px;width:110px;text-align:center;opacity:.85;z-index:1;}
+.tmx-opp-pod .tmx-pod-stage{height:44px;--p1:#22283f;--p2:#0e1120;--pc:#8b9ac0;}
+.tmx-opp-pod .tmx-pod-plate{font-size:8px;}
+.tmx-opp-pod .tmx-pod-avatar{bottom:40px;width:54px;height:60px;}
+.tmx-opp-pod .tmx-pod-avatar .avatar-img{width:42px;height:42px;}
+.tmx-res-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;}
+.tmx-res-stat{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);}
+.tmx-res-stat .l{font-size:9px;letter-spacing:2px;color:#7f8db2;text-transform:uppercase;}
+.tmx-res-stat .v{font-family:Orbitron,sans-serif;font-size:16px;color:#e8f0ff;margin-top:3px;}
+.tmx-elo-delta{font-family:Orbitron,sans-serif;font-size:42px;text-align:center;letter-spacing:2px;margin:4px 0;}
+.tmx-confetti{position:absolute;width:8px;height:12px;top:-20px;opacity:.9;z-index:5;animation:tmxConf linear forwards;}
+@keyframes tmxConf{to{transform:translateY(320px) rotate(540deg);opacity:0}}
+.tmx-ready{position:fixed;top:14px;left:50%;transform:translate(-50%,-160%);z-index:9200;padding:11px 18px;border-radius:30px;background:linear-gradient(135deg,#ff5ae8,#7b3cff);color:#fff;font-family:Orbitron,sans-serif;font-size:12px;letter-spacing:2px;cursor:pointer;box-shadow:0 8px 30px rgba(255,90,232,.5);transition:transform .3s;display:flex;gap:10px;align-items:center;}
+.tmx-ready.on{transform:translate(-50%,0);}
+
+/* ---- event ---- */
+.tmx-event-hero{position:relative;padding:22px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,215,106,.3);background:linear-gradient(130deg,rgba(70,20,60,.9),rgba(12,14,34,.96)),radial-gradient(ellipse at 20% 20%,rgba(255,215,106,.18),transparent 60%);margin-bottom:16px;}
+.tmx-event-hero:after{content:'TERMINISTRATOR';position:absolute;right:-20px;bottom:-30px;font-family:Orbitron,sans-serif;font-size:82px;letter-spacing:8px;color:rgba(255,255,255,.035);pointer-events:none;white-space:nowrap;}
+.tmx-event-title{font-family:Orbitron,sans-serif;font-size:clamp(26px,5vw,42px);letter-spacing:4px;margin:0;color:#ffe066;text-shadow:0 0 26px rgba(255,215,106,.45);}
+.tmx-event-title span{color:#ff5ae8;}
+.tmx-event-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;}
+.tmx-ev-card{position:relative;padding:16px;border-radius:14px;border:1px solid rgba(255,215,106,.22);background:linear-gradient(160deg,rgba(34,26,52,.9),rgba(10,12,28,.96));transition:.15s;overflow:hidden;}
+.tmx-ev-card:hover{transform:translateY(-3px);border-color:rgba(255,215,106,.55);box-shadow:0 12px 30px rgba(0,0,0,.4);}
+.tmx-ev-card b{display:block;font-family:Orbitron,sans-serif;color:#ffe9a8;font-size:15px;letter-spacing:1px;}
+.tmx-ev-card .meta{font-size:11px;color:#9a94b8;margin:4px 0 10px;}
+.tmx-ev-prog{display:flex;gap:6px;margin-bottom:10px;}
+.tmx-ev-dot{width:24px;height:24px;border-radius:7px;border:1px solid rgba(255,215,106,.35);display:flex;align-items:center;justify-content:center;font-size:12px;color:#6a6488;background:rgba(255,255,255,.03);}
+.tmx-ev-dot.got{background:rgba(255,215,106,.18);color:#ffe066;border-color:#ffe066;box-shadow:0 0 10px rgba(255,215,106,.4);}
+.tmx-secret{position:absolute;z-index:26;width:46px;height:46px;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.32;transition:.2s;filter:drop-shadow(0 0 8px rgba(255,215,106,.6));}
+.tmx-secret:hover{opacity:1;transform:scale(1.18);}
+.tmx-secret svg{width:34px;height:34px;animation:tmxKeyFloat 2.4s ease-in-out infinite;}
+@keyframes tmxKeyFloat{50%{transform:translateY(-5px) rotate(6deg)}}
+.tmx-secret.got{display:none;}
+.tmx-coin-pop{position:absolute;font-family:Orbitron,sans-serif;font-size:15px;color:#ffe066;text-shadow:0 0 12px #ffe066;pointer-events:none;animation:tmxCoinPop 1s forwards;z-index:40;}
+@keyframes tmxCoinPop{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-60px);opacity:0}}
+
+/* ---- key coin shop ---- */
+.tmx-shop-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,215,106,.3);background:linear-gradient(120deg,rgba(60,40,10,.55),rgba(20,18,40,.6));}
+.tmx-shop-head h3{margin:0;font-family:Orbitron,sans-serif;font-size:14px;letter-spacing:2px;color:#ffe066;}
+.tmx-shop-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;}
+.tmx-shop-card{position:relative;border:1px solid rgba(160,190,255,.22);border-radius:12px;padding:12px;background:linear-gradient(160deg,rgba(26,32,66,.9),rgba(10,14,32,.96));overflow:hidden;transition:.15s;}
+.tmx-shop-card:hover{border-color:rgba(255,215,106,.5);transform:translateY(-2px);}
+.tmx-shop-card h4{margin:0 0 4px;font-size:13px;color:#e8eeff;font-family:Orbitron,sans-serif;letter-spacing:.5px;}
+.tmx-shop-card p{margin:0 0 9px;font-size:10px;letter-spacing:1px;color:#8b9ac0;}
+.tmx-shop-card .price{color:#ffe066;font-size:11px;letter-spacing:1px;}
+.tmx-pod-prev{height:56px;border-radius:6px;margin-bottom:9px;position:relative;background:linear-gradient(180deg,var(--p1),var(--p2));border:1px solid var(--pc);box-shadow:0 0 14px var(--pc);}
+.tmx-pod-prev:after{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:var(--pc);box-shadow:0 0 10px var(--pc);}
+.tmx-swatch{height:30px;border-radius:6px;margin-bottom:9px;border:1px solid rgba(255,255,255,.14);}
+.tmx-fx-prev{height:38px;border-radius:6px;margin-bottom:9px;background:radial-gradient(circle at 50% 50%,var(--fc),transparent 70%),rgba(255,255,255,.03);display:flex;align-items:center;justify-content:center;color:var(--fc);font-size:18px;letter-spacing:3px;}
+
+/* ---- editor FX studio ---- */
+.tmx-dock{position:fixed;left:50%;bottom:12px;transform:translate(-50%,120%);width:min(1180px,96vw);max-height:66vh;z-index:8500;border-radius:16px;border:1px solid rgba(93,255,245,.35);background:linear-gradient(160deg,rgba(13,19,42,.98),rgba(6,9,22,.99));box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 40px rgba(93,255,245,.08);display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.2,.8,.2,1);overflow:hidden;}
+.tmx-dock.on{transform:translate(-50%,0);}
+.tmx-dock-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(160,190,255,.15);background:rgba(255,255,255,.02);flex-wrap:wrap;}
+.tmx-dock-head b{font-family:Orbitron,sans-serif;font-size:13px;letter-spacing:2px;color:#5dfff5;}
+.tmx-beta{font-family:Orbitron,sans-serif;font-size:7px;letter-spacing:1.2px;color:#08111c;background:#ffe066;padding:2px 5px;border-radius:4px;margin-left:6px;display:inline-block;line-height:1.2;vertical-align:middle;box-shadow:0 0 10px rgba(255,224,102,.35);}
+.tmx-tabs{display:flex;gap:4px;flex-wrap:wrap;}
+.tmx-tab{font-size:10px;letter-spacing:1px;padding:5px 10px;border-radius:7px;border:1px solid rgba(160,190,255,.22);background:transparent;color:#a9b6d6;cursor:pointer;text-transform:uppercase;}
+.tmx-tab.on{background:rgba(93,255,245,.16);border-color:#5dfff5;color:#dffffc;}
+.tmx-dock-x{margin-left:auto;background:transparent;border:none;color:#8b9ac0;font-size:18px;cursor:pointer;line-height:1;}
+.tmx-dock-body{padding:12px 14px;overflow:auto;flex:1;min-height:120px;}
+.tmx-pane{display:none;}
+.tmx-pane.on{display:block;}
+.tmx-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;}
+.tmx-field{display:flex;flex-direction:column;gap:4px;font-size:9px;letter-spacing:1px;color:#8b9ac0;text-transform:uppercase;min-width:86px;flex:1;}
+.tmx-field input,.tmx-field select{background:rgba(8,12,26,.9);border:1px solid rgba(160,190,255,.25);border-radius:6px;padding:5px 6px;color:#dfe8ff;font-size:11px;font-family:Rajdhani,sans-serif;}
+.tmx-presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:5px;margin-top:8px;}
+.tmx-preset{font-size:9px;letter-spacing:.5px;padding:6px 4px;border-radius:6px;border:1px solid rgba(160,190,255,.2);background:rgba(255,255,255,.02);color:#b9c6e8;cursor:pointer;text-transform:uppercase;}
+.tmx-preset:hover{border-color:#5dfff5;background:rgba(93,255,245,.1);color:#eafffd;}
+.tmx-preset.on{border-color:#ff5ae8;background:rgba(255,90,232,.15);color:#ffd9fa;}
+.tmx-hintline{font-size:10px;color:#6f7d9f;line-height:1.5;margin-top:8px;}
+.tmx-tl{border-top:1px solid rgba(160,190,255,.15);padding:8px 14px 12px;background:rgba(0,0,0,.2);}
+.tmx-tl-top{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap;}
+.tmx-tl-top span{font-size:10px;letter-spacing:1px;color:#8b9ac0;}
+.tmx-tl-top input[type=range]{flex:1;min-width:120px;accent-color:#5dfff5;}
+.tmx-track{position:relative;height:34px;border-radius:7px;background:linear-gradient(90deg,rgba(93,255,245,.06),rgba(255,90,232,.06));border:1px solid rgba(160,190,255,.18);overflow:hidden;}
+.tmx-track .grid{position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 25%);}
+.tmx-kf{position:absolute;top:50%;width:11px;height:11px;background:#ff5ae8;border:2px solid #fff;transform:translate(-50%,-50%) rotate(45deg);cursor:pointer;box-shadow:0 0 8px #ff5ae8;z-index:2;}
+.tmx-kf:hover{background:#5dfff5;box-shadow:0 0 10px #5dfff5;}
+.tmx-ph{position:absolute;top:0;bottom:0;width:2px;background:#ffe066;box-shadow:0 0 8px #ffe066;z-index:3;pointer-events:none;}
+.tmx-fxlist{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.tmx-fxchip{font-size:9px;letter-spacing:1px;padding:4px 8px;border-radius:20px;border:1px solid rgba(255,90,232,.35);color:#ffbdf3;background:rgba(255,90,232,.08);display:flex;gap:6px;align-items:center;}
+.tmx-fxchip button{background:none;border:none;color:#ff8fab;cursor:pointer;font-size:11px;padding:0;}
+.tmx-vid-prev{position:relative;height:110px;border-radius:8px;overflow:hidden;border:1px solid rgba(160,190,255,.2);background:#000;margin-top:8px;}
+.tmx-vid-prev video{width:100%;height:100%;object-fit:cover;}
+
+/* -- background layer in play -- */
+.tmx-bgfx{position:absolute;inset:-6%;z-index:1;pointer-events:none;overflow:hidden;}
+.tmx-bg-grad{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 15%,rgba(93,255,245,.20),transparent 55%),radial-gradient(ellipse at 80% 80%,rgba(255,90,232,.16),transparent 55%),linear-gradient(180deg,rgba(10,14,32,.2),rgba(5,8,20,.45));}
+.tmx-bgfx video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;}
+.tmx-fx-layer{position:absolute;inset:0;z-index:34;pointer-events:none;overflow:hidden;}
+.tmx-fx-flash{position:absolute;inset:0;background:#fff;animation:tmxFxFlash .42s ease-out forwards;}
+@keyframes tmxFxFlash{0%{opacity:.85}100%{opacity:0}}
+.tmx-fx-pink{background:#ff5ae8;}
+.tmx-fx-invert{backdrop-filter:invert(1);animation:tmxFxFlash .3s ease-out forwards;}
+.tmx-fx-zoom{animation:tmxFxZoom .5s cubic-bezier(.2,.8,.2,1);}
+@keyframes tmxFxZoom{0%{transform:scale(1)}35%{transform:scale(1.06)}100%{transform:scale(1)}}
+.tmx-fx-shake{animation:tmxFxShake .5s linear;}
+@keyframes tmxFxShake{0%,100%{transform:translate(0)}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,4px)}}
+.tmx-fx-glitch{animation:tmxFxGlitch .45s steps(2) infinite;}
+@keyframes tmxFxGlitch{0%{filter:hue-rotate(0) contrast(1)}50%{filter:hue-rotate(90deg) contrast(1.4) saturate(1.6)}100%{filter:hue-rotate(-60deg) contrast(1.1)}}
+.tmx-fx-vig{position:absolute;inset:0;box-shadow:inset 0 0 120px 40px rgba(0,0,0,.85);animation:tmxFxFlash .8s ease-out forwards;}
+.tmx-fx-scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.12) 0 1px,transparent 1px 4px);animation:tmxFxScan .8s linear forwards;}
+@keyframes tmxFxScan{0%{transform:translateY(-100%);opacity:.9}100%{transform:translateY(100%);opacity:0}}
+.tmx-fx-letter{position:absolute;inset:0;background:linear-gradient(180deg,#000 0 12%,transparent 12% 88%,#000 88%);animation:tmxFxFlash .7s ease-out forwards;}
+
+/* particle */
+.tmx-p{position:absolute;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:35;transform:translate(-50%,-50%);}
+
+/* stick figure */
+.deco-tmstick{width:70px;height:120px;background-repeat:no-repeat;background-size:contain;background-position:center bottom;animation:tmxStickWalk .55s ease-in-out infinite;transform-origin:bottom center;}
+@keyframes tmxStickWalk{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-4px)}}
+
+/* profile cosmetics */
+.tmx-prof-title{font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:2px;color:#ffe066;margin-top:3px;text-transform:uppercase;}
+.tmx-prof-frame{outline:3px solid var(--fr,#5dfff5);outline-offset:3px;border-radius:12px;box-shadow:0 0 18px var(--fr,#5dfff5);}
+
+@media(max-width:820px){
+  .tmx-rank-grid{grid-template-columns:1fr;}
+  .tmx-vs{grid-template-columns:1fr;gap:6px;}
+  .tmx-vs-mid{text-align:center;padding:2px;}
+  .tmx-hrow{grid-template-columns:46px 1fr 66px;}
+  .tmx-hrow .hide-sm{display:none;}
+  .tmx-emblem{width:84px;height:94px;}
+  .tmx-podium-stage{height:235px;}
+  .tmx-pod{width:150px;}
+  .tmx-opp-pod{right:4%;}
+  .tmx-dock{max-height:74vh;}
+  .tmx-res-stats{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:520px){
+  .tmx-res-stats{grid-template-columns:1fr;}
+  .tmx-podium-stage{height:215px;}
+  .tmx-pod-avatar{width:76px;}
+}
+.deco-tmstick{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MCAxMjAiPjxnIHN0cm9rZT0iIzVkZmZmNSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiIHN0eWxlPSJmaWx0ZXI6ZHJvcC1zaGFkb3coMCAwIDRweCAjNWRmZmY1KSI+PGNpcmNsZSBjeD0iMzUiIGN5PSIxNiIgcj0iMTAiIGZpbGw9IiMwYjEwMjQiLz48cGF0aCBkPSJNMzUgMjcgTDM1IDY4Ii8+PHBhdGggZD0iTTM1IDM4IEwxNiA1NCIvPjxwYXRoIGQ9Ik0zNSAzOCBMNTQgNTAiLz48cGF0aCBkPSJNMzUgNjggTDIwIDEwNCIvPjxwYXRoIGQ9Ik0zNSA2OCBMNTAgMTAwIi8+PHBhdGggZD0iTTIwIDEwNCBMMTQgMTE0Ii8+PHBhdGggZD0iTTUwIDEwMCBMNTggMTEyIi8+PC9nPjwvc3ZnPg==');}
+.tmx-rain-text{background:linear-gradient(90deg,#ff5ae8,#5dfff5,#ffe066,#a8ff60,#ff5ae8);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:tmxRain 3s linear infinite;}
+@keyframes tmxRain{to{background-position:300% 0}}
+
+/* clip stretch */
+.tmx-stretch{border-top:1px solid rgba(160,190,255,.15);padding:8px 14px 10px;background:rgba(0,0,0,.32);}
+.tmx-stretch-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;}
+.tmx-stretch-top b{font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:1.6px;color:#ffe066;}
+.tmx-stretch-top span{font-size:9px;letter-spacing:.8px;color:#8b9ac0;text-transform:uppercase;}
+.tmx-stretch-top label{font-size:9px;letter-spacing:.8px;color:#8b9ac0;display:flex;align-items:center;gap:5px;margin-left:auto;text-transform:uppercase;}
+.tmx-stretch-top input[type=number]{width:82px;padding:4px 6px;border-radius:6px;border:1px solid rgba(160,190,255,.25);background:rgba(255,255,255,.04);color:#eaf2ff;font-size:10px;}
+.tmx-stretch-top .tmx-btn{padding:6px 10px;font-size:9px;}
+.tmx-stretch-track{position:relative;height:28px;border-radius:7px;background:linear-gradient(90deg,rgba(93,255,245,.06),rgba(255,90,232,.06));border:1px solid rgba(160,190,255,.18);overflow:hidden;touch-action:none;}
+.tmx-stretch-track:before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 10%);}
+.tmx-clip{position:absolute;top:2px;bottom:2px;border-radius:5px;background:linear-gradient(90deg,rgba(93,255,245,.38),rgba(183,148,255,.42));border:1px solid rgba(93,255,245,.75);display:flex;align-items:center;justify-content:center;min-width:22px;cursor:grab;overflow:hidden;box-shadow:0 0 12px rgba(93,255,245,.18);}
+.tmx-clip.loop{background:repeating-linear-gradient(90deg,rgba(93,255,245,.18) 0 8px,rgba(183,148,255,.18) 8px 16px);border-style:dashed;}
+.tmx-clip span{font-family:Orbitron,sans-serif;font-size:8px;letter-spacing:.6px;color:#eaf2ff;white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px #000;}
+.tmx-h{position:absolute;top:0;bottom:0;width:10px;background:rgba(255,255,255,.28);cursor:ew-resize;z-index:2;}
+.tmx-h:after{content:'';position:absolute;top:50%;left:50%;width:2px;height:12px;transform:translate(-50%,-50%);background:#fff;border-radius:2px;}
+.tmx-h.l{left:0;border-radius:4px 0 0 4px;}
+.tmx-h.r{right:0;border-radius:0 4px 4px 0;}
+.tmx-stretch-hint{font-size:8.5px;letter-spacing:.5px;color:#6f7d9e;margin-top:5px;}
+@media(max-width:820px){.tmx-stretch-top input[type=number]{width:68px}.tmx-stretch-top label{margin-left:0}}
+`;
+
+
+/* ================= TMX EXPANSION : CORE ================= */
+(function(){
+  const TMX_CSS = window.__TMX_CSS || '';
+  const TMX = {};
+  window.TMX = TMX;
+
+  /* ---------- helpers ---------- */
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const esc = (s) => (typeof escapeHtml === 'function' ? escapeHtml(String(s == null ? '' : s)) : String(s == null ? '' : s));
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+  function styleInject(){
+    if(document.getElementById('tmxStyles')) return;
+    const st = document.createElement('style');
+    st.id = 'tmxStyles';
+    st.textContent = TMX_CSS;
+    document.head.appendChild(st);
+  }
+
+  /* ---------- progress ---------- */
+  function E(){
+    const p = getProgress();
+    let ch = false;
+    const def = {
+      elo: 0, rankedWins: 0, rankedLosses: 0, rankedGames: 0,
+      rankedStreak: 0, rankedBestStreak: 0, tmxHistory: [],
+      keyCoins: 0, ownedPodiums: ['classic'], equippedPodium: 'classic',
+      ownedKeyFx: ['spark'], equippedKeyFx: 'spark',
+      ownedProf: [], equippedTitle: '', equippedNameColor: '', equippedBanner: '', equippedFrame: '',
+      termKeys: null
+    };
+    Object.keys(def).forEach(k => {
+      if(p[k] === undefined || p[k] === null){
+        p[k] = (def[k] && typeof def[k] === 'object') ? JSON.parse(JSON.stringify(def[k])) : def[k];
+        ch = true;
+      }
+    });
+    if(!Array.isArray(p.ownedPodiums) || !p.ownedPodiums.length){ p.ownedPodiums = ['classic']; p.equippedPodium = 'classic'; ch = true; }
+    if(!Array.isArray(p.ownedKeyFx) || !p.ownedKeyFx.length){ p.ownedKeyFx = ['spark']; p.equippedKeyFx = 'spark'; ch = true; }
+    if(!Array.isArray(p.ownedProf)){ p.ownedProf = []; ch = true; }
+    if(!Array.isArray(p.tmxHistory)){ p.tmxHistory = []; ch = true; }
+    if(ch) setProgress(p);
+    return p;
+  }
+  function save(p){ setProgress(p); }
+
+  /* ---------- ranks ---------- */
+  const RANKS = [
+    { id:'tin', name:'Tin', min:0, color:'#9aa4b2', ico:'I' },
+    { id:'bronze', name:'Bronze', min:10000, color:'#c98a4b', ico:'II' },
+    { id:'silver', name:'Silver', min:20000, color:'#cfd8e6', ico:'III' },
+    { id:'gold', name:'Gold', min:30000, color:'#ffd76a', ico:'IV' },
+    { id:'platinum', name:'Platinum', min:40000, color:'#6ff2e0', ico:'V' },
+    { id:'diamond', name:'Diamond', min:50000, color:'#7fd8ff', ico:'VI' },
+    { id:'master', name:'Master', min:60000, color:'#c38bff', ico:'VII' },
+    { id:'grandmaster', name:'Grandmaster', min:70000, color:'#ff8fab', ico:'VIII' },
+    { id:'legend', name:'Legend', min:80000, color:'#ff9f43', ico:'IX' },
+    { id:'heavy', name:'Heavy Metal Terminal', min:90000, color:'#ff3b7a', ico:'X' }
+  ];
+  const ELO_MAX = 100000;
+  function rankIdx(elo){ let i = 0; for(let k = 0; k < RANKS.length; k++) if(elo >= RANKS[k].min) i = k; return i; }
+  function rankAt(elo){ return RANKS[rankIdx(elo)]; }
+  function rankNext(elo){ return RANKS[rankIdx(elo) + 1] || null; }
+  function rankProg(elo){
+    const i = rankIdx(elo), r = RANKS[i], n = RANKS[i + 1];
+    if(!n) return 100;
+    return clamp((elo - r.min) / (n.min - r.min) * 100, 0, 100);
+  }
+  function rankBadge(elo){
+    const r = rankAt(elo);
+    return '<span class="tmx-chip" style="border-color:' + r.color + '66;color:' + r.color + '"><b style="font-family:Orbitron,sans-serif">' + esc(r.name) + '</b></span>';
+  }
+
+  let embN = 0;
+  function emblem(color, ico, size){
+    embN++;
+    const id = 'tmxeg' + embN;
+    const s = size || 112;
+    return '<svg viewBox="0 0 100 112" style="--rc:' + color + '"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + color + '"/><stop offset="1" stop-color="#ffffff" stop-opacity=".35"/></linearGradient></defs>' +
+      '<polygon points="50,4 94,28 94,78 50,108 6,78 6,28" fill="rgba(8,12,26,.9)" stroke="url(#' + id + ')" stroke-width="4"/>' +
+      '<polygon points="50,16 82,34 82,72 50,94 18,72 18,34" fill="none" stroke="' + color + '" stroke-opacity=".35" stroke-width="1.5"/>' +
+      '<path d="M18 72 L50 94 L82 72" fill="none" stroke="' + color + '" stroke-opacity=".5" stroke-width="1"/></svg>';
+  }
+
+  const OPP_NAMES = ['Vex','Nyx','Kryo','Zephyr','Sable','Rook','Echo','Onyx','Cinder','Volt','Mira','Havoc','Quill','Static','Pulse','Dagger','Nova','Wraith','Fable','Rift','Kite','Solace','Hex','Vanta','Drift','Lumen','Bane','Cipher','Flicker','Aegis','Rune','Sly','Tempo','Vertex','Wisp','Zenith','Karma','Glint','Shade','Torque'];
+  const OPP_TAGS = ['TTV','YT','GFX','Neon','Void','Zen','Ace','Pro','X','77','99','Prime','Elite','Nova'];
+
+  /* ---------- catalogs ---------- */
+  const PODIUMS = [
+    { id:'classic', name:'Neon Standard', cost:0, color:'#5dfff5', desc:'Clean cyan stage lights' },
+    { id:'royal', name:'Royal Gold', cost:6, color:'#ffd76a', desc:'Golden beams and a crowned base' },
+    { id:'inferno', name:'Inferno', cost:10, color:'#ff7a3c', desc:'Molten lava podium glow' },
+    { id:'glacier', name:'Glacier', cost:10, color:'#8fe9ff', desc:'Frozen crystal pedestal' },
+    { id:'void', name:'Void Stage', cost:14, color:'#c38bff', desc:'Purple void energy' },
+    { id:'terminator', name:'HEAVY METAL', cost:20, color:'#ff3b7a', desc:'Final-rank podium. Pulses like an amp.' }
+  ];
+  TMX._PODIUMS = PODIUMS;
+  const KEYFX = [
+    { id:'spark', name:'Neon Sparks', cost:0, color:'#5dfff5', glyph:'✦' },
+    { id:'star', name:'Star Burst', cost:4, color:'#ffe066', glyph:'★' },
+    { id:'ring', name:'Pulse Rings', cost:6, color:'#ff5ae8', glyph:'◎' },
+    { id:'pixel', name:'Pixel Pop', cost:7, color:'#a8ff60', glyph:'▪' },
+    { id:'flame', name:'Ember Blast', cost:9, color:'#ff7a3c', glyph:'▲' },
+    { id:'frost', name:'Frost Shards', cost:9, color:'#8fe9ff', glyph:'❄' },
+    { id:'void', name:'Void Orbs', cost:12, color:'#c38bff', glyph:'●' },
+    { id:'rainbow', name:'Rainbow Detonation', cost:16, color:'#ff5ae8', glyph:'✹' }
+  ];
+  TMX._KEYFX = KEYFX;
+  const PROF_ITEMS = [
+    { id:'t_rookie', type:'title', name:'ROOKIE', cost:2, val:'Rookie', desc:'A humble title' },
+    { id:'t_slicer', type:'title', name:'NEON SLICER', cost:4, val:'Neon Slicer', desc:'For the stylish' },
+    { id:'t_hunter', type:'title', name:'KEY HUNTER', cost:6, val:'Key Hunter', desc:'Terministrator veteran' },
+    { id:'t_perfect', type:'title', name:'FRAME PERFECT', cost:8, val:'Frame Perfect', desc:'Precision title' },
+    { id:'t_term', type:'title', name:'TERMINISTRATOR', cost:12, val:'Terministrator', desc:'Event master title' },
+    { id:'t_heavy', type:'title', name:'HEAVY METAL', cost:16, val:'Heavy Metal', desc:'Final-rank title' },
+    { id:'nc_cyan', type:'nameColor', name:'Cyan Name', cost:2, val:'#5dfff5', desc:'Glowing cyan username' },
+    { id:'nc_gold', type:'nameColor', name:'Gold Name', cost:3, val:'#ffd76a', desc:'Golden username' },
+    { id:'nc_lime', type:'nameColor', name:'Lime Name', cost:3, val:'#a8ff60', desc:'Toxic lime username' },
+    { id:'nc_mag', type:'nameColor', name:'Magenta Name', cost:4, val:'#ff5ae8', desc:'Hot magenta username' },
+    { id:'nc_rain', type:'nameColor', name:'Rainbow Name', cost:8, val:'rainbow', desc:'Animated rainbow username' },
+    { id:'bn_grid', type:'banner', name:'Neon Grid', cost:4, val:'linear-gradient(120deg,#06263a,#0b1024 60%,#2a0a3a)', desc:'Retro grid banner' },
+    { id:'bn_aurora', type:'banner', name:'Aurora', cost:6, val:'linear-gradient(120deg,#123a4a,#1a1040,#3a1a3a)', desc:'Northern lights banner' },
+    { id:'bn_lava', type:'banner', name:'Lava Flow', cost:7, val:'linear-gradient(120deg,#3a0a04,#1a0704,#4a1804)', desc:'Molten banner' },
+    { id:'bn_stars', type:'banner', name:'Starfield', cost:8, val:'radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 1px),radial-gradient(circle at 70% 60%,#fff 0 1px,transparent 1px),linear-gradient(120deg,#05081a,#101a3a)', desc:'Deep space banner' },
+    { id:'bn_circuit', type:'banner', name:'Circuit', cost:9, val:'repeating-linear-gradient(90deg,rgba(93,255,245,.15) 0 1px,transparent 1px 14px),linear-gradient(120deg,#041022,#0a2440)', desc:'Circuit board banner' },
+    { id:'fr_gold', type:'frame', name:'Gold Frame', cost:4, val:'#ffd76a', desc:'Golden avatar frame' },
+    { id:'fr_diamond', type:'frame', name:'Diamond Frame', cost:6, val:'#7fd8ff', desc:'Diamond avatar frame' },
+    { id:'fr_flame', type:'frame', name:'Flame Frame', cost:8, val:'#ff7a3c', desc:'Burning avatar frame' },
+    { id:'fr_glitch', type:'frame', name:'Glitch Frame', cost:10, val:'#ff5ae8', desc:'Corrupted avatar frame' }
+  ];
+  TMX._PROF = PROF_ITEMS;
+
+  /* ---------- achievements ---------- */
+  const TMX_ACH = [
+    { id:'rk_first', name:'Into the Ladder', desc:'Play your first ranked match', ico:'⚔', tier:'common' },
+    { id:'rk_win1', name:'Ranked Victor', desc:'Win a ranked match', ico:'🏆', tier:'rare' },
+    { id:'rk_win10', name:'Ladder Climber', desc:'Win 10 ranked matches', ico:'📈', tier:'rare' },
+    { id:'rk_win50', name:'Arena Veteran', desc:'Win 50 ranked matches', ico:'🎖', tier:'epic' },
+    { id:'rk_win100', name:'Terminus Champion', desc:'Win 100 ranked matches', ico:'👑', tier:'legendary' },
+    { id:'rk_streak5', name:'On a Roll', desc:'Win 5 ranked matches in a row', ico:'🔥', tier:'rare' },
+    { id:'rk_streak10', name:'Unstoppable', desc:'Win 10 ranked matches in a row', ico:'💥', tier:'epic' },
+    { id:'rk_silver', name:'Silver Lining', desc:'Reach Silver rank', ico:'🥈', tier:'common' },
+    { id:'rk_gold', name:'Gold Standard', desc:'Reach Gold rank', ico:'🥇', tier:'rare' },
+    { id:'rk_platinum', name:'Platinum Slicer', desc:'Reach Platinum rank', ico:'💠', tier:'rare' },
+    { id:'rk_diamond', name:'Diamond Hands', desc:'Reach Diamond rank', ico:'💎', tier:'epic' },
+    { id:'rk_master', name:'Master of Keys', desc:'Reach Master rank', ico:'🔮', tier:'epic' },
+    { id:'rk_heavy', name:'HEAVY METAL TERMINAL', desc:'Reach the final rank: Heavy Metal Terminal', ico:'🤘', tier:'legendary' },
+    { id:'rk_perfect', name:'Ranked Flawless', desc:'Win a ranked match with 100% accuracy', ico:'✨', tier:'epic' },
+    { id:'ev_key1', name:'Secret Finder', desc:'Find a secret key in Terministrator', ico:'🗝', tier:'common' },
+    { id:'ev_key10', name:'Key Collector', desc:'Find 10 secret keys', ico:'🔑', tier:'rare' },
+    { id:'ev_key50', name:'Key Baron', desc:'Find 50 secret keys', ico:'🏦', tier:'epic' },
+    { id:'ev_shop', name:'Key Coin Spender', desc:'Buy anything with Key Coins', ico:'🪙', tier:'rare' },
+    { id:'ev_podium', name:'Podium Presence', desc:'Buy a new podium', ico:'🏛', tier:'rare' },
+    { id:'ed_fx', name:'Animator', desc:'Add 10 keyframes in the FX Studio', ico:'🎞', tier:'rare' },
+    { id:'ed_video', name:'Director', desc:'Add a custom video to a level', ico:'🎬', tier:'epic' }
+  ];
+  function registerAch(){
+    try{
+      TMX_ACH.forEach(a => {
+        if(!ACHIEVEMENTS.some(x => x.id === a.id)) ACHIEVEMENTS.push({ id:a.id, name:a.name, desc:a.desc, ico:a.ico });
+        if(typeof V9_TIER !== 'undefined') V9_TIER[a.id] = a.tier;
+      });
+    }catch(e){ console.warn('tmx ach', e); }
+  }
+  function grant(id){
+    try{
+      const p = getProgress();
+      if(p.achievements && p.achievements[id]) return;
+      unlockAchievement(id);
+    }catch(e){}
+  }
+
+  /* ---------- views ---------- */
+  function viewsHTML(){
+    if(document.getElementById('view-ranked')) return;
+    const html =
+    '<div class="view" id="view-ranked">' +
+      '<div class="tmx-wrap">' +
+        '<span class="tmx-back" data-tmx-go="menu">&larr; Menu</span>' +
+        '<div class="tmx-head"><div><div class="tmx-kick">COMPETITIVE</div><h1 class="tmx-title">RANKED <span>ARENA</span></h1>' +
+          '<p class="tmx-sub">Queue against live-ranked slicers. Both players get the same level — most accuracy wins, then fastest time. Win +150 ELO, lose -100.</p></div>' +
+          '<div id="tmxRankChips" style="display:flex;gap:8px;flex-wrap:wrap"></div></div>' +
+        '<div class="tmx-rank-grid">' +
+          '<div class="tmx-panel tmx-rank-card" id="tmxRankCard"></div>' +
+          '<div class="tmx-panel tmx-queue">' +
+            '<div id="tmxQueueIdle"><h3>RANKED QUEUE</h3><p>Search for an opponent near your ELO. Practice a level while you wait — the queue keeps running.</p>' +
+              '<button class="tmx-btn mag tmx-bigqueue" id="tmxQueueBtn">FIND MATCH</button>' +
+              '<div style="margin-top:10px;text-align:center"><span class="tmx-chip" id="tmxOnlineChip">● 0 online</span></div></div>' +
+            '<div id="tmxQueueSearch" style="display:none"><div class="tmx-radar"><i class="blip" style="left:30%;top:34%"></i><i class="blip" style="left:64%;top:58%;animation-delay:.5s"></i><i class="blip" style="left:48%;top:22%;animation-delay:1s"></i></div>' +
+              '<div class="tmx-search-line" id="tmxSearchLine">SCANNING LADDER...</div><div class="tmx-search-sub" id="tmxSearchSub">0s elapsed</div>' +
+              '<div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="tmx-btn ghost" id="tmxCancelQueue">Cancel</button></div></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="tmx-panel tmx-practice"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div class="tmx-sec" style="margin:0">Practice while queueing</div><span class="tmx-chip" id="tmxQueueState">Queue idle</span></div>' +
+          '<div class="tmx-practice-grid" id="tmxPractice" style="margin-top:10px"></div></div>' +
+        '<div class="tmx-panel tmx-history"><div class="tmx-sec">Recent matches</div><div id="tmxHistory"></div></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="view" id="view-terminator">' +
+      '<div class="tmx-wrap">' +
+        '<span class="tmx-back" data-tmx-go="menu">&larr; Menu</span>' +
+        '<div class="tmx-event-hero"><div class="tmx-kick" style="color:#ffe066">LIMITED EVENT</div><h1 class="tmx-event-title">TERMINISTRATOR</h1>' +
+          '<p class="tmx-sub">Secret keys are hidden in the corners of every sector. Click them to earn <b style="color:#ffe066">Key Coins</b>. Spend them in the Key Vault on podiums, profile gear and key explosion effects.</p>' +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><span class="tmx-chip">Key Coins <b class="tmx-keycoin" id="tmxCoinCount">0</b></span><span class="tmx-chip" id="tmxEventReset">Resets daily</span>' +
+            '<button class="tmx-btn gold" id="tmxOpenVault" style="padding:7px 14px">OPEN KEY VAULT</button></div></div>' +
+        '<div class="tmx-sec">Sectors</div><div class="tmx-event-grid" id="tmxEventGrid"></div>' +
+      '</div>' +
+    '</div>';
+    const holder = document.createElement('div');
+    holder.innerHTML = html;
+    const body = document.body;
+    while(holder.firstChild) body.insertBefore(holder.firstChild, body.firstChild);
+  }
+
+  function wireNav(){
+    $$('[data-tmx-go]').forEach(el => {
+      if(el._tmxw) return;
+      el._tmxw = true;
+      el.addEventListener('click', () => route(el.getAttribute('data-tmx-go')));
+    });
+  }
+
+  function menuCards(){
+    const grid = document.querySelector('#view-menu .menugrid');
+    if(!grid || document.getElementById('tmxMenuRanked')) return;
+    const mk = (id, ico, title, sub, cls) => {
+      const d = document.createElement('div');
+      d.className = 'menucard ' + cls;
+      d.id = id;
+      d.innerHTML = '<div class="ico">' + ico + '</div><h3>' + title + '</h3><p>' + sub + '</p>';
+      return d;
+    };
+    const rank = mk('tmxMenuRanked', 'R', 'Ranked', 'Climb to Heavy Metal Terminal', 'tmx-menu-ranked');
+    const ev = mk('tmxMenuEvent', 'T', 'Terministrator', 'Secret keys &middot; Key Vault', 'tmx-menu-event');
+    rank.addEventListener('click', () => route('ranked'));
+    ev.addEventListener('click', () => route('terminator'));
+    grid.insertBefore(ev, grid.firstChild);
+    grid.insertBefore(rank, grid.firstChild);
+  }
+
+  /* ---------- ranked card ---------- */
+  function renderRankCard(){
+    const p = E(), el = document.getElementById('tmxRankCard');
+    if(!el) return;
+    const r = rankAt(p.elo), n = rankNext(p.elo), pr = rankProg(p.elo);
+    const name = currentUser ? currentUser.username : 'Slicer';
+    const wr = p.rankedGames ? Math.round(p.rankedWins / p.rankedGames * 100) : 0;
+    el.style.setProperty('--rc', r.color);
+    el.innerHTML =
+      '<div class="tmx-emblem" style="--rc:' + r.color + '">' + emblem(r.color, r.ico) + '<b>' + r.ico + '</b></div>' +
+      '<div class="tmx-rank-meta">' +
+        '<div class="tmx-rank-name">' + esc(r.name).toUpperCase() + '</div>' +
+        '<div class="tmx-rank-tag">CURRENT RANK · ' + esc(name) + '</div>' +
+        '<div class="tmx-elo">' + Math.round(p.elo).toLocaleString() + '<small>ELO</small></div>' +
+        '<div class="tmx-bar"><i style="width:' + pr.toFixed(1) + '%"></i></div>' +
+        '<div class="tmx-bar-lbl"><span>' + (n ? Math.round(n.min - p.elo).toLocaleString() + ' to ' + n.name : 'MAX RANK') + '</span><span>' + (n ? Math.round(p.elo).toLocaleString() + ' / ' + n.min.toLocaleString() : '100,000') + '</span></div>' +
+        '<div class="tmx-stats"><div class="tmx-stat">WINS<b>' + p.rankedWins + '</b></div><div class="tmx-stat">LOSSES<b>' + p.rankedLosses + '</b></div>' +
+        '<div class="tmx-stat">WIN RATE<b>' + wr + '%</b></div><div class="tmx-stat">STREAK<b>' + p.rankedStreak + '</b></div></div>' +
+      '</div>';
+    const chips = document.getElementById('tmxRankChips');
+    if(chips) chips.innerHTML = rankBadge(p.elo) + '<span class="tmx-chip">BEST STREAK <b>' + (p.rankedBestStreak || 0) + '</b></span>';
+    renderHistory();
+  }
+
+  function renderHistory(){
+    const el = document.getElementById('tmxHistory');
+    if(!el) return;
+    const p = E(), h = p.tmxHistory || [];
+    if(!h.length){ el.innerHTML = '<div style="color:#6f7d9f;font-size:12px;padding:6px 2px">No ranked matches yet. Queue up.</div>'; return; }
+    el.innerHTML = h.slice(0, 8).map(m =>
+      '<div class="tmx-hrow"><b class="' + (m.win ? 'tmx-win' : 'tmx-loss') + '">' + (m.win ? 'WIN' : 'LOSS') + '</b>' +
+      '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">vs ' + esc(m.opp) + '</span>' +
+      '<span class="hide-sm">' + (m.acc * 100).toFixed(1) + '%</span>' +
+      '<span style="color:' + (m.delta >= 0 ? '#6dffb0' : '#ff7a95') + ';font-family:Orbitron,sans-serif">' + (m.delta >= 0 ? '+' : '') + m.delta + '</span></div>'
+    ).join('');
+  }
+
+  function practiceList(){
+    const el = document.getElementById('tmxPractice');
+    if(!el) return;
+    const p = E();
+    const idxs = [Math.min(3, MAIN_LEVELS.length - 1), Math.min(9, MAIN_LEVELS.length - 1), Math.min(16, MAIN_LEVELS.length - 1)];
+    el.innerHTML = idxs.map((i, n) => {
+      const src = MAIN_LEVELS[i];
+      return '<div class="tmx-prac" data-prac="' + i + '"><b>' + esc(src.name) + '</b><span>' + ['WARMUP', 'MID', 'HARD'][n] + ' · ' + (src.keys ? src.keys.length : 0) + ' KEYS</span></div>';
+    }).join('');
+    $$('[data-prac]', el).forEach(card => {
+      card.addEventListener('click', () => {
+        const i = parseInt(card.getAttribute('data-prac'), 10);
+        startPractice(i);
+      });
+    });
+    const st = document.getElementById('tmxQueueState');
+    if(st) st.textContent = Q.active ? 'Queue running' : 'Queue idle';
+    const on = document.getElementById('tmxOnlineChip');
+    if(on) on.textContent = '● ' + (window.TMXOnline ? window.TMXOnline.count() : 0) + ' online';
+  }
+
+  function cloneLevel(src, extra){
+    const lvl = Object.assign({}, src);
+    lvl.id = 'tmx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    lvl.keys = (src.keys || []).map(k => Object.assign({}, k));
+    lvl.decorations = (src.decorations || []).map(d => Object.assign({}, d));
+    lvl.isMain = false;
+    lvl.isTournament = false;
+    lvl.category = 'draft';
+    lvl.song = null;
+    lvl.cutscene = null;
+    return Object.assign(lvl, extra || {});
+  }
+
+  function startPractice(i){
+    const src = MAIN_LEVELS[clamp(i, 0, MAIN_LEVELS.length - 1)];
+    const lvl = cloneLevel(src, { name:'Practice · ' + src.name, _tmPractice:true, levelIndex:i });
+    try{ showView('play'); }catch(e){}
+    startGame(lvl);
+    if(Q.active) tmxToast('PRACTICE · QUEUE STILL RUNNING');
+  }
+
+  /* ---------- queue ---------- */
+  const Q = { active:false, start:0, dur:0, timer:null, tick:null, found:null, pending:null };
+  let _match = null;
+
+  function tmxToast(t){ try{ popToast(String(t)); }catch(e){} }
+
+  function startQueue(){
+    if(Q.active) return;
+    if(!currentUser){ requireAccount('Ranked mode'); return; }
+    Q.active = true; Q.start = performance.now(); Q.dur = rnd(9000, 19000); Q.found = null;
+    const idle = document.getElementById('tmxQueueIdle'), search = document.getElementById('tmxQueueSearch');
+    if(idle) idle.style.display = 'none';
+    if(search) search.style.display = 'block';
+    const st = document.getElementById('tmxQueueState'); if(st) st.textContent = 'Queue running';
+    const line = document.getElementById('tmxSearchLine'), sub = document.getElementById('tmxSearchSub');
+    const lines = ['SCANNING LADDER...', 'MATCHING ELO...', 'FOUND CANDIDATES...', 'CHECKING PING...', 'LOCKING OPPONENT...'];
+    Q.tick = setInterval(() => {
+      const el = (performance.now() - Q.start) / 1000;
+      if(sub) sub.textContent = Q.online ? 'REAL ONLINE · ELO ' + Math.round(E().elo) : (el.toFixed(1) + 's elapsed · ELO ' + Math.round(E().elo));
+      if(line) line.textContent = lines[Math.min(lines.length - 1, Math.floor(el / 3.5))];
+    }, 120);
+    if(window.TMXOnline && window.TMXOnline.available()){
+      Q.online = true;
+      Q.timer = null;
+      try{ window.TMXOnline.join({ name: currentUser ? currentUser.username : 'Player', elo: Math.round(E().elo) }); }catch(e){ console.warn('tmx online join', e); }
+      return;
+    }
+    Q.timer = setTimeout(() => {
+      clearInterval(Q.tick); Q.tick = null;
+      finishQueue();
+    }, Q.dur);
+  }
+
+  function cancelQueue(silent){
+    if(!Q.active) return;
+    clearTimeout(Q.timer); clearInterval(Q.tick); Q.timer = Q.tick = null; Q.active = false; Q.found = null; Q.online = false;
+    if(window.TMXOnline){ try{ window.TMXOnline.cancel(); }catch(e){} }
+    const idle = document.getElementById('tmxQueueIdle'), search = document.getElementById('tmxQueueSearch');
+    if(idle) idle.style.display = 'block';
+    if(search) search.style.display = 'none';
+    const st = document.getElementById('tmxQueueState'); if(st) st.textContent = 'Queue idle';
+    if(!silent) tmxToast('QUEUE CANCELLED');
+  }
+
+  function makeOpponent(level, elo){
+    const skill = clamp(elo / ELO_MAX, 0, 1);
+    const nk = (level.keys || []).filter(k => !k.fake).length || 30;
+    const acc = clamp(0.755 + skill * 0.215 + rnd(-0.045, 0.045), 0.62, 0.995);
+    let name = pick(OPP_NAMES);
+    if(Math.random() < 0.55) name += ' ' + pick(OPP_TAGS);
+    return {
+      name,
+      elo: Math.round(clamp(elo + rnd(-1400, 1400), 0, ELO_MAX)),
+      acc,
+      time: nk * (1.55 - skill * 0.72) * rnd(0.9, 1.12) + 3.2,
+      nk
+    };
+  }
+
+  function finishQueue(){
+    if(!Q.active) return;
+    Q.active = false;
+    const p = E();
+    const src = MAIN_LEVELS[Math.floor(Math.random() * Math.min(MAIN_LEVELS.length, 20))];
+    const lvl = cloneLevel(src, { name:src.name, levelIndex:MAIN_LEVELS.indexOf(src), _tmRanked:true });
+    const opp = makeOpponent(lvl, p.elo);
+    Q.found = { opp, lvl };
+    const idle = document.getElementById('tmxQueueIdle'), search = document.getElementById('tmxQueueSearch');
+    if(idle) idle.style.display = 'block';
+    if(search) search.style.display = 'none';
+    const st = document.getElementById('tmxQueueState'); if(st) st.textContent = 'Match ready';
+    if(inPlay()){
+      Q.pending = Q.found;
+      showReadyBanner();
+      tmxToast('MATCH FOUND · FINISH PRACTICE');
+    } else {
+      openMatch(Q.found);
+    }
+  }
+
+  function inPlay(){
+    const v = document.getElementById('view-play');
+    return !!(v && v.classList.contains('active'));
+  }
+
+  function showReadyBanner(){
+    let b = document.getElementById('tmxReadyBanner');
+    if(!b){
+      b = document.createElement('div');
+      b.id = 'tmxReadyBanner';
+      b.className = 'tmx-ready';
+      b.innerHTML = '<span>MATCH FOUND</span><b>▶ PLAY</b>';
+      b.addEventListener('click', () => {
+        const m = Q.pending || Q.found;
+        if(!m) return;
+        b.classList.remove('on');
+        route('ranked');
+        setTimeout(() => openMatch(m), 260);
+      });
+      document.body.appendChild(b);
+    }
+    requestAnimationFrame(() => b.classList.add('on'));
+  }
+
+  function closeMatch(){
+    const ov = document.getElementById('tmxMatchOverlay');
+    if(ov) ov.classList.remove('on');
+    _match = null;
+  }
+
+  function openMatch(m){
+    if(!m) return;
+    _match = m;
+    const p = E();
+    const r = rankAt(m.opp.elo);
+    let ov = document.getElementById('tmxMatchOverlay');
+    if(!ov){
+      ov = document.createElement('div');
+      ov.id = 'tmxMatchOverlay';
+      ov.className = 'tmx-overlay';
+      document.body.appendChild(ov);
+    }
+    ov.innerHTML = '<div class="tmx-ov-card"><div style="text-align:center"><div class="tmx-kick">MATCH FOUND</div>' +
+      '<h2 class="tmx-title" style="font-size:30px;margin:6px 0 0">RANKED <span>DUEL</span></h2>' +
+      '<div class="tmx-sub" style="margin-top:4px">Same level. Highest accuracy wins. Ties go to the faster clear.</div></div>' +
+      '<div class="tmx-vs">' +
+        '<div class="tmx-vs-card you" style="--rc:' + rankAt(p.elo).color + '"><div class="tmx-vs-name">' + esc(currentUser ? currentUser.username : 'You') + '</div><div class="tmx-vs-rank">' + esc(rankAt(p.elo).name).toUpperCase() + '</div><div class="tmx-vs-elo">' + Math.round(p.elo).toLocaleString() + ' ELO</div></div>' +
+        '<div class="tmx-vs-mid">VS</div>' +
+        '<div class="tmx-vs-card" style="--rc:' + r.color + '"><div class="tmx-vs-name">' + esc(m.opp.name) + '</div><div class="tmx-vs-rank">' + esc(r.name).toUpperCase() + '</div><div class="tmx-vs-elo">' + m.opp.elo.toLocaleString() + ' ELO</div></div>' +
+      '</div>' +
+      '<div class="tmx-levelpick"><span>LEVEL SELECTED</span><b>' + esc(m.lvl.name) + '</b><span>' + (m.lvl.keys || []).length + ' keys · both players play this level</span></div>' +
+      '<div class="tmx-ov-actions"><button class="tmx-btn mag" id="tmxStartMatch">START MATCH</button><button class="tmx-btn ghost" id="tmxLeaveMatch">Leave</button></div></div>';
+    document.getElementById('tmxStartMatch').addEventListener('click', startMatch);
+    document.getElementById('tmxLeaveMatch').addEventListener('click', () => { closeMatch(); Q.found = null; Q.pending = null; });
+    requestAnimationFrame(() => ov.classList.add('on'));
+  }
+
+  function startMatch(){
+    if(!_match) return;
+    const m = _match;
+    closeMatch();
+    Q.pending = null;
+    const b = document.getElementById('tmxReadyBanner'); if(b) b.classList.remove('on');
+    window._tmxActiveMatch = m;
+    route('play');
+    setTimeout(() => { startGame(m.lvl); }, 180);
+  }
+
+  function liveTracker(opp){
+    let el = document.getElementById('tmxLiveOpp');
+    if(!el){
+      el = document.createElement('div');
+      el.id = 'tmxLiveOpp';
+      el.className = 'tmx-live';
+      const stage = document.getElementById('stage');
+      if(stage) stage.appendChild(el);
+    }
+    el.innerHTML = '<b>VS ' + esc(opp.name) + '</b><div class="l"><span>OPP ACC</span><span id="tmxLiveAcc">0.0%</span></div><div class="l"><span>RANK</span><span>' + esc(rankAt(opp.elo).name).toUpperCase() + '</span></div>';
+    let start = performance.now();
+    const dur = rnd(14000, 26000);
+    const iv = setInterval(() => {
+      const v = document.getElementById('tmxLiveAcc');
+      if(!v || !document.body.contains(el)){ clearInterval(iv); return; }
+      const t = clamp((performance.now() - start) / dur, 0, 1);
+      const val = opp.acc * (1 - Math.pow(1 - t, 2)) * (0.97 + Math.random() * 0.03);
+      v.textContent = (val * 100).toFixed(1) + '%';
+      if(t >= 1){ v.textContent = (opp.acc * 100).toFixed(1) + '%'; clearInterval(iv); }
+    }, 220);
+    el._iv = iv;
+  }
+
+  function removeLive(){
+    const el = document.getElementById('tmxLiveOpp');
+    if(el){ clearInterval(el._iv); el.remove(); }
+  }
+
+  /* ---------- result ---------- */
+  function fmtT(s){ s = Math.max(0, s); const m = Math.floor(s / 60), r = s % 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1); }
+
+  function afterRankedRun(cleared, lvl, verdict){
+    const m = window._tmxActiveMatch;
+    window._tmxActiveMatch = null;
+    removeLive();
+    if(!m) return;
+    const p = E();
+    const nk = (lvl.keys || []).filter(k => !k.fake).length || 1;
+    const miss = session.misses || 0, hit = session.keysHit || 0;
+    const acc = (hit + miss) > 0 ? hit / (hit + miss) : 0;
+    const time = Math.max(2, (performance.now() - (window._tmxRankStart || performance.now())) / 1000 - 2.4);
+    const opp = Object.assign({}, m.opp);
+    let win, delta;
+    if(verdict){
+      win = !!verdict.win;
+      if(verdict.oppAcc != null) opp.acc = verdict.oppAcc;
+      if(verdict.oppTime != null) opp.time = verdict.oppTime;
+      if(verdict.oppName) opp.name = verdict.oppName;
+      if(verdict.oppElo != null) opp.elo = verdict.oppElo;
+      delta = verdict.delta != null ? verdict.delta : (win ? 150 : -100);
+    }else{
+      if(!cleared) win = false;
+      else if(Math.abs(acc - opp.acc) > 0.0005) win = acc > opp.acc;
+      else win = time < opp.time;
+      delta = win ? 150 : -100;
+    }
+    const before = p.elo;
+    p.elo = clamp(p.elo + delta, 0, ELO_MAX);
+    if(win){ p.rankedWins = (p.rankedWins || 0) + 1; p.rankedStreak = (p.rankedStreak || 0) + 1; }
+    else { p.rankedLosses = (p.rankedLosses || 0) + 1; p.rankedStreak = 0; }
+    p.rankedGames = (p.rankedGames || 0) + 1;
+    p.rankedBestStreak = Math.max(p.rankedBestStreak || 0, p.rankedStreak || 0);
+    p.tmxHistory = [{ win, opp:opp.name, acc, time, delta: p.elo - before, at:Date.now() }].concat(p.tmxHistory || []).slice(0, 20);
+    save(p);
+    grant('rk_first');
+    if(win) grant('rk_win1');
+    if(p.rankedWins >= 10) grant('rk_win10');
+    if(p.rankedWins >= 50) grant('rk_win50');
+    if(p.rankedWins >= 100) grant('rk_win100');
+    if(p.rankedStreak >= 5) grant('rk_streak5');
+    if(p.rankedStreak >= 10) grant('rk_streak10');
+    if(win && acc >= 0.999 && hit > 0) grant('rk_perfect');
+    checkRankAch(p);
+    setTimeout(() => showResult({ win, acc, time, opp, delta, before, after:p.elo, lvl }), 420);
+  }
+
+  function checkRankAch(p){
+    const i = rankIdx(p.elo);
+    if(i >= 2) grant('rk_silver');
+    if(i >= 3) grant('rk_gold');
+    if(i >= 4) grant('rk_platinum');
+    if(i >= 5) grant('rk_diamond');
+    if(i >= 6) grant('rk_master');
+    if(i >= 9) grant('rk_heavy');
+  }
+
+  function podiumById(id){ return PODIUMS.find(x => x.id === id) || PODIUMS[0]; }
+
+  function miniRigHTML(){
+    return '<div class="cube-rig tmx-mini-rig" style="transform:scale(.72)"><div class="cube"><div class="face front"></div><div class="face back"></div><div class="face right"></div><div class="face left"></div><div class="face top"></div><div class="face bottom"></div></div><div class="sword"><div class="blade"></div><div class="guard"></div><div class="hilt"></div></div></div>';
+  }
+
+  function avatarHTML(p, color){
+    if(p.avatar) return '<img class="avatar-img" style="--pc:' + color + '" src="' + esc(p.avatar) + '" alt="">';
+    return miniRigHTML();
+  }
+
+  function showResult(res){
+    const p = E();
+    const pod = podiumById(p.equippedPodium);
+    const r = rankAt(p.after);
+    let ov = document.getElementById('tmxResultOverlay');
+    if(!ov){
+      ov = document.createElement('div');
+      ov.id = 'tmxResultOverlay';
+      ov.className = 'tmx-overlay';
+      document.body.appendChild(ov);
+    }
+    const win = res.win;
+    const color = win ? '#6dffb0' : '#ff5a7a';
+    const newRank = rankAt(p.after), oldRank = rankAt(res.before);
+    const rankUp = rankIdx(p.after) > rankIdx(res.before);
+    ov.innerHTML = '<div class="tmx-ov-card" style="border-color:' + color + '55">' +
+      '<div class="tmx-res-head"><h2 class="tmx-res-title" style="color:' + color + '">' + (win ? 'VICTORY' : 'DEFEAT') + '</h2>' +
+      '<div class="tmx-res-sub">' + (win ? 'LADDER CLIMBED' : 'ELO LOST') + (rankUp ? ' · RANK UP!' : '') + '</div></div>' +
+      '<div class="tmx-podium-stage tmx-pod-' + pod.id + '">' +
+        '<div class="tmx-beam b1"></div><div class="tmx-beam b2"></div><div class="tmx-beam b3"></div>' +
+        '<div class="tmx-pod-avatar" style="--pc:' + pod.color + '">' + avatarHTML(p, pod.color) + '</div>' +
+        '<div class="tmx-pod"><div class="tmx-pod-stage"></div><div class="tmx-pod-plate">' + esc(pod.name) + ' PODIUM</div></div>' +
+        '<div class="tmx-opp-pod"><div class="tmx-pod-avatar">' + '<div style="width:42px;height:42px;border-radius:8px;border:2px solid #8b9ac0;background:#111834;display:flex;align-items:center;justify-content:center;font-family:Orbitron,sans-serif;color:#8b9ac0">' + esc((res.opp.name || '?')[0]).toUpperCase() + '</div>' + '</div><div class="tmx-pod-stage"></div><div class="tmx-pod-plate">' + esc(res.opp.name) + '</div></div>' +
+      '</div>' +
+      '<div class="tmx-elo-delta" style="color:' + (res.delta >= 0 ? '#6dffb0' : '#ff7a95') + '">' + (res.delta >= 0 ? '+' : '') + res.delta + ' ELO</div>' +
+      '<div style="text-align:center;margin-top:-6px;color:#9fb0d8;font-size:11px;letter-spacing:1px">' + Math.round(res.before).toLocaleString() + ' → <b style="color:#fff">' + Math.round(res.after).toLocaleString() + '</b></div>' +
+      '<div class="tmx-res-stats">' +
+        '<div class="tmx-res-stat"><div class="l">Your accuracy</div><div class="v">' + (res.acc * 100).toFixed(1) + '%</div></div>' +
+        '<div class="tmx-res-stat"><div class="l">Opponent accuracy</div><div class="v">' + (res.opp.acc * 100).toFixed(1) + '%</div></div>' +
+        '<div class="tmx-res-stat"><div class="l">Your time</div><div class="v">' + fmtT(res.time) + '</div></div>' +
+        '<div class="tmx-res-stat"><div class="l">Opponent time</div><div class="v">' + fmtT(res.opp.time) + '</div></div>' +
+        '<div class="tmx-res-stat"><div class="l">New rank</div><div class="v" style="color:' + newRank.color + ';font-size:13px">' + esc(newRank.name).toUpperCase() + '</div></div>' +
+        '<div class="tmx-res-stat"><div class="l">Win streak</div><div class="v">' + p.rankedStreak + '</div></div>' +
+      '</div>' +
+      '<div class="tmx-ov-actions"><button class="tmx-btn mag" id="tmxRematch">REMATCH</button><button class="tmx-btn ghost" id="tmxCloseResult">RANKED HUB</button></div></div>';
+    requestAnimationFrame(() => ov.classList.add('on'));
+    document.getElementById('tmxCloseResult').addEventListener('click', () => {
+      ov.classList.remove('on'); renderRankCard(); practiceList();
+    });
+    document.getElementById('tmxRematch').addEventListener('click', () => {
+      ov.classList.remove('on'); renderRankCard(); startQueue();
+    });
+    if(win){
+      const stageEl = ov.querySelector('.tmx-podium-stage');
+      for(let i = 0; i < 36; i++){
+        const c = document.createElement('i');
+        c.className = 'tmx-confetti';
+        c.style.left = rnd(2, 98) + '%';
+        c.style.background = pick(['#ffe066', '#5dfff5', '#ff5ae8', '#a8ff60', '#ffffff']);
+        c.style.animationDelay = rnd(0, 1.2) + 's';
+        c.style.animationDuration = rnd(1.6, 2.8) + 's';
+        stageEl.appendChild(c);
+      }
+      try{ playHitSound(3); }catch(e){}
+    }
+    try{ showView('ranked'); }catch(e){}
+    setTimeout(renderRankCard, 30);
+  }
+
+  /* ---------- ranked view render ---------- */
+  function renderRanked(){
+    const p = E();
+    renderRankCard();
+    practiceList();
+    const coin = document.getElementById('tmxCoinCount');
+    if(coin) coin.textContent = p.keyCoins;
+    renderHistory();
+    if(Q.pending || (Q.found && !_match && !inPlay())) showReadyBanner();
+  }
+
+  /* ---------- event ---------- */
+  const EVENT_TOTAL = 6;
+  function eventDay(){ try{ return utcDayKey(); }catch(e){ return new Date().toISOString().slice(0, 10); } }
+  function eventLevels(){
+    const day = eventDay();
+    const out = [];
+    const bg = ['bg-ember', 'bg-violet', 'bg-void', 'bg-grid', 'bg-aurora', 'bg-neon'];
+    for(let i = 0; i < EVENT_TOTAL; i++){
+      const seed = (day.split('').reduce((a, c) => a + c.charCodeAt(0), 0) + i * 977);
+      let s = seed;
+      const rr = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
+      const letters = 'QWERTYUIOPASDFGHJKLZXCVBNM';
+      const keys = [];
+      const n = 22 + i * 2;
+      for(let k = 0; k < n; k++){
+        keys.push({
+          id:'ek' + i + '_' + k,
+          label: letters[Math.floor(rr() * letters.length)],
+          x: Math.round(10 + rr() * 80),
+          y: Math.round(18 + rr() * 62),
+          hold: k > 4 && k % 9 === 0,
+          holdNeed: 420
+        });
+      }
+      out.push({
+        id:'term_' + day + '_' + i,
+        name:'Terministrator ' + ['I','II','III','IV','V','VI'][i],
+        isMain:false, category:'draft', bg:bg[i % bg.length],
+        levelIndex:i, speedMul:1, barFadeMs:2000, keys,
+        decorations:[{ type:'ring', x:50, y:12, s:1.3 }, { type:'star', x:8, y:14, s:.9 }, { type:'star', x:92, y:14, s:.9 }],
+        _tmEvent:true, song:null
+      });
+    }
+    return out;
+  }
+
+  function eventProgress(){
+    const p = E();
+    if(!p.termKeys || p.termKeys.day !== eventDay()){ p.termKeys = { day: eventDay(), map:{} }; save(p); }
+    if(!p.termKeys.map) p.termKeys.map = {};
+    return p.termKeys;
+  }
+
+  function renderEvent(){
+    const p = E();
+    const coin = document.getElementById('tmxCoinCount');
+    if(coin) coin.textContent = p.keyCoins;
+    const reset = document.getElementById('tmxEventReset');
+    if(reset) reset.textContent = 'Resets daily · ' + eventDay();
+    const grid = document.getElementById('tmxEventGrid');
+    if(!grid) return;
+    const prog = eventProgress();
+    grid.innerHTML = eventLevels().map((lvl, i) => {
+      const got = (prog.map[lvl.id] || []).length;
+      let dots = '';
+      for(let d = 0; d < 4; d++) dots += '<span class="tmx-ev-dot' + (d < got ? ' got' : '') + '">' + (d < got ? '★' : '·') + '</span>';
+      return '<div class="tmx-ev-card"><b>' + esc(lvl.name) + '</b><div class="meta">' + lvl.keys.length + ' keys · 4 secret corners</div><div class="tmx-ev-prog">' + dots + '</div>' +
+        '<button class="tmx-btn ghost" data-evplay="' + i + '" style="width:100%;padding:8px">' + (got >= 4 ? 'REPLAY' : 'PLAY SECTOR') + '</button></div>';
+    }).join('');
+    $$('[data-evplay]', grid).forEach(b => b.addEventListener('click', () => {
+      const i = parseInt(b.getAttribute('data-evplay'), 10);
+      const lvls = eventLevels();
+      const lvl = Object.assign({}, lvls[i], { keys: lvls[i].keys.map(k => Object.assign({}, k)) });
+      route('play');
+      setTimeout(() => startGame(lvl), 150);
+    }));
+  }
+
+  function openVault(){
+    route('shop');
+    setTimeout(() => {
+      const head = document.getElementById('tmxVaultHead');
+      if(head) head.scrollIntoView({ behavior:'smooth', block:'center' });
+    }, 420);
+  }
+
+  const KEY_SVG = '<svg viewBox="0 0 24 24" fill="none"><circle cx="8" cy="8" r="4.3" stroke="#ffe066" stroke-width="2"/><path d="M11 11 L21 21 M17 17 L20 14 M14 14 L17 11" stroke="#ffe066" stroke-width="2" stroke-linecap="round"/></svg>';
+
+  function injectSecretKeys(lvl){
+    if(!lvl._tmEvent) return;
+    const stage = document.getElementById('stage');
+    if(!stage) return;
+    const prog = eventProgress();
+    const got = prog.map[lvl.id] || [];
+    const spots = [{ x:2.5, y:20 }, { x:97.5, y:20 }, { x:2.5, y:86 }, { x:97.5, y:86 }];
+    let tries = 0;
+    const place = () => {
+      const play = document.getElementById('view-play');
+      if(!document.body.contains(stage)) return;
+      if(!play || !play.classList.contains('active')){
+        if(++tries < 24) setTimeout(place, 300);
+        return;
+      }
+      spots.forEach((sp, i) => {
+        if(got.indexOf(i) >= 0) return;
+        const el = document.createElement('div');
+        el.className = 'tmx-secret';
+        el.style.left = sp.x + '%';
+        el.style.top = sp.y + '%';
+        el.style.transform = 'translate(-50%,-50%)';
+        el.innerHTML = KEY_SVG;
+        el.title = 'Secret key';
+        el.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          collectSecret(lvl, i, el);
+        });
+        stage.appendChild(el);
+        setTimeout(() => el.remove(), 90000);
+      });
+    };
+    setTimeout(place, 900);
+  }
+
+  function collectSecret(lvl, idx, el){
+    const p = E();
+    if(!p.termKeys || p.termKeys.day !== eventDay()) p.termKeys = { day: eventDay(), map:{} };
+    if(!p.termKeys.map) p.termKeys.map = {};
+    const arr = p.termKeys.map[lvl.id] || (p.termKeys.map[lvl.id] = []);
+    if(arr.indexOf(idx) >= 0) return;
+    arr.push(idx);
+    p.keyCoins = (p.keyCoins || 0) + 1;
+    save(p);
+    el.classList.add('got');
+    const stage = document.getElementById('stage');
+    if(stage){
+      const pop = document.createElement('div');
+      pop.className = 'tmx-coin-pop';
+      pop.textContent = '+1 KEY COIN';
+      pop.style.left = el.style.left;
+      pop.style.top = el.style.top;
+      stage.appendChild(pop);
+      setTimeout(() => pop.remove(), 1100);
+    }
+    try{ playHitSound(4); }catch(e){}
+    tmxToast('SECRET KEY +1');
+    const total = countKeysFound(p);
+    if(total >= 1) grant('ev_key1');
+    if(total >= 10) grant('ev_key10');
+    if(total >= 50) grant('ev_key50');
+    const c = document.getElementById('tmxCoinCount'); if(c) c.textContent = p.keyCoins;
+  }
+
+  function countKeysFound(p){
+    let n = 0;
+    try{ Object.keys(p.termKeys.map || {}).forEach(k => n += (p.termKeys.map[k] || []).length); }catch(e){}
+    return n;
+  }
+
+  /* ---------- exports used by hooks ---------- */
+  TMX._internal = { $, E, save, grant, tmxToast, rankAt, emblem, avatarHTML, miniRigHTML, podiumById };
+  TMX.renderRanked = renderRanked;
+  TMX.renderEvent = renderEvent;
+  TMX.startQueue = startQueue;
+  TMX.cancelQueue = cancelQueue;
+  TMX.openVault = openVault;
+  TMX.openMatch = openMatch;
+  TMX.practice = startPractice;
+  TMX.afterRankedRun = afterRankedRun;
+  TMX.liveTracker = liveTracker;
+  TMX.injectSecretKeys = injectSecretKeys;
+  TMX.collectSecret = collectSecret;
+  TMX.checkRankAch = checkRankAch;
+
+  /* keep references for later parts */
+  /* ---------- real online match entry (WebSocket backend) ---------- */
+  TMX.onlineMatch = function(msg){
+    try{
+      if(!msg) return;
+      const idx = clamp(parseInt(msg.levelIndex, 10) || 0, 0, MAIN_LEVELS.length - 1);
+      const src = MAIN_LEVELS[idx];
+      const lvl = cloneLevel(src, { name:src.name, levelIndex:idx, _tmRanked:true, _tmOnline:true, _tmMatchId:msg.matchId });
+      const opp = { name: msg.opp && msg.opp.name || 'Opponent', elo: Math.max(0, parseInt(msg.opp && msg.opp.elo, 10) || 0), acc:0, time:0 };
+      const m = { opp, lvl, online:true, matchId:msg.matchId, server: true };
+      Q.found = m; Q.active = false;
+      clearTimeout(Q.timer); clearInterval(Q.tick); Q.timer = Q.tick = null;
+      if(inPlay()){
+        Q.pending = m;
+        showReadyBanner();
+        tmxToast('ONLINE MATCH FOUND · FINISH PRACTICE');
+      }else{
+        openMatch(m);
+      }
+    }catch(e){ console.warn('tmx onlineMatch', e); }
+  };
+  TMX.onlineCancelQueue = function(){ try{ cancelQueue(true); }catch(e){} };
+
+  TMX._ctx = { openVault, styleInject, viewsHTML, wireNav, menuCards, registerAch, renderRankCard, practiceList, renderHistory, E, save, grant, tmxToast, rankAt, emblem, avatarHTML, miniRigHTML, podiumById, $, $$, esc, rnd, pick, clamp, eventLevels, eventProgress, eventDay, countKeysFound, KEY_SVG, rankBadge, rankIdx, rankProg, afterRankedRun, showResult, Q, renderRanked, renderEvent, startQueue, cancelQueue };
+})();
+
+
+/* ================= TMX EXPANSION : KEY COIN SHOP / PROFILE / FX ================= */
+(function(){
+  const C = window.TMX._ctx;
+  if(!C) return;
+  const { E, save, grant, tmxToast, $, $$, esc, pick, rnd, eventLevels, countKeysFound } = C;
+  const PODIUMS = window.TMX._PODIUMS;
+  const KEYFX = window.TMX._KEYFX;
+  const PROF = window.TMX._PROF;
+
+  function pod(id){ return PODIUMS.find(x => x.id === id) || PODIUMS[0]; }
+  function fx(id){ return KEYFX.find(x => x.id === id) || KEYFX[0]; }
+
+  /* ---------- buy / equip ---------- */
+  function buyKeyItem(kind, item){
+    const p = E();
+    const ownedArr = kind === 'podium' ? p.ownedPodiums : kind === 'fx' ? p.ownedKeyFx : p.ownedProf;
+    const equipKey = kind === 'podium' ? 'equippedPodium' : kind === 'fx' ? 'equippedKeyFx' : null;
+    const owned = ownedArr.indexOf(item.id) >= 0;
+    if(owned){
+      if(kind === 'podium') p.equippedPodium = item.id;
+      else if(kind === 'fx') p.equippedKeyFx = item.id;
+      else {
+        if(item.type === 'title') p.equippedTitle = item.id;
+        else if(item.type === 'nameColor') p.equippedNameColor = item.id;
+        else if(item.type === 'banner') p.equippedBanner = item.id;
+        else if(item.type === 'frame') p.equippedFrame = item.id;
+      }
+      save(p); tmxToast('EQUIPPED');
+      renderKeyShop(); return;
+    }
+    if((p.keyCoins || 0) < item.cost){ tmxToast('NEED ' + item.cost + ' KEY COINS'); return; }
+    p.keyCoins -= item.cost;
+    ownedArr.push(item.id);
+    if(kind === 'podium') p.equippedPodium = item.id;
+    else if(kind === 'fx') p.equippedKeyFx = item.id;
+    else {
+      if(item.type === 'title') p.equippedTitle = item.id;
+      else if(item.type === 'nameColor') p.equippedNameColor = item.id;
+      else if(item.type === 'banner') p.equippedBanner = item.id;
+      else if(item.type === 'frame') p.equippedFrame = item.id;
+    }
+    save(p);
+    grant('ev_shop');
+    if(kind === 'podium') grant('ev_podium');
+    try{ playHitSound(4); }catch(e){}
+    tmxToast('PURCHASED · ' + item.name);
+    renderKeyShop();
+  }
+
+  function cardBtn(label, cls, fn){
+    const b = document.createElement('button');
+    b.className = 'tmx-btn ' + (cls || 'ghost');
+    b.style.cssText = 'width:100%;padding:8px;font-size:10px';
+    b.textContent = label;
+    b.addEventListener('click', fn);
+    return b;
+  }
+
+  function renderKeyShop(){
+    const grid = document.getElementById('shopGrid');
+    if(!grid) return;
+    const p = E();
+    $$('.tmx-vault', grid).forEach(el => el.remove());
+
+    const head = document.createElement('div');
+    head.className = 'tmx-shop-head tmx-vault';
+    head.id = 'tmxVaultHead';
+    head.innerHTML = '<div><h3>KEY VAULT · TERMINISTRATOR</h3><div style="font-size:10px;letter-spacing:1px;color:#a99a6a;margin-top:3px">Exclusive podiums, profile gear and key explosions</div></div>' +
+      '<div class="tmx-chip" style="border-color:#ffe06666">KEY COINS <b class="tmx-keycoin" style="font-size:16px">' + (p.keyCoins || 0) + '</b></div>';
+    grid.appendChild(head);
+
+    if((p.keyCoins || 0) === 0){
+      const note = document.createElement('div');
+      note.className = 'tmx-vault';
+      note.style.cssText = 'grid-column:1/-1;font-size:11px;color:#8b9ac0;padding:2px 2px 6px';
+      note.innerHTML = 'Earn Key Coins in the <b style="color:#ffe066;cursor:pointer" id="tmxVaultEventLink">Terministrator event</b> — secret keys hide in the corners of each sector.';
+      grid.appendChild(note);
+    }
+
+    /* podiums */
+    const ph = document.createElement('div');
+    ph.className = 'tmx-shop-grid tmx-vault';
+    ph.innerHTML = '<div style="grid-column:1/-1;font-size:11px;letter-spacing:2px;color:#8b9ac0;margin-top:2px">PODIUMS · SHOWN AFTER RANKED MATCHES</div>';
+    grid.appendChild(ph);
+    PODIUMS.forEach(item => {
+      const owned = p.ownedPodiums.indexOf(item.id) >= 0, eq = p.equippedPodium === item.id;
+      const c = document.createElement('div');
+      c.className = 'tmx-shop-card';
+      c.innerHTML = '<div class="tmx-pod-prev" style="--p1:' + item.color + '33;--p2:#070b18;--pc:' + item.color + '"></div>' +
+        '<h4>' + esc(item.name) + '</h4><p>' + esc(item.desc) + '</p><div class="price">' + (owned ? (eq ? 'EQUIPPED' : 'OWNED') : item.cost + ' KEY COINS') + '</div>';
+      c.appendChild(cardBtn(owned ? (eq ? 'Equipped' : 'Equip') : 'Buy · ' + item.cost, owned ? 'ghost' : 'gold', () => buyKeyItem('podium', item)));
+      c.classList.add('tmx-vault');
+      c.querySelector('button').disabled = eq;
+      grid.appendChild(c);
+    });
+
+    /* profile */
+    const proh = document.createElement('div');
+    proh.className = 'tmx-shop-grid tmx-vault';
+    proh.innerHTML = '<div style="grid-column:1/-1;font-size:11px;letter-spacing:2px;color:#8b9ac0;margin-top:10px">PROFILE PERSONALIZATION</div>';
+    grid.appendChild(proh);
+    PROF.forEach(item => {
+      const owned = p.ownedProf.indexOf(item.id) >= 0;
+      const eq = (item.type === 'title' && p.equippedTitle === item.id) || (item.type === 'nameColor' && p.equippedNameColor === item.id) ||
+        (item.type === 'banner' && p.equippedBanner === item.id) || (item.type === 'frame' && p.equippedFrame === item.id);
+      const c = document.createElement('div');
+      c.className = 'tmx-shop-card';
+      let sw = '';
+      if(item.type === 'banner') sw = '<div class="tmx-swatch" style="background:' + item.val + ';height:44px"></div>';
+      else if(item.type === 'nameColor') sw = '<div class="tmx-swatch" style="display:flex;align-items:center;justify-content:center;font-family:Orbitron,sans-serif;color:' + item.val + ';text-shadow:0 0 10px ' + item.val + '">' + esc(currentUser ? currentUser.username : 'Player') + '</div>';
+      else if(item.type === 'frame') sw = '<div class="tmx-swatch" style="display:flex;align-items:center;gap:8px;padding:4px"><span style="width:22px;height:22px;border-radius:6px;background:#101832;outline:2px solid ' + item.val + ';outline-offset:2px;box-shadow:0 0 10px ' + item.val + '"></span><span style="font-size:10px;color:#9fb0d8">Avatar frame</span></div>';
+      else sw = '<div class="tmx-swatch" style="display:flex;align-items:center;justify-content:center;font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:2px;color:#ffe066">' + esc(item.val).toUpperCase() + '</div>';
+      c.innerHTML = sw + '<h4>' + esc(item.name) + '</h4><p>' + esc(item.desc) + '</p><div class="price">' + (owned ? (eq ? 'EQUIPPED' : 'OWNED') : item.cost + ' KEY COINS') + '</div>';
+      c.appendChild(cardBtn(owned ? (eq ? 'Equipped' : 'Equip') : 'Buy · ' + item.cost, owned ? 'ghost' : 'gold', () => buyKeyItem('prof', item)));
+      c.classList.add('tmx-vault');
+      c.querySelector('button').disabled = eq;
+      grid.appendChild(c);
+    });
+
+    /* key fx */
+    const fh = document.createElement('div');
+    fh.className = 'tmx-shop-grid tmx-vault';
+    fh.innerHTML = '<div style="grid-column:1/-1;font-size:11px;letter-spacing:2px;color:#8b9ac0;margin-top:10px">KEY EXPLOSION EFFECTS</div>';
+    grid.appendChild(fh);
+    KEYFX.forEach(item => {
+      const owned = p.ownedKeyFx.indexOf(item.id) >= 0, eq = p.equippedKeyFx === item.id;
+      const c = document.createElement('div');
+      c.className = 'tmx-shop-card';
+      c.innerHTML = '<div class="tmx-fx-prev" style="--fc:' + item.color + '">' + item.glyph + item.glyph + item.glyph + '</div>' +
+        '<h4>' + esc(item.name) + '</h4><p>Burst on every key hit</p><div class="price">' + (owned ? (eq ? 'EQUIPPED' : 'OWNED') : item.cost + ' KEY COINS') + '</div>';
+      c.appendChild(cardBtn(owned ? (eq ? 'Equipped' : 'Equip') : 'Buy · ' + item.cost, owned ? 'ghost' : 'gold', () => buyKeyItem('fx', item)));
+      c.classList.add('tmx-vault');
+      c.querySelector('button').disabled = eq;
+      grid.appendChild(c);
+    });
+
+    const link = document.getElementById('tmxVaultEventLink');
+    if(link) link.addEventListener('click', () => route('terminator'));
+  }
+
+  const _goShop = goShop;
+  goShop = function(){
+    _goShop.apply(this, arguments);
+    try{ renderKeyShop(); }catch(e){ console.warn('tmx shop', e); }
+  };
+
+  /* ---------- key explosion ---------- */
+  function keyBurst(kdef){
+    if(!kdef) return;
+    const stage = document.getElementById('stage');
+    if(!stage) return;
+    const p = E(), item = fx(p.equippedKeyFx);
+    const n = item.id === 'rainbow' ? 18 : 12;
+    for(let i = 0; i < n; i++){
+      const el = document.createElement('i');
+      el.className = 'tmx-p';
+      const col = item.id === 'rainbow' ? pick(['#ff5ae8', '#5dfff5', '#ffe066', '#a8ff60', '#c38bff']) : item.color;
+      el.style.left = kdef.x + '%';
+      el.style.top = kdef.y + '%';
+      el.style.background = col;
+      el.style.boxShadow = '0 0 10px ' + col;
+      el.textContent = item.glyph;
+      el.style.color = col;
+      el.style.background = 'transparent';
+      el.style.fontSize = (8 + Math.random() * 8) + 'px';
+      el.style.width = 'auto';
+      el.style.height = 'auto';
+      stage.appendChild(el);
+      const ang = Math.random() * Math.PI * 2, dist = 26 + Math.random() * 52;
+      const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist;
+      const a = el.animate([
+        { transform: 'translate(-50%,-50%) scale(1) rotate(0deg)', opacity: 1 },
+        { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + (dy + 14) + 'px)) scale(.1) rotate(' + rnd(-160, 160) + 'deg)', opacity: 0 }
+      ], { duration: 420 + Math.random() * 300, easing: 'cubic-bezier(.15,.75,.3,1)' });
+      a.onfinish = () => el.remove();
+    }
+  }
+  const _hitTile = hitTile;
+  hitTile = function(kdef, tile){
+    const fake = !!(kdef && kdef.fake);
+    const r = _hitTile.apply(this, arguments);
+    try{ if(!fake) keyBurst(kdef); }catch(e){}
+    return r;
+  };
+
+  /* ---------- profile cosmetics ---------- */
+  function equippedProf(type, key){
+    const p = E();
+    const id = p[key];
+    return PROF.find(x => x.id === id && x.type === type) || null;
+  }
+  function applyProfile(){
+    const p = E();
+    const nameEl = document.getElementById('profileName');
+    const av = document.getElementById('profileAvatar');
+    const card = document.querySelector('#view-profile .card');
+    const nc = equippedProf('nameColor', 'equippedNameColor');
+    if(nameEl){
+      nameEl.style.color = nc ? (nc.val === 'rainbow' ? '' : nc.val) : '';
+      nameEl.classList.toggle('tmx-rain-text', !!(nc && nc.val === 'rainbow'));
+      if(nc) nameEl.style.textShadow = '0 0 14px ' + (nc.val === 'rainbow' ? '#ff5ae8' : nc.val);
+      else nameEl.style.textShadow = '';
+    }
+    if(card){
+      const bn = equippedProf('banner', 'equippedBanner');
+      if(bn) card.style.backgroundImage = bn.val;
+      else card.style.backgroundImage = '';
+    }
+    if(av){
+      const fr = equippedProf('frame', 'equippedFrame');
+      av.style.outline = fr ? '3px solid ' + fr.val : '';
+      av.style.outlineOffset = fr ? '3px' : '';
+      av.style.boxShadow = fr ? '0 0 18px ' + fr.val : '';
+      av.style.borderRadius = fr ? '12px' : '';
+    }
+    if(nameEl){
+      let t = document.getElementById('tmxProfileTitle');
+      const ti = equippedProf('title', 'equippedTitle');
+      if(ti){
+        if(!t){ t = document.createElement('div'); t.id = 'tmxProfileTitle'; t.className = 'tmx-prof-title'; nameEl.insertAdjacentElement('afterend', t); }
+        t.textContent = ti.val;
+      } else if(t) t.remove();
+    }
+  }
+  const _goProfile = goProfile;
+  goProfile = function(){
+    _goProfile.apply(this, arguments);
+    try{ applyProfile(); }catch(e){}
+  };
+
+  /* delegated vault links */
+  document.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest && e.target.closest('#tmxOpenVault');
+    if(b){ e.preventDefault(); if(window.TMX && window.TMX.openVault) window.TMX.openVault(); }
+  });
+
+  window.TMX._shop = { renderKeyShop, buyKeyItem, keyBurst, applyProfile, pod, fx };
+})();
+
+
+/* ================= TMX EXPANSION : EDITOR FX STUDIO ================= */
+(function(){
+  const C = window.TMX._ctx;
+  if(!C) return;
+  const { E, save, grant, tmxToast, $, $$, esc, rnd, pick, clamp } = C;
+
+  const ED = { tracks:{}, bg:{ preset:'', speed:1, int:1 }, fx:[], video:null, cycle:1600, songMs:60000 };
+  /* private media store (the game's idb helpers are scoped to another module) */
+  const VDB = 'tmx-media';
+  function vdb(){
+    return new Promise((res, rej) => {
+      try{
+        const r = indexedDB.open(VDB, 1);
+        r.onupgradeneeded = () => { try{ r.result.createObjectStore('v'); }catch(e){} };
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      }catch(e){ rej(e); }
+    });
+  }
+  async function vidGet(k){
+    try{ const d = await vdb(); return await new Promise(res => { const q = d.transaction('v').objectStore('v').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); }
+    catch(e){ return null; }
+  }
+  async function vidPut(k, v){
+    const d = await vdb();
+    return await new Promise((res, rej) => {
+      const t = d.transaction('v', 'readwrite');
+      t.objectStore('v').put(v, k);
+      t.oncomplete = () => res(true);
+      t.onerror = () => rej(t.error);
+    });
+  }
+
+  let selKey = null;
+  let playhead = 0;
+  let dockOpen = false;
+  let previewing = false;
+  let previewAnims = [];
+  let sceneAnims = [];
+  let fxTimer = null;
+  let videoUrl = null;
+
+  /* ---------- keyframe presets ---------- */
+  const KF = {
+    bounce: [[0,{}],[18,{y:-16,s:1.06}],[36,{y:0,s:.94}],[54,{y:-8,s:1.02}],[72,{y:0,s:.97}],[100,{}]],
+    jello: [[0,{}],[16,{k:-10,s:1.02}],[32,{k:9,s:.98}],[48,{k:-7}],[64,{k:5}],[80,{k:-3}],[100,{}]],
+    pulse: [[0,{s:1}],[45,{s:1.2}],[100,{s:1}]],
+    spin: [[0,{r:0}],[100,{r:360}]],
+    shake: [[0,{}],[12,{x:-3,y:2}],[26,{x:3,y:-2}],[40,{x:-2,y:-2}],[54,{x:2,y:2}],[68,{x:-2}],[82,{x:2}],[100,{}]],
+    float: [[0,{y:0}],[50,{y:-10}],[100,{y:0}]],
+    squash: [[0,{sx:1,sy:1}],[25,{sx:1.2,sy:.82,y:4}],[50,{sx:.86,sy:1.16,y:-6}],[75,{sx:1.08,sy:.94}],[100,{sx:1,sy:1}]],
+    wobble: [[0,{r:0}],[20,{r:-8}],[45,{r:7}],[70,{r:-5}],[100,{r:0}]],
+    flip: [[0,{sx:1,r:0}],[50,{sx:-1,r:0}],[100,{sx:1,r:0}]],
+    orbit: [[0,{x:0,y:0}],[25,{x:8,y:-7}],[50,{x:0,y:-13}],[75,{x:-8,y:-7}],[100,{x:0,y:0}]],
+    elastic: [[0,{s:.6}],[35,{s:1.22}],[55,{s:.9}],[72,{s:1.06}],[86,{s:.97}],[100,{s:1}]],
+    heartbeat: [[0,{s:1}],[14,{s:1.18}],[28,{s:1}],[42,{s:1.12}],[56,{s:1}],[100,{s:1}]],
+    blink: [[0,{op:1}],[45,{op:1}],[50,{op:.15}],[55,{op:1}],[100,{op:1}]],
+    rainbow: [[0,{h:0}],[100,{h:360}]],
+    glitch: [[0,{}],[10,{x:-5,h:40}],[20,{x:4,h:-30}],[30,{x:-2,h:80,op:.7}],[40,{}],[100,{}]],
+    zoom: [[0,{s:1}],[50,{s:1.35}],[100,{s:1}]],
+    tilt: [[0,{r:-6}],[50,{r:6}],[100,{r:-6}]],
+    swing: [[0,{r:-12}],[50,{r:12}],[100,{r:-12}]],
+    drift: [[0,{x:-6,y:0}],[50,{x:6,y:-4}],[100,{x:-6,y:0}]],
+    breathe: [[0,{s:.96,op:.9}],[50,{s:1.05,op:1}],[100,{s:.96,op:.9}]],
+    pop: [[0,{s:0}],[55,{s:1.18}],[75,{s:.94}],[100,{s:1}]],
+    shiver: [[0,{}],[10,{x:1.5,y:-1}],[20,{x:-1.5,y:1}],[30,{x:1,y:1}],[40,{x:-1,y:-1}],[50,{}],[100,{}]],
+    twist: [[0,{r:0,s:1}],[50,{r:180,s:.82}],[100,{r:360,s:1}]],
+    rubber: [[0,{sx:1,sy:1}],[30,{sx:.78,sy:1.28}],[60,{sx:1.24,sy:.8}],[80,{sx:.94,sy:1.06}],[100,{sx:1,sy:1}]]
+  };
+  const KEY_PRESETS = Object.keys(KF);
+
+  const BG_PRESETS = ['wobble','bounce','pulse','zoom','drift','spin','hue','flash','strobe','glitch','shake','ripple','breathe','sway','vortex','invert','scan','zoomout','tilt'];
+
+  function framesFromPreset(name){
+    const base = KF[name] || KF.bounce;
+    return base.map(p => {
+      const f = { t:p[0], s:1, sx:null, sy:null, r:0, x:0, y:0, op:1, k:0, b:0, h:0 };
+      Object.assign(f, p[1] || {});
+      return f;
+    });
+  }
+
+  function bgFrames(name){
+    const F = (t, o) => Object.assign({ t, sx:1, sy:1, r:0, x:0, y:0, op:1, br:1, hue:0, bl:0 }, o || {});
+    switch(name){
+      case 'wobble': return [F(0), F(25,{r:-1.6,sx:1.03,sy:1.03}), F(50,{r:0,sx:1.06}), F(75,{r:1.6,sx:1.03}), F(100)];
+      case 'bounce': return [F(0), F(50,{y:-2.4,sx:1.01,sy:.99}), F(100)];
+      case 'pulse': return [F(0), F(50,{sx:1.05,sy:1.05}), F(100)];
+      case 'zoom': return [F(0), F(100,{sx:1.09,sy:1.09})];
+      case 'drift': return [F(0,{x:-2,y:0}), F(50,{x:2,y:-1}), F(100,{x:-2,y:0})];
+      case 'spin': return [F(0,{r:0}), F(100,{r:360})];
+      case 'hue': return [F(0,{hue:0}), F(100,{hue:360})];
+      case 'flash': return [F(0,{br:1}), F(48,{br:1.9}), F(56,{br:1}), F(64,{br:1.6}), F(100,{br:1})];
+      case 'strobe': return [F(0,{op:.85}), F(12,{op:.35}), F(24,{op:.9}), F(36,{op:.4}), F(48,{op:1}), F(100,{op:.85})];
+      case 'glitch': return [F(0), F(8,{x:-1.6,hue:70}), F(16,{x:1.4,hue:-40}), F(24,{x:-.8,bl:2}), F(32), F(100)];
+      case 'shake': return [F(0), F(10,{x:-1.2,y:.8}), F(20,{x:1.2,y:-.8}), F(30,{x:-1,y:-.6}), F(40,{x:1,y:.6}), F(50), F(100)];
+      case 'ripple': return [F(0,{sx:1,sy:1}), F(50,{sx:1.07,sy:1.07}), F(100,{sx:1,sy:1})];
+      case 'breathe': return [F(0,{sx:1,sy:1,br:.9}), F(50,{sx:1.03,sy:1.03,br:1.1}), F(100,{sx:1,sy:1,br:.9})];
+      case 'sway': return [F(0,{r:-1.2}), F(50,{r:1.2}), F(100,{r:-1.2})];
+      case 'vortex': return [F(0,{r:0,sx:1}), F(100,{r:360,sx:1.14,sy:1.14})];
+      case 'invert': return [F(0,{br:1}), F(40,{br:1}), F(45,{br:-1}), F(60,{br:-1}), F(65,{br:1}), F(100,{br:1})];
+      case 'scan': return [F(0,{y:-2}), F(100,{y:2})];
+      case 'zoomout': return [F(0,{sx:1.1,sy:1.1}), F(100,{sx:1,sy:1})];
+      case 'tilt': return [F(0,{r:-2}), F(50,{r:2}), F(100,{r:-2})];
+      default: return [];
+    }
+  }
+
+  const FX_TYPES = ['flash','pink flash','zoom punch','shake','glitch','invert','vignette','scan','letterbox'];
+
+  /* ---------- animation runtime ---------- */
+  function framesToKeyframes(frames, kind){
+    const arr = frames.slice().sort((a, b) => a.t - b.t).map(f => {
+      const sx = f.sx != null ? f.sx : f.s;
+      const sy = f.sy != null ? f.sy : f.s;
+      let tf = 'translate(' + (f.x || 0) + '%,' + (f.y || 0) + '%) rotate(' + (f.r || 0) + 'deg) scale(' + sx + ',' + sy + ')';
+      if(f.k) tf += ' skewX(' + f.k + 'deg)';
+      const kf = { offset: clamp(f.t / 100, 0, 1), transform: tf, opacity: (f.op == null ? 1 : f.op) };
+      if(kind === 'key' && ((f.b || 0) || (f.h || 0))) kf.filter = 'blur(' + (f.b || 0) + 'px) hue-rotate(' + (f.h || 0) + 'deg)';
+      if(kind === 'bg'){
+        kf.transform = 'translate(' + (f.x || 0) + '%,' + (f.y || 0) + '%) rotate(' + (f.r || 0) + 'deg) scale(' + sx + ',' + sy + ')';
+        const br = f.br == null ? 1 : f.br;
+        kf.filter = 'brightness(' + br + ') hue-rotate(' + (f.hue || 0) + 'deg) blur(' + (f.bl || 0) + 'px)';
+      }
+      return kf;
+    });
+    if(!arr.length || arr[0].offset > 0) arr.unshift(Object.assign({}, arr[0] || { transform:'none', opacity:1 }, { offset:0 }));
+    if(arr[arr.length - 1].offset < 1) arr.push(Object.assign({}, arr[arr.length - 1], { offset:1 }));
+    return arr;
+  }
+
+  function animateKeyEl(el, track){
+    if(!el || !track || !track.frames || track.frames.length < 2) return null;
+    try{
+      el.getAnimations().forEach(a => { try{ a.cancel(); }catch(e){} });
+      const opts = { duration: Math.max(120, track.dur || 1600), iterations: track.loop === false ? 1 : Infinity, easing:'ease-in-out' };
+      if(track.start > 0) opts.delay = track.start;
+      if(track.loop === false) opts.fill = 'both';
+      return el.animate(framesToKeyframes(track.frames, 'key'), opts);
+    }catch(e){ return null; }
+  }
+
+  function animateBgEl(el, preset, speed, inten, opts){
+    if(!el || !preset) return null;
+    const frames = bgFrames(preset);
+    if(frames.length < 2) return null;
+    const scaled = frames.map(f => {
+      const o = Object.assign({}, f);
+      if(o.x) o.x *= inten; if(o.y) o.y *= inten;
+      if(o.r) o.r *= inten;
+      if(o.sx) o.sx = 1 + (o.sx - 1) * inten;
+      if(o.sy) o.sy = 1 + (o.sy - 1) * inten;
+      if(o.hue) o.hue *= inten;
+      return o;
+    });
+    try{
+      const o = opts || {};
+      const dur = o.duration ? Math.max(120, o.duration) : 2200 / (speed || 1);
+      const k = { duration: dur, iterations: o.once ? 1 : Infinity, easing:'ease-in-out' };
+      if(o.delay > 0) k.delay = o.delay;
+      if(o.once) k.fill = 'both';
+      return el.animate(framesToKeyframes(scaled, 'bg'), k);
+    }catch(e){ return null; }
+  }
+
+  function triggerFX(type, stage){
+    if(!stage) return;
+    let layer = stage.querySelector('.tmx-fx-layer');
+    if(!layer){ layer = document.createElement('div'); layer.className = 'tmx-fx-layer'; stage.appendChild(layer); }
+    const t = String(type).toLowerCase();
+    if(t.indexOf('zoom') >= 0){
+      try{ stage.animate([{ transform:'scale(1)' }, { transform:'scale(1.055)', offset:.35 }, { transform:'scale(1)' }], { duration:520, easing:'cubic-bezier(.2,.8,.2,1)' }); }catch(e){}
+      return;
+    }
+    if(t.indexOf('shake') >= 0){
+      try{ stage.animate([{ transform:'translate(0)' }, { transform:'translate(-6px,3px)' }, { transform:'translate(5px,-4px)' }, { transform:'translate(-4px,-2px)' }, { transform:'translate(0)' }], { duration:480 }); }catch(e){}
+      return;
+    }
+    const d = document.createElement('div');
+    if(t.indexOf('flash') >= 0){ d.className = 'tmx-fx-flash' + (t.indexOf('pink') >= 0 ? ' tmx-fx-pink' : ''); }
+    else if(t.indexOf('glitch') >= 0){ d.className = 'tmx-fx-flash tmx-fx-glitch'; }
+    else if(t.indexOf('invert') >= 0){ d.className = 'tmx-fx-invert'; }
+    else if(t.indexOf('vignette') >= 0){ d.className = 'tmx-fx-vig'; }
+    else if(t.indexOf('scan') >= 0){ d.className = 'tmx-fx-scan'; }
+    else if(t.indexOf('letter') >= 0){ d.className = 'tmx-fx-letter'; }
+    else d.className = 'tmx-fx-flash';
+    layer.appendChild(d);
+    setTimeout(() => d.remove(), 1000);
+  }
+
+  function startSceneFX(stage, tmx){
+    stopSceneFX();
+    if(!tmx || !tmx.fx || !tmx.fx.length) return;
+    const cycle = Math.max(600, tmx.cycle || 1600);
+    const t0 = performance.now();
+    let last = -1;
+    fxTimer = setInterval(() => {
+      if(!document.body.contains(stage)){ stopSceneFX(); return; }
+      const el = (performance.now() - t0) % cycle;
+      tmx.fx.forEach((f, i) => {
+        const at = (f.t / 100) * cycle;
+        if(last >= 0 && at > last && at <= el) triggerFX(f.type, stage);
+        else if(el < last && at <= el) triggerFX(f.type, stage);
+      });
+      last = el;
+    }, 70);
+  }
+  function stopSceneFX(){ if(fxTimer){ clearInterval(fxTimer); fxTimer = null; } }
+
+  /* ---------- apply to play ---------- */
+  function setupBackground(lvl){
+    const stage = document.getElementById('stage');
+    if(!stage) return;
+    $$('.tmx-bgfx', stage).forEach(el => el.remove());
+    stopSceneFX();
+    const tmx = lvl && lvl.tmx;
+    if(!tmx) return;
+    const layer = document.createElement('div');
+    layer.className = 'tmx-bgfx';
+    const grad = document.createElement('div');
+    grad.className = 'tmx-bg-grad';
+    layer.appendChild(grad);
+    stage.insertBefore(layer, stage.firstChild);
+    if(tmx.bg && tmx.bg.preset){
+      const bgDur = tmx.bg.dur > 0 ? tmx.bg.dur : 0;
+      const a = animateBgEl(grad, tmx.bg.preset, tmx.bg.speed || 1, tmx.bg.int || 1, { duration: bgDur, delay: tmx.bg.start || 0, once: !!bgDur });
+      if(a) sceneAnims.push(a);
+    }
+    if(tmx.video && tmx.video.id){
+      (async () => {
+        try{
+          const blob = await vidGet('tmxvid:' + tmx.video.id);
+          if(!blob) return;
+          const url = URL.createObjectURL(blob);
+          const v = document.createElement('video');
+          v.src = url;
+          v.loop = tmx.video.loop !== false;
+          v.playsInline = true;
+          v.volume = clamp(tmx.video.vol == null ? .7 : tmx.video.vol, 0, 1);
+          v.muted = false;
+          v.style.opacity = String(clamp(tmx.video.opacity == null ? .55 : tmx.video.opacity, 0, 1));
+          layer.appendChild(v);
+          const p = v.play();
+          if(p && p.catch) p.catch(() => {
+            v.muted = true; v.play().catch(() => {});
+            const unmute = () => {
+              try{ v.muted = false; v.volume = clamp(tmx.video.vol == null ? .7 : tmx.video.vol, 0, 1); v.play().catch(() => {}); }catch(e){}
+              document.removeEventListener('pointerdown', unmute);
+            };
+            document.addEventListener('pointerdown', unmute);
+          });
+          setTimeout(() => { try{ URL.revokeObjectURL(url); }catch(e){} }, 600000);
+        }catch(e){ console.warn('tmx video', e); }
+      })();
+    }
+    startSceneFX(stage, tmx);
+  }
+
+  /* wrapper: beginPlay */
+  const _begin = beginPlay;
+  beginPlay = function(lvl){
+    const r = _begin.apply(this, arguments);
+    try{
+      setupBackground(lvl);
+      if(lvl && lvl._tmRanked){
+        window._tmxRankStart = performance.now();
+        if(window._tmxActiveMatch && window._tmxActiveMatch.opp) window.TMX.liveTracker(window._tmxActiveMatch.opp);
+      }
+      if(lvl && lvl._tmEvent) window.TMX.injectSecretKeys(lvl);
+    }catch(e){ console.warn('tmx begin', e); }
+    return r;
+  };
+
+  /* wrapper: spawnOneTile -> animate key */
+  const _spawn = spawnOneTile;
+  spawnOneTile = function(kdef){
+    const entry = _spawn.apply(this, arguments);
+    try{
+      if(entry && entry.el){
+        if(kdef && kdef.id != null) entry.el.dataset.tkid = String(kdef.id);
+        const tmx = currentLevel && currentLevel.tmx;
+        const tr = tmx && tmx.tracks && tmx.tracks[kdef.id];
+        if(tr){
+          const box = entry.el.querySelector('.box');
+          const a = animateKeyEl(box, tr);
+          if(a) entry.el._tmxAnim = a;
+        }
+      }
+    }catch(e){}
+    return entry;
+  };
+
+  /* wrapper: finishLevel */
+  const _finish = finishLevel;
+  finishLevel = async function(cleared){
+    const lvl = currentLevel;
+    const r = await _finish.apply(this, arguments);
+    try{
+      stopSceneFX();
+      if(lvl && lvl._tmRanked) window.TMX.afterRankedRun(!!cleared, lvl);
+      if(lvl && lvl._tmEvent){ tmxToast('SECTOR CLEARED'); }
+    }catch(e){ console.warn('tmx finish', e); }
+    return r;
+  };
+
+  /* ---------- editor state ---------- */
+  function exportED(){
+    return {
+      tracks: JSON.parse(JSON.stringify(ED.tracks || {})),
+      bg: Object.assign({}, ED.bg),
+      fx: (ED.fx || []).map(f => Object.assign({}, f)),
+      video: ED.video ? Object.assign({}, ED.video) : null,
+      cycle: ED.cycle,
+      songMs: ED.songMs || 60000
+    };
+  }
+  function importED(t){
+    ED.tracks = (t && t.tracks) ? JSON.parse(JSON.stringify(t.tracks)) : {};
+    ED.bg = (t && t.bg) ? Object.assign({ preset:'', speed:1, int:1 }, t.bg) : { preset:'', speed:1, int:1 };
+    ED.fx = (t && t.fx) ? t.fx.map(f => Object.assign({}, f)) : [];
+    ED.video = (t && t.video) ? Object.assign({}, t.video) : null;
+    ED.cycle = (t && t.cycle) ? t.cycle : 1600;
+    ED.songMs = (t && t.songMs) ? t.songMs : 60000;
+    if(ED.video) {
+      const n = document.getElementById('tmxVidName');
+      if(n) n.textContent = ED.video.name || 'video loaded';
+    }
+  }
+
+  const _build = buildEditorLevel;
+  buildEditorLevel = function(name, publish){
+    const lvl = _build.apply(this, arguments);
+    try{ lvl.tmx = exportED(); }catch(e){}
+    return lvl;
+  };
+
+  /* ---------- dock UI ---------- */
+  function dockHTML(){
+    return '<div class="tmx-dock-head"><b>FX STUDIO<span class="tmx-beta">BETA</span></b><div class="tmx-tabs">' +
+      '<button class="tmx-tab on" data-tmtab="keys">KEYS</button><button class="tmx-tab" data-tmtab="bg">BG</button>' +
+      '<button class="tmx-tab" data-tmtab="fx">FX</button><button class="tmx-tab" data-tmtab="video">VIDEO</button></div>' +
+      '<button class="tmx-dock-x" id="tmxDockClose">✕</button></div>' +
+      '<div class="tmx-dock-body">' +
+        '<div class="tmx-pane on" data-tmpane="keys">' +
+          '<div class="tmx-row"><label class="tmx-field" style="flex:2">Target key<select id="tmxKeySel"></select></label>' +
+          '<label class="tmx-field">Cycle ms<input type="number" id="tmxCycle" min="400" max="120000" step="100" value="1600"></label>' +
+          '<button class="tmx-btn ghost" id="tmxApplyAll" style="padding:8px 12px;font-size:10px">APPLY TO ALL KEYS</button></div>' +
+          '<div class="tmx-presets" id="tmxKeyPresets"></div>' +
+          '<div class="tmx-row" style="margin-top:8px"><label class="tmx-field">Scale<input type="range" id="tmxPS" min="0" max="2" step="0.01" value="1"></label>' +
+          '<label class="tmx-field">Rotate<input type="range" id="tmxPR" min="-180" max="180" step="1" value="0"></label>' +
+          '<label class="tmx-field">X %<input type="range" id="tmxPX" min="-40" max="40" step="1" value="0"></label>' +
+          '<label class="tmx-field">Y %<input type="range" id="tmxPY" min="-40" max="40" step="1" value="0"></label>' +
+          '<label class="tmx-field">Opacity<input type="range" id="tmxPO" min="0" max="1" step="0.01" value="1"></label></div>' +
+          '<div class="tmx-row" style="margin-top:6px"><button class="tmx-btn mag" id="tmxAddKf" style="padding:8px 12px;font-size:10px">+ ADD KEYFRAME</button>' +
+          '<button class="tmx-btn ghost" id="tmxClearTrack" style="padding:8px 12px;font-size:10px">CLEAR TRACK</button>' +
+          '<button class="tmx-btn gold" id="tmxPreviewKey" style="padding:8px 12px;font-size:10px">PREVIEW</button></div>' +
+          '<div class="tmx-hintline">Pick a key, tap a preset (bounce, jello, spin…) or add your own keyframes at the playhead. The animation loops on that key during play.</div>' +
+        '</div>' +
+        '<div class="tmx-pane" data-tmpane="bg">' +
+          '<div class="tmx-row"><label class="tmx-field">Background preset<select id="tmxBgSel"></select></label>' +
+          '<label class="tmx-field">Speed<input type="range" id="tmxBgSpeed" min="0.2" max="3" step="0.1" value="1"></label>' +
+          '<label class="tmx-field">Intensity<input type="range" id="tmxBgInt" min="0.2" max="2.5" step="0.1" value="1"></label></div>' +
+          '<div class="tmx-row" style="margin-top:6px"><button class="tmx-btn gold" id="tmxPreviewBg" style="padding:8px 12px;font-size:10px">PREVIEW BG</button>' +
+          '<button class="tmx-btn ghost" id="tmxClearBg" style="padding:8px 12px;font-size:10px">CLEAR</button></div>' +
+          '<div class="tmx-hintline">Make the whole background bounce, wobble, flash, pulse, glitch or spin. Video backgrounds blend with this.</div>' +
+        '</div>' +
+        '<div class="tmx-pane" data-tmpane="fx">' +
+          '<div class="tmx-hintline" style="margin-top:0">Add CapCut-style effects at the playhead. They fire on a loop during play.</div>' +
+          '<div class="tmx-presets" id="tmxFxPresets" style="grid-template-columns:repeat(auto-fill,minmax(100px,1fr))"></div>' +
+          '<div class="tmx-fxlist" id="tmxFxList"></div>' +
+          '<div class="tmx-row" style="margin-top:8px"><label class="tmx-field">Add walking stick figure<button class="tmx-btn ghost" id="tmxAddStick" style="padding:8px;font-size:10px;margin-top:4px">+ STICK FIGURE</button></label>' +
+          '<label class="tmx-field">Giant scale<input type="range" id="tmxStickScale" min="1" max="6" step="0.5" value="2"></label></div>' +
+        '</div>' +
+        '<div class="tmx-pane" data-tmpane="video">' +
+          '<div class="tmx-row"><label class="tmx-field" style="flex:2">Import video with audio<input type="file" id="tmxVidFile" accept="video/*" style="padding:4px"></label>' +
+          '<label class="tmx-field">Volume<input type="range" id="tmxVidVol" min="0" max="1" step="0.05" value="0.7"></label>' +
+          '<label class="tmx-field">Opacity<input type="range" id="tmxVidOp" min="0.05" max="1" step="0.05" value="0.55"></label></div>' +
+          '<div class="tmx-row" style="margin-top:6px"><span class="tmx-chip" id="tmxVidName">No video</span><button class="tmx-btn ghost" id="tmxVidClear" style="padding:7px 12px;font-size:10px">REMOVE</button></div>' +
+          '<div class="tmx-vid-prev" id="tmxVidPrev"></div>' +
+          '<div class="tmx-hintline">Your own recording plays behind the level with its original sound. Stored on this device.</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tmx-tl"><div class="tmx-tl-top"><button class="tmx-btn ghost" id="tmxTlPlay" style="padding:6px 10px;font-size:10px">▶ LOOP</button>' +
+        '<span id="tmxTlTime">0 ms</span><input type="range" id="tmxTlScrub" min="0" max="1600" step="10" value="0"><span id="tmxTlEnd">1600 ms</span></div>' +
+        '<div class="tmx-track" id="tmxTlTrack"><div class="grid"></div><div class="tmx-ph" id="tmxPh"></div></div></div>' +
+      '<div class="tmx-stretch"><div class="tmx-stretch-top"><b>CLIP STRETCH</b><span id="tmxStretchInfo">KEY · 0 – 1.6s</span>' +
+        '<label>SONG <input type="number" id="tmxSongMs" min="1000" max="1800000" step="500" value="60000"> ms</label>' +
+        '<button class="tmx-btn gold" id="tmxStretchSong">STRETCH TO SONG</button></div>' +
+        '<div class="tmx-stretch-track" id="tmxStretchTrack"><div class="tmx-clip" id="tmxClip"><i class="tmx-h l" data-tmh="l"></i><span id="tmxClipLbl">ANIMATION</span><i class="tmx-h r" data-tmh="r"></i></div></div>' +
+        '<div class="tmx-stretch-hint">Drag either edge to stretch this animation across the song. Keys and BG each keep their own clip.</div></div>';
+  }
+
+  /* ---------- clip stretch ---------- */
+  function stretchTab(){
+    const on = document.querySelector('#tmxDock .tmx-tab.on');
+    return on ? on.getAttribute('data-tmtab') : 'keys';
+  }
+  function stretchTarget(create){
+    if(stretchTab() === 'bg'){
+      if(!ED.bg) ED.bg = { preset:'', speed:1, int:1 };
+      return ED.bg;
+    }
+    if(!selKey) return null;
+    let tr = ED.tracks[selKey];
+    if(!tr && create){ tr = ED.tracks[selKey] = { preset:'custom', dur:ED.cycle, frames:[] }; }
+    return tr || null;
+  }
+  function songMs(){
+    return clamp(parseInt(ED.songMs, 10) || 60000, 1000, 1800000);
+  }
+  function fmtSec(ms){ return (Math.max(0, ms) / 1000).toFixed(1) + 's'; }
+  function renderStretch(){
+    const track = document.getElementById('tmxStretchTrack');
+    const clip = document.getElementById('tmxClip');
+    const info = document.getElementById('tmxStretchInfo');
+    const lbl = document.getElementById('tmxClipLbl');
+    if(!track || !clip || !info) return;
+    const song = songMs();
+    const t = stretchTarget(false);
+    const isBg = stretchTab() === 'bg';
+    let st = t ? (parseFloat(t.start) || 0) : 0;
+    let du = t ? (parseFloat(t.dur) || 0) : 0;
+    let loopMode = false;
+    if(isBg && du <= 0 && t && t.preset){
+      st = 0; du = song; loopMode = true;
+    }
+    if(!t || (!isBg && !t.frames) || (du <= 0 && !loopMode)){
+      clip.style.opacity = '.25';
+      clip.style.left = '0%'; clip.style.width = '100%';
+      lbl.textContent = isBg ? 'NO BG PRESET' : 'NO KEY ANIMATION';
+      info.textContent = (isBg ? 'BG' : 'KEY') + ' · pick a preset first';
+      return;
+    }
+    st = clamp(st, 0, song - 120);
+    du = clamp(du, 120, song - st);
+    const left = st / song * 100, width = Math.max(1.2, du / song * 100);
+    clip.style.opacity = '1';
+    clip.style.left = left.toFixed(3) + '%';
+    clip.style.width = Math.min(width, 100 - left).toFixed(3) + '%';
+    clip.classList.toggle('loop', loopMode);
+    lbl.textContent = loopMode ? 'DEFAULT LOOP' : 'ANIMATION ' + fmtSec(du);
+    info.textContent = (isBg ? 'BG' : 'KEY') + ' · ' + fmtSec(st) + ' – ' + fmtSec(st + du) + ' of ' + fmtSec(song);
+  }
+  function bindStretchDrag(){
+    const track = document.getElementById('tmxStretchTrack');
+    if(!track || track.dataset.bound) return;
+    track.dataset.bound = '1';
+    let drag = null;
+    track.addEventListener('pointerdown', e => {
+      const h = e.target.closest('.tmx-h');
+      if(!h) return;
+      const t = stretchTarget(false);
+      if(!t){ tmxToast('PICK A KEY AND PRESET FIRST'); return; }
+      if(stretchTab() === 'keys' && !(t.frames && t.frames.length)){ tmxToast('ADD A KEYFRAME OR PRESET FIRST'); return; }
+      if(stretchTab() === 'bg' && !t.preset){ tmxToast('PICK A BG PRESET FIRST'); return; }
+      drag = { side:h.getAttribute('data-tmh'), t, rect:track.getBoundingClientRect(), song:songMs() };
+      try{ h.setPointerCapture(e.pointerId); }catch(err){}
+      e.preventDefault();
+    });
+    window.addEventListener('pointermove', e => {
+      if(!drag) return;
+      const pct = clamp((e.clientX - drag.rect.left) / drag.rect.width, 0, 1);
+      const at = pct * drag.song;
+      const d = drag.t;
+      let st = parseFloat(d.start) || 0;
+      let du = parseFloat(d.dur) || (drag.side === 'r' ? 0 : ED.cycle);
+      if(drag.side === 'l'){
+        const end = st + du;
+        st = clamp(at, 0, end - 120);
+        du = end - st;
+      }else{
+        du = clamp(at - st, 120, drag.song - st);
+      }
+      d.start = Math.round(st);
+      d.dur = Math.round(du);
+      d.loop = false;
+      renderStretch();
+      if(stretchTab() === 'bg') previewBgAnim(); else previewKeyAnim();
+    });
+    window.addEventListener('pointerup', () => { if(drag){ drag = null; syncEditor(); } });
+  }
+  function stretchToSong(){
+    const t = stretchTarget(false);
+    if(!t){ tmxToast('PICK A KEY FIRST'); return; }
+    if(stretchTab() === 'keys' && !(t.frames && t.frames.length)){ tmxToast('ADD A KEYFRAME OR PRESET FIRST'); return; }
+    if(stretchTab() === 'bg' && !t.preset){ tmxToast('PICK A BG PRESET FIRST'); return; }
+    const apply = ms => {
+      ms = clamp(Math.round(ms), 1000, 1800000);
+      ED.songMs = ms;
+      const inp = document.getElementById('tmxSongMs'); if(inp) inp.value = ms;
+      t.start = 0; t.dur = ms; t.loop = false;
+      renderStretch(); syncEditor();
+      if(stretchTab() === 'bg') previewBgAnim(); else previewKeyAnim();
+      tmxToast('STRETCHED TO SONG · ' + fmtSec(ms));
+    };
+    let used = false;
+    try{
+      if(typeof edMusicDataUrl !== 'undefined' && edMusicDataUrl){
+        const a = new Audio(edMusicDataUrl);
+        a.addEventListener('loadedmetadata', () => {
+          if(!used && isFinite(a.duration) && a.duration > 0){ used = true; apply(a.duration * 1000); }
+        });
+        setTimeout(() => {
+          if(!used){
+            try{ if(typeof KF !== 'undefined' && KF.audio && isFinite(KF.audio.duration)){ used = true; apply(KF.audio.duration * 1000); return; } }catch(e){}
+            used = true; apply(songMs());
+          }
+        }, 900);
+        return;
+      }
+    }catch(e){}
+    try{
+      if(typeof KF !== 'undefined' && KF.audio && isFinite(KF.audio.duration) && KF.audio.duration > 0){
+        apply(KF.audio.duration * 1000); return;
+      }
+    }catch(e){}
+    apply(songMs());
+  }
+
+  function buildDock(){
+    if(document.getElementById('tmxDock')) return;
+    const d = document.createElement('div');
+    d.id = 'tmxDock';
+    d.className = 'tmx-dock';
+    d.innerHTML = dockHTML();
+    document.body.appendChild(d);
+
+    const keySel = document.getElementById('tmxKeySel');
+    KEY_PRESETS.forEach(p => {
+      const b = document.createElement('button');
+      b.className = 'tmx-preset';
+      b.style.fontSize = '9px';
+      b.style.letterSpacing = '.3px';
+      b.style.padding = '7px 3px';
+      b.textContent = p;
+      b.addEventListener('click', () => applyKeyPreset(p));
+      document.getElementById('tmxKeyPresets').appendChild(b);
+    });
+    BG_PRESETS.forEach(p => {
+      const o = document.createElement('option');
+      o.value = p; o.textContent = p.replace(/^\w/, c => c.toUpperCase());
+      document.getElementById('tmxBgSel').appendChild(o);
+    });
+    const none = document.createElement('option');
+    none.value = ''; none.textContent = 'None';
+    document.getElementById('tmxBgSel').insertBefore(none, document.getElementById('tmxBgSel').firstChild);
+
+    FX_TYPES.forEach(t => {
+      const b = document.createElement('button');
+      b.className = 'tmx-preset';
+      b.style.fontSize = '9px';
+      b.style.letterSpacing = '.3px';
+      b.style.padding = '7px 3px';
+      b.textContent = t;
+      b.addEventListener('click', () => addFX(t));
+      document.getElementById('tmxFxPresets').appendChild(b);
+    });
+
+    $$('.tmx-tab', d).forEach(tab => tab.addEventListener('click', () => {
+      $$('.tmx-tab', d).forEach(x => x.classList.remove('on'));
+      tab.classList.add('on');
+      $$('.tmx-pane', d).forEach(p => p.classList.toggle('on', p.getAttribute('data-tmpane') === tab.getAttribute('data-tmtab')));
+      renderStretch();
+    }));
+    document.getElementById('tmxDockClose').addEventListener('click', () => toggleDock(false));
+
+    keySel.addEventListener('change', () => { selKey = keySel.value; syncEditor(); });
+    document.getElementById('tmxCycle').addEventListener('change', (e) => {
+      ED.cycle = clamp(parseInt(e.target.value, 10) || 1600, 400, 8000);
+      const sc = document.getElementById('tmxTlScrub');
+      if(sc) sc.max = ED.cycle;
+      const end = document.getElementById('tmxTlEnd'); if(end) end.textContent = ED.cycle + ' ms';
+      renderTimeline();
+    });
+    document.getElementById('tmxApplyAll').addEventListener('click', applyAllKeys);
+    document.getElementById('tmxAddKf').addEventListener('click', addKeyframe);
+    document.getElementById('tmxClearTrack').addEventListener('click', () => {
+      if(!selKey) return;
+      delete ED.tracks[selKey];
+      renderTimeline(); syncEditor(); tmxToast('TRACK CLEARED');
+    });
+    document.getElementById('tmxPreviewKey').addEventListener('click', previewKeyAnim);
+
+    document.getElementById('tmxBgSel').addEventListener('change', (e) => { ED.bg.preset = e.target.value; });
+    document.getElementById('tmxBgSpeed').addEventListener('input', (e) => { ED.bg.speed = parseFloat(e.target.value) || 1; });
+    document.getElementById('tmxBgInt').addEventListener('input', (e) => { ED.bg.int = parseFloat(e.target.value) || 1; });
+    document.getElementById('tmxPreviewBg').addEventListener('click', previewBgAnim);
+    document.getElementById('tmxClearBg').addEventListener('click', () => { ED.bg.preset = ''; document.getElementById('tmxBgSel').value = ''; stopPreview(); tmxToast('BG CLEARED'); });
+
+    document.getElementById('tmxAddStick').addEventListener('click', addStick);
+    document.getElementById('tmxVidFile').addEventListener('change', importVideo);
+    document.getElementById('tmxVidVol').addEventListener('input', (e) => { if(ED.video) ED.video.vol = parseFloat(e.target.value); });
+    document.getElementById('tmxVidOp').addEventListener('input', (e) => { if(ED.video) ED.video.opacity = parseFloat(e.target.value); });
+    document.getElementById('tmxVidClear').addEventListener('click', clearVideo);
+
+    const scrub = document.getElementById('tmxTlScrub');
+    scrub.addEventListener('input', () => { playhead = parseInt(scrub.value, 10) || 0; renderTimeline(); });
+    document.getElementById('tmxTlPlay').addEventListener('click', previewTimeline);
+    startTlLoop();
+
+    document.getElementById('tmxSongMs').addEventListener('change', e => {
+      ED.songMs = clamp(parseInt(e.target.value, 10) || 60000, 1000, 1800000);
+      e.target.value = ED.songMs; renderStretch();
+    });
+    document.getElementById('tmxStretchSong').addEventListener('click', stretchToSong);
+    bindStretchDrag();
+    renderStretch();
+
+    if(!document.getElementById('tmxOpenDock')){
+      const tools = document.querySelector('#view-editor .gd-top-tools');
+      if(tools){
+        const b = document.createElement('button');
+        b.id = 'tmxOpenDock';
+        b.className = 'gd-back';
+        b.innerHTML = 'FX STUDIO<span class="tmx-beta">BETA</span>';
+        b.style.cssText = 'margin-left:auto;color:#5dfff5;font-family:Orbitron,sans-serif;letter-spacing:1px';
+        b.addEventListener('click', () => toggleDock(true));
+        tools.appendChild(b);
+      }
+    }
+  }
+
+  function toggleDock(on){
+    const d = document.getElementById('tmxDock');
+    if(!d) return;
+    dockOpen = on == null ? !dockOpen : !!on;
+    d.classList.toggle('on', dockOpen);
+    if(dockOpen) refreshDock();
+  }
+
+  function ready(){
+    return !!(window.TMX && document.getElementById('tmxDock'));
+  }
+
+  function refreshDock(){
+    if(!ready()) return;
+    const sel = document.getElementById('tmxKeySel');
+    const prev = sel.value;
+    sel.innerHTML = '';
+    edKeys.forEach(k => {
+      const o = document.createElement('option');
+      o.value = k.id;
+      o.textContent = (k.label || 'KEY') + ' · ' + k.id;
+      sel.appendChild(o);
+    });
+    if(prev && edKeys.some(k => k.id === prev)) sel.value = prev;
+    else if(edKeys.length) sel.value = edKeys[0].id;
+    selKey = sel.value;
+    document.getElementById('tmxBgSel').value = ED.bg.preset || '';
+    document.getElementById('tmxBgSpeed').value = ED.bg.speed || 1;
+    document.getElementById('tmxBgInt').value = ED.bg.int || 1;
+    document.getElementById('tmxCycle').value = ED.cycle;
+    const sm = document.getElementById('tmxSongMs'); if(sm) sm.value = ED.songMs || 60000;
+    const sc = document.getElementById('tmxTlScrub');
+    if(sc) sc.max = ED.cycle;
+    const end = document.getElementById('tmxTlEnd'); if(end) end.textContent = ED.cycle + ' ms';
+    if(ED.video){
+      const n = document.getElementById('tmxVidName'); if(n) n.textContent = ED.video.name || 'video';
+      const vv = document.getElementById('tmxVidVol'); if(vv) vv.value = ED.video.vol == null ? .7 : ED.video.vol;
+      const vo = document.getElementById('tmxVidOp'); if(vo) vo.value = ED.video.opacity == null ? .55 : ED.video.opacity;
+    }
+    renderTimeline(); renderFxList(); loadVideoPreview(); renderStretch();
+  }
+
+  function syncEditor(){
+    if(!ready()) return;
+    const tr = ED.tracks[selKey];
+    if(tr && tr.frames && tr.frames.length){
+      const f = nearestFrame(tr.frames, playhead / ED.cycle * 100);
+      if(f){
+        document.getElementById('tmxPS').value = f.s == null ? 1 : f.s;
+        document.getElementById('tmxPR').value = f.r || 0;
+        document.getElementById('tmxPX').value = f.x || 0;
+        document.getElementById('tmxPY').value = f.y || 0;
+        document.getElementById('tmxPO').value = f.op == null ? 1 : f.op;
+      }
+    }
+    renderTimeline();
+  }
+
+  function nearestFrame(frames, t){
+    let best = null, d = 999;
+    frames.forEach(f => { const dd = Math.abs(f.t - t); if(dd < d){ d = dd; best = f; } });
+    return best;
+  }
+
+  function applyKeyPreset(name){
+    if(!selKey){ tmxToast('ADD A KEY FIRST'); return; }
+    ED.tracks[selKey] = { preset:name, dur:ED.cycle, frames:framesFromPreset(name) };
+    renderTimeline(); syncEditor(); renderStretch();
+    grantIfAnim();
+    previewKeyAnim();
+    tmxToast('ANIM · ' + name.toUpperCase());
+  }
+
+  function applyAllKeys(){
+    if(!selKey || !ED.tracks[selKey]){ tmxToast('PICK A PRESET FIRST'); return; }
+    const src = ED.tracks[selKey];
+    edKeys.forEach(k => { ED.tracks[k.id] = { preset:src.preset, dur:src.dur, frames:JSON.parse(JSON.stringify(src.frames)) }; });
+    tmxToast('APPLIED TO ' + edKeys.length + ' KEYS');
+    grantIfAnim();
+  }
+
+  function addKeyframe(){
+    if(!selKey){ tmxToast('ADD A KEY FIRST'); return; }
+    const tr = ED.tracks[selKey] || (ED.tracks[selKey] = { preset:'custom', dur:ED.cycle, frames:[] });
+    if(!tr.dur) tr.dur = ED.cycle;
+    const t = Math.round(clamp(playhead / ED.cycle * 100, 0, 100));
+    const f = {
+      t,
+      s: parseFloat(document.getElementById('tmxPS').value) || 1,
+      r: parseFloat(document.getElementById('tmxPR').value) || 0,
+      x: parseFloat(document.getElementById('tmxPX').value) || 0,
+      y: parseFloat(document.getElementById('tmxPY').value) || 0,
+      op: parseFloat(document.getElementById('tmxPO').value),
+      k: 0, b: 0, h: 0
+    };
+    const i = tr.frames.findIndex(x => Math.abs(x.t - t) < 1.5);
+    if(i >= 0) tr.frames[i] = f; else tr.frames.push(f);
+    tr.frames.sort((a, b) => a.t - b.t);
+    renderTimeline(); grantIfAnim();
+    tmxToast('KEYFRAME @ ' + t + '%');
+  }
+
+  function grantIfAnim(){
+    let n = 0;
+    Object.keys(ED.tracks || {}).forEach(k => n += (ED.tracks[k].frames || []).length);
+    if(n >= 10) grant('ed_fx');
+  }
+
+  function renderTimeline(){
+    const track = document.getElementById('tmxTlTrack');
+    if(!track) return;
+    $$('.tmx-kf', track).forEach(e => e.remove());
+    const tr = ED.tracks[selKey];
+    if(tr && tr.frames){
+      tr.frames.forEach(f => {
+        const d = document.createElement('div');
+        d.className = 'tmx-kf';
+        d.style.left = clamp(f.t, 0, 100) + '%';
+        d.title = f.t + '%';
+        d.addEventListener('click', () => {
+          playhead = f.t / 100 * ED.cycle;
+          const sc = document.getElementById('tmxTlScrub'); if(sc) sc.value = playhead;
+          syncEditor();
+        });
+        track.appendChild(d);
+      });
+    }
+    const ph = document.getElementById('tmxPh');
+    if(ph) ph.style.left = clamp(playhead / ED.cycle * 100, 0, 100) + '%';
+    const tm = document.getElementById('tmxTlTime'); if(tm) tm.textContent = Math.round(playhead) + ' ms';
+  }
+
+  function startTlLoop(){
+    setInterval(() => {
+      if(!dockOpen) return;
+      if(previewing) return;
+      playhead = (playhead + 80) % (ED.cycle || 1600);
+      const sc = document.getElementById('tmxTlScrub');
+      if(sc) sc.value = playhead;
+      const ph = document.getElementById('tmxPh');
+      if(ph) ph.style.left = clamp(playhead / ED.cycle * 100, 0, 100) + '%';
+      const tm = document.getElementById('tmxTlTime'); if(tm) tm.textContent = Math.round(playhead) + ' ms';
+    }, 120);
+  }
+
+  function previewTimeline(){ playhead = 0; previewKeyAnim(); previewBgAnim(); }
+
+  function stopPreview(){
+    previewAnims.forEach(a => { try{ a.cancel(); }catch(e){} });
+    previewAnims = [];
+    $$('#edStage .tmx-preview-bg').forEach(e => e.remove());
+    previewing = false;
+  }
+
+  function edKeyEl(id){
+    const items = $$('#edStage .editem');
+    for(let i = 0; i < items.length; i++){
+      if(items[i].dataset.kid === String(id)) return items[i].querySelector('.box');
+    }
+    return null;
+  }
+
+  function previewKeyAnim(){
+    if(!ready() || !selKey) return;
+    const tr = ED.tracks[selKey];
+    if(!tr) return;
+    const el = edKeyEl(selKey);
+    if(!el){ tmxToast('KEY NOT ON BOARD'); return; }
+    const a = animateKeyEl(el, tr);
+    if(a){ previewAnims.push(a); previewing = true; setTimeout(() => { previewing = false; }, 2600); }
+  }
+
+  function previewBgAnim(){
+    if(!ready() || !ED.bg.preset) return;
+    const stage = document.getElementById('edStage');
+    if(!stage) return;
+    let layer = stage.querySelector('.tmx-preview-bg');
+    if(!layer){
+      layer = document.createElement('div');
+      layer.className = 'tmx-bgfx tmx-preview-bg';
+      layer.innerHTML = '<div class="tmx-bg-grad"></div>';
+      stage.insertBefore(layer, stage.firstChild);
+    }
+    const g = layer.querySelector('.tmx-bg-grad');
+    const a = animateBgEl(g, ED.bg.preset, ED.bg.speed, ED.bg.int, { duration: ED.bg.dur > 0 ? ED.bg.dur : 0, delay: ED.bg.start || 0, once: !!ED.bg.dur });
+    if(a) previewAnims.push(a);
+    previewing = true;
+  }
+
+  /* ---------- FX track ---------- */
+  function addFX(type){
+    ED.fx.push({ t: Math.round(clamp(playhead / ED.cycle * 100, 0, 100)), type });
+    renderFxList();
+    triggerFX(type, document.getElementById('edStage'));
+    tmxToast('FX ADDED · ' + type.toUpperCase());
+  }
+  function renderFxList(){
+    const el = document.getElementById('tmxFxList');
+    if(!el) return;
+    el.innerHTML = '';
+    (ED.fx || []).forEach((f, i) => {
+      const c = document.createElement('span');
+      c.className = 'tmx-fxchip';
+      c.innerHTML = esc(f.type) + ' · ' + f.t + '% <button title="remove">×</button>';
+      c.querySelector('button').addEventListener('click', () => { ED.fx.splice(i, 1); renderFxList(); });
+      el.appendChild(c);
+    });
+  }
+
+  /* ---------- stick figure ---------- */
+  function addStick(){
+    const s = parseFloat(document.getElementById('tmxStickScale').value) || 2;
+    edDecos.push({ id:'d' + Date.now(), type:'tmstick', x:50, y:78, s });
+    try{ renderEditorBoard(); markEditorDirty(); }catch(e){}
+    tmxToast('WALKING STICK FIGURE ADDED');
+  }
+
+  /* ---------- video ---------- */
+  async function importVideo(e){
+    const f = e.target.files && e.target.files[0];
+    if(!f) return;
+    if(f.size > 80 * 1024 * 1024){ alert('Please pick a video under 80 MB.'); e.target.value = ''; return; }
+    const id = 'v' + Date.now().toString(36);
+    try{
+      await vidPut('tmxvid:' + id, f);
+      ED.video = { id, name:f.name, vol:.7, opacity:.55, loop:true };
+      grant('ed_video');
+      refreshDock(); loadVideoPreview();
+      tmxToast('VIDEO ADDED · SOUND ON');
+      markEditorDirty();
+    }catch(err){ console.warn(err); alert('Could not store that video.'); }
+  }
+  async function loadVideoPreview(){
+    const box = document.getElementById('tmxVidPrev');
+    if(!box) return;
+    box.innerHTML = '';
+    const n = document.getElementById('tmxVidName');
+    if(!ED.video){ if(n) n.textContent = 'No video'; return; }
+    if(n) n.textContent = ED.video.name || 'video';
+    try{
+      const blob = await vidGet('tmxvid:' + ED.video.id);
+      if(!blob) return;
+      const v = document.createElement('video');
+      v.src = URL.createObjectURL(blob);
+      v.controls = true;
+      v.muted = false;
+      v.volume = ED.video.vol == null ? .7 : ED.video.vol;
+      v.style.width = '100%'; v.style.height = '100%'; v.style.objectFit = 'cover';
+      box.appendChild(v);
+    }catch(e){}
+  }
+  function clearVideo(){
+    ED.video = null;
+    const n = document.getElementById('tmxVidName'); if(n) n.textContent = 'No video';
+    const box = document.getElementById('tmxVidPrev'); if(box) box.innerHTML = '';
+    tmxToast('VIDEO REMOVED');
+  }
+
+  /* ---------- hook editor ---------- */
+  const _goEditor = goEditor;
+  goEditor = function(){
+    _goEditor.apply(this, arguments);
+    try{
+      buildDock();
+      ED.tracks = {}; ED.bg = { preset:'', speed:1, int:1 }; ED.fx = []; ED.video = null; ED.cycle = 1600;
+      const draft = JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'editor_draft') || 'null');
+      if(draft && draft.tmx) importED(draft.tmx);
+      setTimeout(() => { refreshDock(); }, 80);
+    }catch(e){ console.warn('tmx editor', e); }
+  };
+
+  const _showView = showView;
+  showView = function(id){
+    _showView.apply(this, arguments);
+    try{
+      if(id !== 'editor'){
+        const d = document.getElementById('tmxDock');
+        if(d){ d.classList.remove('on'); dockOpen = false; }
+        stopPreview();
+      }
+    }catch(e){}
+  };
+
+  /* draft load button -> import tmx after native handler */
+  document.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest && e.target.closest('#draftLoadBtn');
+    if(!b) return;
+    setTimeout(() => {
+      try{
+        const draft = JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'editor_draft') || 'null');
+        if(draft && draft.tmx){ importED(draft.tmx); refreshDock(); }
+        else { ED.tracks = {}; ED.bg = { preset:'', speed:1, int:1 }; ED.fx = []; ED.video = null; refreshDock(); }
+      }catch(err){}
+    }, 60);
+  });
+
+  /* keep key select in sync when board changes */
+  const _renderBoard = renderEditorBoard;
+  renderEditorBoard = function(){
+    _renderBoard.apply(this, arguments);
+    try{ if(dockOpen) refreshDock(); }catch(e){}
+  };
+
+  window.TMX._editor = { ED, exportED, importED, dock: toggleDock, refreshDock, triggerFX, animateKeyEl };
+})();
+
+
+/* ================= TMX REAL ONLINE RANKED (WebSocket client) ================= */
+(function(){
+  if(!window.TMX) return;
+  const T = window.TMX;
+  const C = T._ctx || {};
+  let sock = null, wantQueue = false, pending = null, helloTimer = null, retry = 0, stopped = false;
+  let me = { name:'Player', elo:0 };
+  let status = 'offline';
+  let players = 0;
+  const handlers = {};
+
+  function wsURL(){
+    if(window.TMX_WS_URL) return window.TMX_WS_URL;
+    if(location.protocol === 'file:') return '';
+    return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+  }
+  function cfg(){ return !!wsURL(); }
+
+  function connect(){
+    if(!cfg() || stopped) return;
+    if(sock && (sock.readyState === 0 || sock.readyState === 1)) return;
+    try{
+      sock = new WebSocket(wsURL());
+      status = 'connecting';
+      sock.onopen = () => {
+        retry = 0; status = 'online';
+        send({ t:'hello', name:me.name, elo:me.elo });
+        if(wantQueue) send({ t:'queue' });
+        emit('status', { status });
+      };
+      sock.onmessage = ev => {
+        let m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
+        onMsg(m);
+      };
+      sock.onclose = () => {
+        status = 'offline';
+        if(wantQueue) emit('drop', {});
+        emit('status', { status });
+        sock = null;
+        if(!stopped && cfg()){ retry = Math.min(retry + 1, 6); setTimeout(connect, Math.min(800 * retry, 5000)); }
+      };
+      sock.onerror = () => { try{ sock.close(); }catch(e){} };
+    }catch(e){ status = 'offline'; }
+  }
+
+  function send(o){
+    try{
+      if(sock && sock.readyState === 1){ sock.send(JSON.stringify(o)); return true; }
+    }catch(e){}
+    return false;
+  }
+  function emit(name, data){ (handlers[name] || []).forEach(fn => { try{ fn(data); }catch(e){} }); }
+  function on(name, fn){ (handlers[name] = handlers[name] || []).push(fn); }
+
+  function onMsg(m){
+    if(!m || !m.t) return;
+    if(m.t === 'count'){
+      const n = parseInt(m.n, 10) || 0;
+      players = n;
+      const chip = document.getElementById('tmxOnlineChip');
+      if(chip) chip.textContent = '● ' + n + ' online';
+      const sub = document.getElementById('tmxSearchSub');
+      if(sub && wantQueue) sub.textContent = n + ' PLAYER' + (n === 1 ? '' : 'S') + ' ONLINE · REAL MATCHMAKING';
+      const chip2 = document.getElementById('tmxOnlineCount');
+      if(chip2) chip2.textContent = n + ' ONLINE';
+      return;
+    }
+    if(m.t === 'queued'){
+      const line = document.getElementById('tmxSearchLine');
+      if(line) line.textContent = 'SEARCHING REAL PLAYERS...';
+      return;
+    }
+    if(m.t === 'match'){
+      wantQueue = false;
+      if(T.onlineMatch) T.onlineMatch(m);
+      return;
+    }
+    if(m.t === 'verdict'){
+      emit('verdict', m);
+      return;
+    }
+    if(m.t === 'error'){
+      try{ if(C.tmxToast) C.tmxToast(String(m.msg || 'ONLINE ERROR')); }catch(e){}
+      if(wantQueue){ wantQueue = false; try{ T.onlineCancelQueue && T.onlineCancelQueue(); }catch(e){} }
+      return;
+    }
+  }
+
+  function ensure(){ if(!sock || sock.readyState > 1) connect(); }
+
+  const Online = {
+    available(){
+      if(!cfg()) return false;
+      ensure();
+      /* Only use real matchmaking when the WebSocket is actually connected.
+         On a static host with no Node backend this falls back to the normal
+         offline ranked flow instead of hanging on a dead connection. */
+      return status === 'online';
+    },
+    join(info){
+      if(info){ me.name = String(info.name || 'Player').slice(0, 24); me.elo = Math.max(0, parseInt(info.elo, 10) || 0); }
+      wantQueue = true;
+      const line = document.getElementById('tmxSearchLine');
+      if(line) line.textContent = 'SEARCHING REAL PLAYERS...';
+      ensure();
+      if(sock && sock.readyState === 1){ send({ t:'hello', name:me.name, elo:me.elo }); send({ t:'queue' }); }
+      setTimeout(() => {
+        if(wantQueue && (!sock || sock.readyState !== 1)){
+          try{ if(C.tmxToast) C.tmxToast('ONLINE SERVER NOT REACHABLE'); }catch(e){}
+          wantQueue = false;
+          try{ T.onlineCancelQueue && T.onlineCancelQueue(); }catch(e){}
+        }
+      }, 6000);
+    },
+    cancel(){ wantQueue = false; send({ t:'cancel' }); },
+    status(){ return status; },
+    count(){ return players; },
+    submit(matchId, data, cb){
+      const payload = Object.assign({ t:'result', matchId }, data || {});
+      if(!send(payload)){ cb && cb(null); return false; }
+      pending = { cb, at:Date.now() };
+      return true;
+    },
+    on
+  };
+  window.TMXOnline = Online;
+
+  /* Wrap the ranked result so online matches wait for the server verdict. */
+  const _after = T.afterRankedRun;
+  T.afterRankedRun = function(cleared, lvl){
+    const m = window._tmxActiveMatch;
+    if(m && m.online && m.matchId){
+      const hit = session.keysHit || 0, miss = session.misses || 0;
+      const acc = (hit + miss) > 0 ? hit / (hit + miss) : 0;
+      const time = Math.max(2, (performance.now() - (window._tmxRankStart || performance.now())) / 1000 - 2.4);
+      try{ if(C.tmxToast) C.tmxToast('RESULT SENT · WAITING FOR OPPONENT'); }catch(e){}
+      const ok = Online.submit(m.matchId, { acc, time, cleared:!!cleared }, verdict => {
+        if(!verdict){
+          try{ if(C.tmxToast) C.tmxToast('ONLINE RESULT FAILED · SCORED LOCALLY'); }catch(e){}
+          _after.call(T, cleared, lvl);
+          return;
+        }
+        _after.call(T, cleared, lvl, verdict);
+      });
+      if(!ok){ try{ if(C.tmxToast) C.tmxToast('ONLINE RESULT FAILED · SCORED LOCALLY'); }catch(e){} _after.call(T, cleared, lvl); }
+      return;
+    }
+    return _after.apply(T, arguments);
+  };
+
+  Online.on('verdict', v => {
+    if(!pending){ return; }
+    const p = pending; pending = null;
+    try{ p.cb && p.cb(v); }catch(e){ console.warn('tmx verdict', e); }
+  });
+  Online.on('drop', () => {
+    try{ if(C.tmxToast) C.tmxToast('CONNECTION LOST · RECONNECTING'); }catch(e){}
+  });
+
+  connect();
+})();
+
+
+/* ================= TMX EXPANSION : INIT / ROUTING ================= */
+(function(){
+  const C = window.TMX && window.TMX._ctx;
+  if(!C) return;
+  const { styleInject, viewsHTML, wireNav, menuCards, registerAch, renderRanked, renderEvent, startQueue, cancelQueue, $, $$ } = C;
+
+  /* routes */
+  const _route = route;
+  route = async function(name){
+    if(name === 'ranked'){
+      try{ showView('ranked'); }catch(e){}
+      try{ renderRanked(); }catch(e){ console.warn('ranked', e); }
+      return;
+    }
+    if(name === 'terminator'){
+      try{ showView('terminator'); }catch(e){}
+      try{ renderEvent(); }catch(e){ console.warn('event', e); }
+      return;
+    }
+    return _route.apply(this, arguments);
+  };
+
+  function init(){
+    styleInject();
+    viewsHTML();
+    wireNav();
+    menuCards();
+    registerAch();
+
+    function clearNoEvents(){
+      const ev = document.getElementById('tmEvent');
+      if(ev && /No events currently/i.test(ev.textContent || '')) ev.remove();
+    }
+    clearNoEvents();
+    setInterval(clearNoEvents, 1200);
+
+    const qb = document.getElementById('tmxQueueBtn');
+    if(qb) qb.addEventListener('click', startQueue);
+    const cq = document.getElementById('tmxCancelQueue');
+    if(cq) cq.addEventListener('click', () => cancelQueue(false));
+
+    document.addEventListener('click', (e) => {
+      const back = e.target && e.target.closest && e.target.closest('[data-tmx-go]');
+      if(back){ e.preventDefault(); route(back.getAttribute('data-tmx-go')); }
+    });
+
+    /* keep menu cards alive if menu re-renders */
+    const menu = document.getElementById('view-menu');
+    if(menu && window.MutationObserver){
+      let t = null;
+      new MutationObserver(() => {
+        clearTimeout(t);
+        t = setTimeout(() => { try{ menuCards(); }catch(e){} }, 80);
+      }).observe(menu, { childList:true, subtree:true });
+    }
+    console.log('[TMX] expansion ready');
+  }
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
 
 })();
 </script>
