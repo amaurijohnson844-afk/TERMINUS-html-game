@@ -8484,6 +8484,14 @@ const CUTSCENE_LINES = [
 ];
 const BG_CLASSES = ['bg-neon','bg-violet','bg-ember','bg-void','bg-grid','bg-aurora'];
 const V9_EASE = { timer:1.2, miss:13, wrong:6, hold:0.85, rival:1.15 };
+
+/* Campaign balance pass: Void Dominion gets a real breather, TERMINUS a small one. */
+function levelBalance(levelIndex){
+  const i = levelIndex|0;
+  if(i >= 16 && i <= 19) return { timer:1.38, trap:0.5, rival:1.55, damage:0.8 };  // VOID DOMINION
+  if(i >= 20)             return { timer:1.12, trap:0.85, rival:1.18, damage:0.94 }; // TERMINUS
+  return { timer:1, trap:1, rival:1, damage:1 };
+}
 function holdNeedForDifficulty(levelIndex){ return Math.round(v9HoldNeedBase(levelIndex) * V9_EASE.hold); }
 function v9HoldNeedBase(levelIndex){
   // ms you must hold — slightly nerfed for fairness
@@ -10626,7 +10634,7 @@ function beginPlay(lvl){
     const out = [], L = 'QWERTYUIOPASDFGHJKLZXCVBNM';
     queue.forEach((k,i)=>{
       out.push(k);
-      if(i >= 2 && i < queue.length-1 && !k.hold && i % 3 === 2 && Math.random() < (0.06 + 0.3*Math.min(1, levelIndex/23))){
+      if(i >= 2 && i < queue.length-1 && !k.hold && i % 3 === 2 && Math.random() < (0.06 + 0.3*Math.min(1, levelIndex/23)) * levelBalance(levelIndex).trap){
         let lab; do{ lab = L[Math.floor(Math.random()*L.length)]; }while(lab === k.label);
         out.push({...k, id:String(k.id)+'_tf'+i, fake:true, hold:false, holdNeed:0, label:lab,
           x: Math.round(12 + Math.random()*76), y: Math.round(22 + Math.random()*56)});
@@ -10777,7 +10785,7 @@ function rivalHitAnim(el, kx, ky){
 function startRivalAI(){
   session.rivalProgress = 0;
   // Slightly aggressive pace so player must stay sharp on final race
-  const pace = Math.round((780 - Math.min(320, (session.levelIndex-16)*70)) * V9_EASE.rival);
+  const pace = Math.round((780 - Math.min(320, (session.levelIndex-16)*70)) * V9_EASE.rival * levelBalance(session.levelIndex).rival);
   session._rivalTimer = setInterval(()=>{
     if(session.ended || session.paused || !session.isFinal){ clearInterval(session._rivalTimer); return; }
     session.rivalProgress++;
@@ -10923,7 +10931,7 @@ function currentDuration(){
   if(session.isFinal){
     dur = Math.max(650, Math.round(dur * 0.6));
   }
-  if(session.isMain) dur = Math.round(dur * V9_EASE.timer);
+  if(session.isMain) dur = Math.round(dur * V9_EASE.timer * levelBalance(session.levelIndex).timer);
   return dur;
 }
 
@@ -11046,7 +11054,7 @@ function spawnOneTile(kdef){
   if(session.isFinal && kdef.timerOverride){
     dur = Math.max(650, Math.round(dur * 0.6));
   }
-  if(session.isMain && kdef.timerOverride) dur = Math.round(dur * V9_EASE.timer);
+  if(session.isMain && kdef.timerOverride) dur = Math.round(dur * V9_EASE.timer * levelBalance(session.levelIndex).timer);
   dur = Math.round(dur / (session.speedMul||1));
   const holdNeed = kdef.hold ? (kdef.holdNeed || holdNeedForDifficulty(session.levelIndex||0)) : 0;
   if(kdef.hold){
@@ -11164,7 +11172,7 @@ document.addEventListener('keydown', (ev)=>{
       session.misses = (session.misses||0) + 1;
       updateHud();
       beep(true);
-      damageHealth(session.isMain ? V9_EASE.wrong : 10); // wrong key
+      damageHealth(session.isMain ? Math.round(V9_EASE.wrong * levelBalance(session.levelIndex).damage) : 10); // wrong key
       popToast('WRONG KEY');
     }
     return;
@@ -11347,7 +11355,7 @@ function missTile(kdef, tile){
   session.combo = 0;
   session.misses = (session.misses||0) + 1;
   beep(true);
-  if(damageHealth(session.isMain ? V9_EASE.miss : 18)) return; // miss drains integrity
+  if(damageHealth(session.isMain ? Math.round(V9_EASE.miss * levelBalance(session.levelIndex).damage) : 18)) return; // miss drains integrity
   if(!session.activeTiles.length) setTimeout(()=> nextTile(), 300);
 }
 
