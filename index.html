@@ -24215,15 +24215,15 @@ try{
     const root = document.createElement('div'); root.id = 'tmxSp'; stage.appendChild(root);
     root.innerHTML = '<div class="tmx-disk"></div><div class="tmx-hole"></div><div class="tmx-hud"></div><div class="tmx-flash"></div>';
     const c = ctx = { root, kind:'hole', ents:[], lock:null, hp:100, score:0, combo:0, maxCombo:0, hits:0, misses:0, over:false, alive:true,
-      need:[16,20,24,28][st], spawned:0, last:performance.now(), spawnAt:performance.now()+600, done:0 };
+      need:[20,25,30,36][st], spawned:0, last:performance.now(), spawnAt:performance.now()+600, done:0 };
     c.progress = ()=> c.done/c.need;
-    const gap = [1350,1200,1080,980][st], base = 58 + st*8;
+    const gap = [1120,990,880,780][st], base = 70 + st*11;
     stopMusic = epicMusic('hole');
     function sizeOf(){ return { w:root.clientWidth||800, h:root.clientHeight||500 }; }
     function activeLabels(){ return c.ents.map(e=>e.label[0]); }
     function spawn(){
       const {w,h} = sizeOf(); const r = Math.random();
-      let type = 'key'; if(r < 0.10+0.02*st) type='bomb';
+      let type = 'key'; if(r < 0.13+0.025*st) type='bomb';
       let label; const used = activeLabels();
       if(type==='word'){ const ws = WORDS.filter(x=>!used.includes(x[0])); label = ws.length?pick(ws):null; if(!label){ type='key'; } }
       if(type!=='word'){ const ls = LET.split('').filter(x=>!used.includes(x)); label = pick(ls.length?ls:LET.split('')); }
@@ -24275,7 +24275,7 @@ try{
       const dt = Math.min(0.05, (now-c.last)/1000); c.last = now;
       if(session.paused || c.over) return;
       const {w,h} = sizeOf(), cx=w/2, cy=h/2;
-      if(c.spawned < c.need && now >= c.spawnAt){ spawn(); if(st>=1 && c.spawned<c.need && Math.random()<0.04*st) spawn(); c.spawnAt = now + gap*(0.8+Math.random()*0.5); }
+      if(c.spawned < c.need && now >= c.spawnAt){ spawn(); if(st>=1 && c.spawned<c.need && Math.random()<0.07*st) spawn(); c.spawnAt = now + gap*(0.8+Math.random()*0.5); }
       for(const e of c.ents.slice()){
         const dx = cx-e.x, dy = cy-e.y, d = Math.hypot(dx,dy)||1;
         const pull = 1 + Math.max(0, 1 - d/Math.max(w,h)*1.6)*2.7;
