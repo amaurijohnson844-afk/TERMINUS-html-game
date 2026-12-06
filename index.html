@@ -11633,7 +11633,8 @@ function missTile(kdef, tile){
   session.combo = 0;
   session.misses = (session.misses||0) + 1;
   beep(true);
-  try{ flashfx.classList.remove('go','miss'); void flashfx.offsetWidth; flashfx.classList.add('go','miss'); }catch(e){} // missed keys no longer drain integrity
+  // Each missed real key costs 13 Integrity (13% of the full bar).
+  if(damageHealth(13)) return;
   if(!session.activeTiles.length) setTimeout(()=> nextTile(), 300);
 }
 
