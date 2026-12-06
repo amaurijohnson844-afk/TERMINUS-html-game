@@ -4008,6 +4008,19 @@ body.perf-mid .stage .tile.v6-key .box::after{ animation-duration:4s; }
 @media(prefers-reduced-motion:reduce){#view-menu .hero-3d,#view-menu .hero-glow,#view-menu .gd-play .b3-ring{animation:none!important;}}
 </style>
 
+<style id="keyLook">
+.stage .tile .box{border-radius:15px;border-width:2px 2px 7px 2px;border-style:solid;font-size:22px;letter-spacing:1px;
+  background:linear-gradient(180deg,rgba(255,255,255,.42) 0,rgba(255,255,255,.1) 45%,rgba(0,0,0,.2) 100%),radial-gradient(circle at 30% 20%,rgba(255,255,255,.3),transparent 45%),linear-gradient(160deg,rgba(93,255,245,.55),rgba(183,148,255,.45) 55%,rgba(255,90,232,.32));
+  text-shadow:0 0 10px var(--cyan),0 2px 0 rgba(0,0,0,.4);animation:tmKeyPop .26s cubic-bezier(.2,1.5,.4,1)}
+@keyframes tmKeyPop{0%{opacity:0;transform:scale(.4) translateY(-8px)}100%{opacity:1}}
+.stage .tile .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.14)}
+.stage .tile .bar i{border-radius:3px;background:linear-gradient(90deg,var(--cyan),#b794ff)}
+.stage .tile.urgent .bar i{background:linear-gradient(90deg,#ff2fd6,#ff8a3c)}
+.stage .tile.urgent .box{animation:tmKeyUrg .38s ease-in-out infinite alternate}
+@keyframes tmKeyUrg{from{transform:scale(1)}to{transform:scale(1.08)}}
+.tile:active .box{border-bottom-width:3px;transform:translateY(3px)}
+.tmx-e{border-radius:14px;border-bottom-width:6px;background:linear-gradient(180deg,rgba(255,255,255,.25),transparent 50%),linear-gradient(160deg,#27306a,#0b0f2c)}
+</style>
 </head>
 <body>
 <div class="app">
@@ -11620,7 +11633,7 @@ function missTile(kdef, tile){
   session.combo = 0;
   session.misses = (session.misses||0) + 1;
   beep(true);
-  if(damageHealth(session.isMain ? Math.round(V9_EASE.miss * levelBalance(session.levelIndex).damage) : 18)) return; // miss drains integrity
+  try{ flashfx.classList.remove('go','miss'); void flashfx.offsetWidth; flashfx.classList.add('go','miss'); }catch(e){} // missed keys no longer drain integrity
   if(!session.activeTiles.length) setTimeout(()=> nextTile(), 300);
 }
 
@@ -21656,6 +21669,46 @@ window.__TMX_CSS = `
   }
 
   /* ---------------- progression core ---------------- */
+
+  function levelUpFx(from, to, nem){
+    try{
+      if(document.getElementById('lvlUpFx')) document.getElementById('lvlUpFx').remove();
+      if(!document.getElementById('lvlUpCss')){
+        const st = document.createElement('style'); st.id = 'lvlUpCss';
+        st.textContent = `#lvlUpFx{position:fixed;inset:0;z-index:400;pointer-events:none;display:flex;align-items:center;justify-content:center;font-family:Orbitron,sans-serif;overflow:hidden}
+        #lvlUpFx .bg{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(20,10,50,.82),rgba(2,3,10,.92));animation:luBg 3.6s ease forwards}
+        #lvlUpFx .rays{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;opacity:0;animation:luRays 3.6s ease-out forwards,luSpin 9s linear infinite;
+          background:repeating-conic-gradient(from 0deg,rgba(255,215,106,.34) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%)}
+        #lvlUpFx .ring{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:4px solid #ffd76a;box-shadow:0 0 30px #ffd76a;opacity:0;animation:luRing 1.5s cubic-bezier(.1,.7,.2,1) forwards}
+        #lvlUpFx .ring.r2{border-color:#5dfff5;box-shadow:0 0 30px #5dfff5;animation-delay:.18s}
+        #lvlUpFx .box{position:relative;text-align:center;transform:scale(.2);opacity:0;animation:luPop 3.6s cubic-bezier(.2,1.2,.3,1) forwards}
+        #lvlUpFx .t{font-size:clamp(34px,8vw,92px);font-weight:900;letter-spacing:.18em;color:#fff;background:linear-gradient(180deg,#fff,#ffd76a 55%,#ff8a3c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 22px rgba(255,200,80,.85))}
+        #lvlUpFx .n{margin-top:6px;font-size:clamp(22px,4.5vw,50px);font-weight:800;color:#5dfff5;text-shadow:0 0 22px #5dfff5;letter-spacing:.2em}
+        #lvlUpFx .n b{display:inline-block;color:#fff;font-size:1.5em;animation:luNum .5s ease-out .9s both}
+        #lvlUpFx .r{margin-top:12px;font-size:clamp(11px,1.6vw,17px);letter-spacing:.3em;color:#ffd76a;opacity:0;animation:luFade .6s ease 1.2s forwards}
+        #lvlUpFx .p{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:2px;pointer-events:none}
+        @keyframes luBg{0%{opacity:0}12%{opacity:1}85%{opacity:1}100%{opacity:0}}
+        @keyframes luRays{0%{opacity:0;transform:scale(.3)}25%{opacity:1}85%{opacity:.8}100%{opacity:0;transform:scale(1.15)}}
+        @keyframes luSpin{to{rotate:360deg}}
+        @keyframes luRing{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(11)}}
+        @keyframes luPop{0%{opacity:0;transform:scale(.2) rotate(-4deg)}14%{opacity:1;transform:scale(1.12)}22%{transform:scale(.97)}30%{transform:scale(1)}86%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.2)}}
+        @keyframes luNum{0%{transform:scale(2.4);opacity:0;filter:blur(6px)}100%{transform:scale(1);opacity:1;filter:none}}
+        @keyframes luFade{to{opacity:1}}`;
+        document.head.appendChild(st);
+      }
+      const ov = document.createElement('div'); ov.id = 'lvlUpFx';
+      ov.innerHTML = '<div class="bg"></div><div class="rays"></div><div class="ring"></div><div class="ring r2"></div><div class="box"><div class="t">LEVEL UP</div><div class="n">LEVEL '+from+' &rarr; <b>'+to+'</b></div><div class="r">+'+nem+' NEMONS</div></div>';
+      document.body.appendChild(ov);
+      const cols = ['#ffd76a','#5dfff5','#ff5ae8','#fff','#ff8a3c'];
+      for(let i=0;i<46;i++){
+        const p = document.createElement('i'); p.className = 'p'; p.style.background = cols[i%cols.length]; ov.appendChild(p);
+        const a = Math.random()*Math.PI*2, d = 140+Math.random()*Math.max(innerWidth,innerHeight)*.5;
+        p.animate([{transform:'translate(0,0) rotate(0) scale(1)',opacity:1},{transform:'translate('+Math.cos(a)*d+'px,'+(Math.sin(a)*d+120)+'px) rotate('+(Math.random()*720-360)+'deg) scale(.4)',opacity:0}],
+          {duration:1500+Math.random()*1300,delay:200+Math.random()*350,easing:'cubic-bezier(.12,.7,.3,1)',fill:'both'});
+      }
+      setTimeout(()=>ov.remove(), 3700);
+    }catch(e){ console.warn('level up fx', e); }
+  }
   function gainXp(p, a, amount){
     const before = levelInfo(a.xp);
     a.xp = Math.max(0, a.xp + Math.round(amount * xpMul(a)));
@@ -21667,6 +21720,7 @@ window.__TMX_CSS = `
       note('LEVEL ' + after.level + ' · +' + (120 * gained) + ' NEMONS');
       if(after.level >= MAX_LEVEL && before.level < MAX_LEVEL) setTimeout(()=>note('MAX LEVEL · REBIRTH READY'), 1400);
       try{ if(typeof SFX === 'object' && SFX && SFX.level) SFX.level(); }catch(e){}
+      setTimeout(()=>levelUpFx(before.level, after.level, 120 * gained), 900);
     }
     return after;
   }
@@ -24150,6 +24204,8 @@ try{
     sync(c);
     setTimeout(()=>{ cleanup(); try{ if(!win) session.health = 0; finishLevel(win); }catch(e){ console.warn(e); } }, win?500:900);
   }
+  function missNoDmg(c){ c.combo = 0; c.misses++; sync(c); try{ const f = c.root && c.root.querySelector('.tmx-flash'); } catch(e){} }
+  function hollowing(c){ const now = performance.now(); try{ playHitSound(-1); }catch(e){} hurt(c, 8); if(c.over) return; if(!c._gt || now-c._gt>350){ c._gt = now; try{ popToast('HOLLOWING -8 INTEGRITY'); }catch(e){} try{ const f = document.createElement('div'); f.style.cssText='position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,40,70,.4));opacity:1;transition:opacity .35s'; c.root.appendChild(f); requestAnimationFrame(()=>{ f.style.opacity='0'; }); setTimeout(()=>f.remove(),400); }catch(e){} } }
   function hurt(c, n){ c.hp -= n; c.combo = 0; c.misses++; c.root.style.boxShadow=''; sync(c); if(c.hp<=0) end(c,false); }
   function good(c, pts){ c.combo++; c.maxCombo = Math.max(c.maxCombo, c.combo); c.hits++; c.score += pts*Math.min(10, c.combo); try{ playHitSound(Math.min(24,c.combo)); }catch(e){} sync(c); }
 
@@ -24186,12 +24242,12 @@ try{
     function press(ch, forced){
       if(c.over) return;
       let tgt = c.lock || forced;
-      if(c.lock && forced && forced!==c.lock) return;
+      if(c.lock && forced && forced!==c.lock){ hollowing(c); return; }
       if(!tgt){
         const cands = c.ents.filter(e=>e.label[e.typed]===ch).sort((a,b)=>dist(a)-dist(b)); tgt = cands[0];
-        if(!tgt) return;
+        if(!tgt){ hollowing(c); return; }
       }
-      if(tgt.label[tgt.typed]!==ch) return;
+      if(tgt.label[tgt.typed]!==ch){ hollowing(c); return; }
       tgt.typed++;
       if(tgt.typed>=tgt.label.length){ good(c, tgt.type==='word'?150:100); if(tgt.type==='bomb'){ c.hp = Math.min(100, c.hp + 50 + Math.floor(Math.random()*11)); sync(c); try{ popToast('BOMB DEFUSED +HEALTH'); }catch(_){} } kill(tgt,'pop'); }
       else { c.lock = tgt; tgt.el.classList.add('lock'); tgt.el.innerHTML = '<span class="done">'+tgt.label.slice(0,tgt.typed)+'</span>'+tgt.label.slice(tgt.typed); try{ playHitSound(1); }catch(e){} }
@@ -24228,7 +24284,7 @@ try{
         e.el.style.left = e.x+'px'; e.el.style.top = e.y+'px';
         if(d < 52){
           if(e.type==='bomb'){ explode(e); return; }
-          kill(e,'swallow'); hurt(c, 13);
+          kill(e,'swallow'); missNoDmg(c);
         }
       }
       const hud = root.querySelector('.tmx-hud'); if(hud) hud.textContent = 'ASCENDED WRATH · '+c.done+'/'+c.need+' · COMBO x'+c.combo+' · BOMBS: TYPE THEM FIRST';
@@ -24287,11 +24343,11 @@ try{
       if(session.ended){ cleanup(); return; }
       c.last = now; if(session.paused || c.over) { c.keyAt += 16; c.rainAt += 16; return; }
       const age = now - c.keyAt; ttl.style.width = Math.max(0,100-age/keyTime*100)+'%';
-      if(age > keyTime){ boss.classList.remove('hit'); void boss.offsetWidth; boss.classList.add('hit'); hurt(c, 9); if(!c.over) newKey(now); }
+      if(age > keyTime){ boss.classList.remove('hit'); void boss.offsetWidth; boss.classList.add('hit'); missNoDmg(c); if(!c.over) newKey(now); }
       if(now >= c.rainAt){ spawnRain(); if(c.bossHp/maxHp < 0.5) spawnRain(); c.rainAt = now + gap*(0.85+Math.random()*0.4); }
       for(const r of c.rain.slice()){
         const p = (now - r.t0)/fall; r.el.style.top = (-8 + p*104)+'%';
-        if(p >= 1){ c.rain = c.rain.filter(x=>x!==r); r.el.remove(); hurt(c, 7); if(c.over) return; }
+        if(p >= 1){ c.rain = c.rain.filter(x=>x!==r); r.el.remove(); missNoDmg(c); if(c.over) return; }
       }
       const hud = root.querySelector('.tmx-hud'); if(hud) hud.textContent = 'IRON CAVALRY · BOSS ARMOR '+c.bossHp+'/'+maxHp+' · COMBO x'+c.combo;
     }
@@ -24623,7 +24679,7 @@ try{
 
         if(c.ph==='fight'){
           const age = T-c.keyAt; ttl.style.width = Math.max(0,100-age/P.keyTime*100)+'%';
-          if(age>P.keyTime){ flashBody(); hurt(c,9); if(c.over) return; newKey(); }
+          if(age>P.keyTime){ flashBody(); missNoDmg(c); if(c.over) return; newKey(); }
           const low = c.bossHp/P.max < (c.form===2 ? .6 : .45);
           if(T>=c.rainAt){ spawnRain(); if(low && Math.random()<.5) spawnRain(); c.rainAt = T + P.gap*(0.8+Math.random()*0.45)*(low?.85:1); }
           if(!c.fist && T>=c.fistAt) spawnFist();
@@ -24636,7 +24692,7 @@ try{
         for(const r of c.rain.slice()){
           const p = (T-r.t0)/r.fall; r.y = -30 + p*(h+80);
           r.el.style.transform = 'translate3d('+(r.x*w/100).toFixed(1)+'px,'+r.y.toFixed(1)+'px,0) translate(-50%,-50%)';
-          if(p>=1){ c.rain = c.rain.filter(x=>x!==r); r.el.remove(); hurt(c,5); if(c.over) return; }
+          if(p>=1){ c.rain = c.rain.filter(x=>x!==r); r.el.remove(); missNoDmg(c); if(c.over) return; }
         }
         updateFist(dt,w,h,cx); if(c.over) return;
 
@@ -24654,7 +24710,7 @@ try{
             e.el.style.left = e.x+'px'; e.el.style.top = e.y+'px';
             if(d<52){
               if(e.type==='bomb'){ killEnt(e,'swallow'); root.querySelector('.tmx-flash').classList.add('go'); shake(); try{ SFX.boom(); }catch(_){} hurt(c,40); popFx('BOMB REACHED THE VOID'); }
-              else { killEnt(e,'swallow'); hurt(c,10); }
+              else { killEnt(e,'swallow'); missNoDmg(c); }
               if(c.over) return;
             }
           }
