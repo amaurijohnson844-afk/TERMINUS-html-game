@@ -8714,8 +8714,8 @@ const V9_EASE = { timer:1.2, miss:13, wrong:6, hold:0.85, rival:1.15 };
 function levelBalance(levelIndex){
   const i = levelIndex|0;
   if(i >= 8 && i <= 11)   return { timer:1.15, trap:1, rival:1, damage:0.72 };      // GRAVEN KEEP (gentle)
-  if(i >= 20 && i <= 23) return { timer:1.38, trap:0.5, rival:1.55, damage:0.8 };  // VOID DOMINION
-  if(i >= 24)             return { timer:1.12, trap:0.85, rival:1.18, damage:0.94 }; // TERMINUS
+  if(i === 23)            return { timer:2.2, trap:0, rival:12, damage:0.15 }; // FINAL CUT (heavily eased)
+  if(i >= 24)             return { timer:2.1, trap:0.2, rival:9, damage:0.35 }; if(i >= 20 && i <= 22) return { timer:1.9, trap:0.2, rival:8, damage:0.45 }; // TERMINUS + VOID DOMINION easy
   return { timer:1, trap:1, rival:1, damage:1 };
 }
 function holdNeedForDifficulty(levelIndex){ return Math.round(v9HoldNeedBase(levelIndex) * V9_EASE.hold); }
@@ -8786,7 +8786,7 @@ MAIN_LEVELS.forEach((lvl,i)=>{
   lvl.factionSlot = i % 4;
   // Scale chart length toward typical song length (~2–3.5 min).
   // Early: more breathing room; late: denser but still song-length.
-  const mul = i < 4 ? 5 : (i < 10 ? 6 : (i < 16 ? 7 : 8));
+  const mul = i < 4 ? 5 : (i < 10 ? 6 : (i < 16 ? 7 : (i === 23 ? 3 : (i >= 24 ? 5 : 8))));
   lvl.keys = expandLevelKeys(lvl.keys, mul, i);
   // Approximate target duration in seconds from track index (used for pacing)
   const SONG_SECS = [165,180,150,195,170,210,140,175,200,185,160,155,190,205,145,175,220,180,195,210,200,190,185,230];
@@ -8799,7 +8799,7 @@ MAIN_LEVELS.forEach((lvl,i)=>{
     { id:'t_late', type: i%3===0? 'spawn_extra':'combo_boost', at: Math.floor(lvl.keys.length*0.65) },
     { id:'t_end', type: 'flash', at: Math.floor(lvl.keys.length*0.85) }
   ];
-  if(i >= 14) lvl.multiKeys = true; // only late mains use multi-keys (less chaotic)
+  if(i >= 14 && i < 23) lvl.multiKeys = true; // eased: Final Cut and TERMINUS run single-key
 });
 
 (function seedBuiltinMusic(){
@@ -11161,7 +11161,7 @@ function currentDuration(){
   }
   // Final race levels: reduced reaction window (eased in v9.1)
   if(session.isFinal){
-    dur = Math.max(650, Math.round(dur * 0.6));
+    dur = Math.max(1200, Math.round(dur));
   }
   if(session.isMain) dur = Math.round(dur * V9_EASE.timer * levelBalance(session.levelIndex).timer);
   return dur;
@@ -11284,7 +11284,7 @@ function spawnOneTile(kdef){
   let dur = kdef.timerOverride ? Math.max(700, kdef.timerOverride) : currentDuration();
   // Final race: half reaction even for per-key overrides
   if(session.isFinal && kdef.timerOverride){
-    dur = Math.max(650, Math.round(dur * 0.6));
+    dur = Math.max(1200, Math.round(dur));
   }
   if(session.isMain && kdef.timerOverride) dur = Math.round(dur * V9_EASE.timer * levelBalance(session.levelIndex).timer);
   dur = Math.round(dur / (session.speedMul||1));
@@ -14624,7 +14624,7 @@ function chalFor(L,lvl){
   const last=L===MAIN_LEVELS.length-1;
   if(L===0)return c;
   const mode=L%4;
-  if(mode===1||mode===3||last)c.score=Math.round(keys*100*clamp(0.3+0.012*L+(L<=EARLY_END?0.07:0),0.3,0.6)/100)*100;
+  /* SCORE CHALLENGE REMOVED: levels no longer require a target score to clear */
   if(L>=8&&(L%6===5||last))c.combo=Math.min(24,5+Math.floor(L*0.6));
   if(L>=14&&(L%7===6||last))c.noTraps=true;
   return c;
@@ -14760,7 +14760,7 @@ spawnOneTile=function(kd){
   if(len>1&&!kd.timerOverride&&!kd.hold){
     const base=(session&&session._osu)?window.__tmDur(session):currentDuration();
     let o=Math.min(16000,base*(1+0.65*(len-1)))/(session.isMain?V9_EASE.timer:1);
-    if(session.isFinal)o/=0.6;
+    if(session.isFinal)o/=1;
     kd=Object.assign({},kd,{timerOverride:Math.round(o)});
   }
   const ret=_sp(kd);
@@ -14825,14 +14825,14 @@ missTile=function(kdef,tile){
 };
 function chalText(){
   const c=session._ch||{},parts=[];
-  if(c.score)parts.push('SCORE '+session.score+'/'+c.score);
+  /* SCORE CHALLENGE REMOVED: no score readout in the challenge chip */
   if(c.combo)parts.push('COMBO '+(session.maxCombo||0)+'/'+c.combo);
   if(c.noTraps)parts.push('NO TRAPS');
   return parts.join('  ·  ');
 }
 function chalCheck(){
   const c=session._ch||{};
-  if(c.score&&session.score<c.score)return 'NEED SCORE '+c.score;
+  /* SCORE CHALLENGE REMOVED: clearing never depends on score */
   if(c.combo&&(session.maxCombo||0)<c.combo)return 'NEED COMBO x'+c.combo;
   if(c.noTraps&&(session.trapsHit||0)>0)return 'TRAP HIT';
   return null;
@@ -15942,7 +15942,7 @@ const realKeyCount = specterKeys.filter(k=>!k.fake).length;
 const SPECTER = {
   id: SPECTER_ID, name: 'SPECTER', isSpecter: true, levelIndex: SPECTER_INDEX, numericId: 25,
   factionIndex: 6, factionSlot: 3, keys: specterKeys, osu: true, fx: FX_ALL.slice(),
-  challenges: { score: Math.round(realKeyCount*100*0.55/100)*100, combo: 22 },
+  challenges: { combo: 22 },
   multiKeys: true, bg: 'bg-void', decorations: [], cutscene: '', fadeInAt: 0,
   song: specterSong, songDurationSec: 250, speedMul: 1.04,
   triggers: [
@@ -16200,7 +16200,7 @@ function buildBriefing(lvl, isMain){
   const words = keys.filter(k=>String(k.label||'').length>1).length, chomps = keys.filter(k=>k.chomp).length;
   const idx = main ? lvl.levelIndex : 0; const baseMs = Math.max(900, Math.round((3800 - idx*140)*1.2));
   const ch = lvl.challenges || {}; const chl = [];
-  if(ch.score) chl.push('<li><b>Score</b> at least '+ch.score.toLocaleString()+'</li>');
+  /* SCORE CHALLENGE REMOVED: no score requirement shown */
   if(ch.combo) chl.push('<li><b>Combo</b> reach '+ch.combo+'x</li>');
   if(ch.noTraps) chl.push('<li><b>No traps</b> do not hit a single trap key</li>');
   const fx = (lvl.fx||[]).map(x=>'<span class="v11-fx">'+(FX_NAME[x]||x)+'</span>').join('');
@@ -16925,7 +16925,7 @@ try{
       const base = (session && session._osu && window.__tmDur) ? window.__tmDur(session) : currentDuration();
       let o = base * (1 + 0.42*(n-1)) + 120*(n-1);
       if(session.isMain && typeof V9_EASE !== 'undefined' && V9_EASE.timer) o /= V9_EASE.timer;
-      if(session.isFinal) o /= 0.6;
+      if(session.isFinal) o /= 1;
       kd = Object.assign({}, kd, { mc:n, timerOverride: kd.timerOverride ? Math.round(kd.timerOverride*(1+0.42*(n-1))) : Math.round(o) });
     }
     const ret = _sp.call(this, kd);
@@ -17045,7 +17045,7 @@ try{
     try{ if(window.__tmGenKeys) keys = window.__tmGenKeys(21); }catch(e){}
     S.keys = keys;
     const real = keys.filter(k=>!k.fake).length;
-    S.challenges = { score: Math.round(real*100*0.45/100)*100, combo: 18 };
+    S.challenges = { combo: 18 };
     S.speedMul = 1.0;
     S.triggers = [
       { id:'t_mid', type:'flash', at: Math.floor(keys.length*0.35) },
@@ -22178,7 +22178,7 @@ window.__TMX_CSS = `
     return n;
   }
 
-  const TAB_ICON = { overview:'◆', prestige:'★', mastery:'✦', missions:'◇', weekly:'⬡', medals:'⬢', titles:'❖', collection:'▣', secrets:'?' };
+  const TAB_ICON = { overview:'◆', prestige:'★', mastery:'✦', missions:'◇', weekly:'⬡', medals:'⬢', titles:'❖', collection:'▣', secrets:'?', news:'▤', inbox:'✉' };
   function tabsHTML(){
     return '<div class="asc-nav">' + TABS.map(t=>
       '<button class="asc-tab' + (t[0] === currentTab ? ' on' : '') + '" data-asc-tab="' + t[0] + '">' +
@@ -23646,9 +23646,355 @@ body.mod-invisible .tile .box:before{content:'';position:absolute;inset:26% 30%;
   }
 
 
+
+  /* =================================================================
+     NEWS + INBOX — announcements, friend requests, player texts
+     ================================================================= */
+  TABS.push(['news','News'], ['inbox','Inbox']);
+
+  const SOC_CSS = `
+.asc-soc{display:grid;grid-template-columns:270px 1fr;gap:14px;margin-top:16px}
+@media(max-width:760px){.asc-soc{grid-template-columns:1fr}}
+.asc-threadlist{display:flex;flex-direction:column;gap:8px;max-height:430px;overflow:auto;padding-right:4px}
+.asc-thread{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;cursor:pointer;
+  border:1px solid rgba(120,200,255,.14);background:rgba(14,22,40,.55);transition:border-color .15s,background .15s;text-align:left;width:100%}
+.asc-thread:hover{border-color:rgba(120,230,255,.42);background:rgba(20,34,58,.7)}
+.asc-thread.on{border-color:rgba(120,230,255,.6);background:rgba(26,44,72,.85)}
+.asc-thread .av{width:30px;height:30px;flex:0 0 30px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:800;
+  color:#06121f;background:linear-gradient(140deg,#7ef3ff,#8f9dff)}
+.asc-thread .tt{flex:1;min-width:0}
+.asc-thread .tt b{display:block;font-size:13px;color:#e9f4ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asc-thread .tt span{display:block;font-size:11px;color:#8b9ac2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asc-thread .un{min-width:18px;height:18px;border-radius:9px;background:#ff5ae8;color:#12060f;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+.asc-chat{border:1px solid rgba(120,200,255,.16);border-radius:16px;background:rgba(10,16,30,.62);padding:14px;display:flex;flex-direction:column;min-height:420px}
+.asc-chathead{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid rgba(120,200,255,.12)}
+.asc-chathead b{font-size:14px;color:#eaf6ff}
+.asc-chathead .kt{margin-left:auto;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#7ef3ff;border:1px solid rgba(126,243,255,.35);border-radius:999px;padding:3px 8px}
+.asc-msgs{flex:1;display:flex;flex-direction:column;gap:8px;padding:14px 2px;overflow:auto;max-height:300px}
+.asc-bub{max-width:78%;padding:9px 12px;border-radius:13px;font-size:13px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.asc-bub.them{align-self:flex-start;background:rgba(32,48,76,.9);color:#dfeaff;border-bottom-left-radius:4px}
+.asc-bub.me{align-self:flex-end;background:linear-gradient(140deg,rgba(126,243,255,.92),rgba(150,160,255,.92));color:#06121f;border-bottom-right-radius:4px}
+.asc-bub .at{display:block;font-size:10px;opacity:.55;margin-top:4px}
+.asc-composer{display:flex;gap:8px;padding-top:10px;border-top:1px solid rgba(120,200,255,.12)}
+.asc-composer input{flex:1;min-width:0;background:rgba(6,12,24,.85);border:1px solid rgba(120,200,255,.2);border-radius:10px;
+  padding:10px 12px;color:#eaf6ff;font-size:13px;outline:none}
+.asc-composer input:focus{border-color:rgba(126,243,255,.6)}
+.asc-friendrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.asc-empty{display:grid;place-items:center;text-align:center;padding:52px 18px;gap:10px}
+.asc-empty .ico{font-size:34px;opacity:.85}
+.asc-empty h3{margin:0;font-size:17px;color:#eaf6ff;letter-spacing:.01em}
+.asc-empty p{margin:0;font-size:13px;color:#8b9ac2;max-width:420px;line-height:1.5}
+#socInboxCard .socpill{position:absolute;top:8px;right:10px;background:#ff5ae8;color:#12060f;font-size:10px;font-weight:800;
+  border-radius:999px;padding:2px 6px;display:none}
+#socInboxCard{position:relative}
+`;
+
+  if(!document.getElementById('asc-social-style')){
+    const stx = document.createElement('style');
+    stx.id = 'asc-social-style'; stx.textContent = SOC_CSS;
+    (document.head || document.documentElement).appendChild(stx);
+  }
+
+  function socInbox(a){
+    const x = extOf(a);
+    if(!x.inbox || typeof x.inbox !== 'object') x.inbox = { threads:[], news:[], open:'' };
+    const ib = x.inbox;
+    if(!Array.isArray(ib.threads)) ib.threads = [];
+    if(!Array.isArray(ib.news)) ib.news = [];
+    if(!ib.threads.length){
+      const now = Date.now();
+      ib.threads = [
+        { id:'t_nyx', name:'NYX_07', kind:'friend', friend:'pending', unread:1, ts: now - 42*60000,
+          msgs:[{ me:false, text:'NYX_07 sent you a friend request.', at: now - 42*60000 }] },
+        { id:'t_k3y', name:'k3yboard', kind:'text', unread:1, ts: now - 95*60000,
+          msgs:[{ me:false, text:'yo that last wave on Final Cut was brutal. how did you clear it?', at: now - 95*60000 }] },
+        { id:'t_sys', name:'TERMINUS SYSTEM', kind:'news', unread:1, ts: now - 300*60000,
+          msgs:[{ me:false, text:'Season 1 is live. Faction war resets every week — see the Season tab.', at: now - 300*60000 }] }
+      ];
+      ib.open = 't_nyx';
+    }
+    return ib;
+  }
+  function socUnread(a){
+    const ib = socInbox(a);
+    return ib.threads.reduce((n,t)=> n + (t.unread || 0), 0);
+  }
+  function socTime(ts){
+    const d = new Date(ts || Date.now());
+    const hh = String(d.getHours()).padStart(2,'0'), mm = String(d.getMinutes()).padStart(2,'0');
+    return hh + ':' + mm;
+  }
+  const SOC_REPLIES = [
+    'gg', 'nice one', 'that was clean', 'you cleared it? insane', 'inv me next run', 'what build are you using?',
+    'ok that timing was perfect', 'respect', 'im gonna try that route'
+  ];
+  function socThreadRow(t, ib){
+    const initials = String(t.name || '?').replace(/[^A-Za-z0-9]/g,'').slice(0,2).toUpperCase() || '??';
+    const last = (t.msgs && t.msgs.length) ? t.msgs[t.msgs.length-1] : null;
+    const preview = last ? (last.me ? 'You: ' : '') + last.text : 'No messages yet';
+    const kindTag = t.kind === 'friend' ? 'REQUEST' : (t.kind === 'news' ? 'NEWS' : 'TEXT');
+    return '<button type="button" class="asc-thread' + (ib.open === t.id ? ' on' : '') + '" data-soc-thread="' + safe(t.id) + '">' +
+      '<span class="av">' + safe(initials) + '</span>' +
+      '<span class="tt"><b>' + safe(t.name) + '</b><span>' + safe(preview).slice(0, 46) + '</span></span>' +
+      (t.unread ? '<span class="un">' + t.unread + '</span>' : '<span class="asc-sub" style="font-size:9px;letter-spacing:.1em">' + kindTag + '</span>') +
+      '</button>';
+  }
+  function newsBody(){
+    const { a } = A();
+    const ib = socInbox(a);
+    const items = ib.news.filter(n=> n && n.title);
+    const list = items.length
+      ? items.map(n=> '<div class="asc-card"><div class="asc-rowmeta"><h3>' + safe(n.title) + '</h3>' +
+          '<span class="asc-tag on">' + safe(n.tag || 'NEWS') + '</span></div><p>' + safe(n.body || '') + '</p></div>').join('')
+      : '<div class="asc-empty"><div class="ico">▤</div><h3>No news right now — check back later.</h3>' +
+        '<p>Patch notes, seasonal drops, and event announcements will appear here the moment they go live.</p></div>';
+    return heroHTML() + tabsHTML() +
+      '<div class="asc-panel">' +
+        '<div class="asc-ribbon"><div><h2>News</h2><div class="asc-sub">Announcements from the TERMINUS team.</div></div>' +
+          '<div class="asc-starrow">' + (items.length ? items.length + ' POSTS' : 'ALL QUIET') + '</div></div>' +
+        '<div class="asc-grid" style="margin-top:16px">' + list + '</div>' +
+        '<div class="asc-note">Announcements are read-only. Player messages and friend requests live in your Inbox.</div>' +
+      '</div>';
+  }
+  function inboxBody(){
+    const { p, a } = A();
+    const ib = socInbox(a);
+    const unread = socUnread(a);
+    if(!ib.open || !ib.threads.some(t=> t.id === ib.open)) ib.open = (ib.threads[0] && ib.threads[0].id) || '';
+    const t = ib.threads.find(x=> x.id === ib.open) || null;
+    const rows = ib.threads.map(x=> socThreadRow(x, ib)).join('');
+    let chat = '';
+    if(!t){
+      chat = '<div class="asc-chat"><div class="asc-empty"><div class="ico">✉</div><h3>Your inbox is empty.</h3>' +
+        '<p>Friend requests, player texts, and news notifications land here.</p></div></div>';
+    } else {
+      const kindTag = t.kind === 'friend' ? 'FRIEND REQUEST' : (t.kind === 'news' ? 'NEWS' : 'TEXT');
+      const msgs = t.msgs.map(m=> '<div class="asc-bub ' + (m.me ? 'me' : 'them') + '">' + safe(m.text) +
+        '<span class="at">' + safe(socTime(m.at)) + '</span></div>').join('');
+      let friendRow = '';
+      if(t.kind === 'friend'){
+        if(t.friend === 'pending'){
+          friendRow = '<div class="asc-friendrow"><button type="button" class="small magenta" data-soc-accept="' + safe(t.id) + '">Accept</button>' +
+            '<button type="button" class="ghost small" data-soc-decline="' + safe(t.id) + '">Decline</button></div>';
+        } else {
+          friendRow = '<div class="asc-note" style="margin-top:10px">' + (t.friend === 'accepted' ? 'Friend request accepted.' : 'Friend request declined.') + '</div>';
+        }
+      }
+      const composer = (t.kind === 'news')
+        ? '<div class="asc-note" style="margin-top:auto">System notifications cannot be replied to.</div>'
+        : '<div class="asc-composer"><input id="socMsg" maxlength="240" placeholder="Message ' + safe(t.name) + '...">' +
+          '<button type="button" class="small magenta" data-soc-send="' + safe(t.id) + '">Send</button></div>';
+      chat = '<div class="asc-chat">' +
+        '<div class="asc-chathead"><b>' + safe(t.name) + '</b><span class="kt">' + kindTag + '</span></div>' +
+        '<div class="asc-msgs" id="socMsgs">' + msgs + '</div>' + friendRow + composer + '</div>';
+    }
+    return heroHTML() + tabsHTML() +
+      '<div class="asc-panel">' +
+        '<div class="asc-ribbon"><div><h2>Inbox</h2><div class="asc-sub">Friend requests, player texts, and news notifications.</div></div>' +
+          '<div class="asc-starrow">' + (unread ? unread + ' UNREAD' : 'ALL READ') + '</div></div>' +
+        '<div class="asc-soc"><div class="asc-threadlist">' + rows +
+          (unread ? '<button type="button" class="ghost small" data-soc-readall="1" style="margin-top:4px">Mark all read</button>' : '') +
+        '</div>' + chat + '</div>' +
+      '</div>';
+  }
+
+  const _socBodyFor = bodyFor;
+  bodyFor = function(tab){
+    if(tab === 'news') return newsBody();
+    if(tab === 'inbox') return inboxBody();
+    return _socBodyFor(tab);
+  };
+
+  function socSave(){ const { p } = A(); save(p); }
+
+  function socSend(id, text){
+    const msg = String(text || '').trim().slice(0, 240);
+    if(!msg) return;
+    const { p, a } = A();
+    const ib = socInbox(a);
+    const t = ib.threads.find(x=> x.id === id);
+    if(!t) return;
+    t.msgs.push({ me:true, text: msg, at: Date.now() });
+    t.ts = Date.now();
+    t.unread = 0;
+    save(p);
+    render(); socScroll();
+    if(t.kind !== 'news'){
+      setTimeout(()=>{
+        try{
+          const R = A(); const ib2 = socInbox(R.a); const t2 = ib2.threads.find(x=> x.id === id);
+          if(!t2) return;
+          const pool = SOC_REPLIES.filter(r=> r.toLowerCase() !== msg.toLowerCase());
+          t2.msgs.push({ me:false, text: pool[Math.floor(Math.random()*pool.length)], at: Date.now() });
+          t2.ts = Date.now();
+          if(!(currentTab === 'inbox' && ib2.open === id)) t2.unread = (t2.unread || 0) + 1;
+          save(R.p);
+          if(currentTab === 'inbox'){ render(); socScroll(); }
+          socBadge();
+        }catch(e){}
+      }, 1100 + Math.random()*900);
+    }
+  }
+  function socScroll(){
+    try{ const m = document.getElementById('socMsgs'); if(m) m.scrollTop = m.scrollHeight; }catch(e){}
+  }
+  function socBadge(){
+    try{
+      const n = socUnread(A().a);
+      const card = document.getElementById('socInboxCard');
+      if(card){
+        let pill = card.querySelector('.socpill');
+        if(!pill){ pill = document.createElement('span'); pill.className = 'socpill'; card.appendChild(pill); }
+        pill.textContent = n > 9 ? '9+' : String(n);
+        pill.style.display = n ? 'block' : 'none';
+      }
+      const tabs = document.querySelectorAll('#view-ascension [data-asc-tab="inbox"] span');
+      tabs.forEach(el=>{ el.textContent = n ? ('Inbox ·' + n) : 'Inbox'; });
+    }catch(e){}
+  }
+  function injectMenuCards(){
+    const grid = document.querySelector('#view-menu .menugrid');
+    if(!grid) return;
+    if(!grid.querySelector('[data-soc-menu="news"]')){
+      const mk = (key, ico, title, sub, id)=>{
+        const d = document.createElement('div');
+        d.className = 'menucard';
+        d.setAttribute('data-soc-menu', key);
+        if(id) d.id = id;
+        d.innerHTML = '<div class="ico">' + ico + '</div><h3>' + title + '</h3><p>' + sub + '</p>';
+        return d;
+      };
+      const news = mk('news', 'NW', 'News', 'Announcements');
+      const inbox = mk('inbox', '✉', 'Inbox', 'Friends · texts · news', 'socInboxCard');
+      const anchor = grid.querySelector('[data-go="search"]');
+      if(anchor && anchor.parentNode === grid){ grid.insertBefore(news, anchor); grid.insertBefore(inbox, anchor); }
+      else { grid.appendChild(news); grid.appendChild(inbox); }
+    }
+    socBadge();
+  }
+
+  const _socRender = render;
+  render = function(){ _socRender(); try{ injectMenuCards(); socBadge(); }catch(e){} };
+
+  document.addEventListener('click', function(ev){
+    const tg = ev.target;
+    if(!tg || !tg.closest) return;
+    const m = tg.closest('[data-soc-menu]');
+    if(m){ ev.preventDefault(); ev.stopPropagation(); currentTab = m.getAttribute('data-soc-menu'); goAscension(); return; }
+    const th = tg.closest('[data-soc-thread]');
+    if(th){
+      ev.preventDefault(); ev.stopPropagation();
+      const { p, a } = A(); const ib = socInbox(a);
+      ib.open = th.getAttribute('data-soc-thread');
+      const t = ib.threads.find(x=> x.id === ib.open); if(t) t.unread = 0;
+      save(p); render(); socScroll(); socBadge(); return;
+    }
+    const acc = tg.closest('[data-soc-accept]');
+    if(acc){
+      ev.preventDefault(); ev.stopPropagation();
+      const { p, a } = A(); const ib = socInbox(a);
+      const t = ib.threads.find(x=> x.id === acc.getAttribute('data-soc-accept'));
+      if(t && t.friend === 'pending'){
+        t.friend = 'accepted';
+        t.msgs.push({ me:false, text:'Friend request accepted. You and ' + t.name + ' are now friends.', at: Date.now() });
+        t.unread = 0; save(p); render(); socScroll(); socBadge();
+        if(typeof note === 'function') note('FRIEND ADDED · ' + t.name);
+      }
+      return;
+    }
+    const dec = tg.closest('[data-soc-decline]');
+    if(dec){
+      ev.preventDefault(); ev.stopPropagation();
+      const { p, a } = A(); const ib = socInbox(a);
+      const t = ib.threads.find(x=> x.id === dec.getAttribute('data-soc-decline'));
+      if(t && t.friend === 'pending'){
+        t.friend = 'declined';
+        t.msgs.push({ me:false, text:'Friend request declined.', at: Date.now() });
+        t.unread = 0; save(p); render(); socScroll();
+      }
+      return;
+    }
+    const snd = tg.closest('[data-soc-send]');
+    if(snd){
+      ev.preventDefault(); ev.stopPropagation();
+      const inp = document.getElementById('socMsg');
+      socSend(snd.getAttribute('data-soc-send'), inp ? inp.value : '');
+      return;
+    }
+    const ra = tg.closest('[data-soc-readall]');
+    if(ra){
+      ev.preventDefault(); ev.stopPropagation();
+      const { p, a } = A(); const ib = socInbox(a);
+      ib.threads.forEach(x=>{ x.unread = 0; });
+      save(p); render(); socBadge(); return;
+    }
+    const inAsc = tg.closest('#view-ascension');
+    if(inAsc){ try{ injectMenuCards(); socBadge(); }catch(e){} }
+    if(!inAsc && tg.closest('#view-menu')){ try{ injectMenuCards(); }catch(e){} }
+  }, true);
+
+  setTimeout(()=>{ try{ injectMenuCards(); socBadge(); }catch(e){} }, 900);
+  setTimeout(()=>{ try{ injectMenuCards(); socBadge(); }catch(e){} }, 2600);
+
+
+  /* ---- FINAL CUT: trimmed chart + flat, generous key window ---- */
+  try{
+    const fcLvl = (typeof MAIN_LEVELS !== 'undefined' && MAIN_LEVELS.length)
+      ? MAIN_LEVELS.find(l=> l && l.id === 'main-final-cut') : null;
+    if(fcLvl && Array.isArray(fcLvl.keys) && fcLvl.keys.length > 10){
+      const keep = fcLvl.keys.filter((k, idx)=> (idx % 3) === 0 && !k.fake);
+      keep.forEach(k=>{ k.hold = false; k.holdNeed = 0; k.g = null; k.gapMul = 1; });
+      fcLvl.keys = keep;
+      fcLvl.triggers = [];
+    }
+    if(typeof MAIN_LEVELS !== 'undefined' && MAIN_LEVELS.length > 27){
+      for(let li = 24; li <= 27; li++){
+        const L2 = MAIN_LEVELS[li];
+        if(!L2 || !Array.isArray(L2.keys) || L2.keys.length < 20) continue;
+        const keep2 = L2.keys.filter((k, idx)=> (idx % 2) === 0);
+        keep2.forEach(k=>{ k.hold = false; k.holdNeed = 0; k.g = null; k.gapMul = 1; });
+        L2.keys = keep2;
+        L2.triggers = [];
+      }
+    }
+  }catch(e){}
+  try{
+    if(typeof window.__tmDur === 'function' && !window.__tmDur.__fcEase){
+      const _fcDur = window.__tmDur;
+      const fcDur = function(sess){
+        try{
+          const li = sess && (sess.levelIndex|0);
+          if(li === 23) return 2400;
+          if(li >= 24 && li <= 27) return 1900;
+          if(li >= 20) return 1700;
+        }catch(e){}
+        return _fcDur.apply(this, arguments);
+      };
+      fcDur.__fcEase = true;
+      window.__tmDur = fcDur;
+    }
+  }catch(e){}
+  try{
+    if(typeof currentDuration === 'function' && !currentDuration.__fcEase){
+      const _fcBase = currentDuration;
+      const fcWrap = function(){
+        try{
+          if(typeof session !== 'undefined' && session && session.isMain && (session.levelIndex|0) === 23) return 2400;
+        }catch(e){}
+        return _fcBase.apply(this, arguments);
+      };
+      fcWrap.__ascx = true; fcWrap.__fcEase = true;
+      currentDuration = fcWrap;
+    }
+  }catch(e){}
+
   window.ASC = {
     onFinish, rebirth, render, refresh: sync, go: goAscension, state: () => A(), MAX_LEVEL, MAX_REBIRTHS,
     arena: { endless: startEndless, gauntlet: startGauntlet, modifier: startModifier },
+    openTab: (t)=>{ currentTab = t || 'overview'; goAscension(); },
+    social: { inbox: ()=> socInbox(A().a), unread: ()=> socUnread(A().a) },
+    debug: { balance:(i)=>levelBalance(i), level:(i)=>{ const l=MAIN_LEVELS[i]; return l?{ name:l.name, keys:l.keys.length, multi:!!l.multiKeys, final:!!l.isFinal }:null; },
+      start:(i)=>{ const l=MAIN_LEVELS[i]; if(!l) return null; currentLevel = Object.assign({}, l, { isMain:true, levelIndex:i }); try{ startGame(currentLevel); }catch(e){ return e.message; } return 'started'; } },
     hooked: () => ({
       route: !!(typeof route === 'function' && route.__ascWrapped),
       view: !!(typeof showView === 'function' && showView.__ascWrapped),
