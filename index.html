@@ -24461,7 +24461,21 @@ try{
       box-shadow:0 16px 0 var(--c3),0 0 40px var(--glow),0 0 90px var(--glow),inset 0 0 0 3px rgba(0,0,0,.45)}
     .spb-face{position:absolute;left:14px;right:14px;top:12px;bottom:18px;border-radius:22px;background:linear-gradient(160deg,var(--c1),var(--c2) 70%);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -8px 16px rgba(0,0,0,.35)}
     .spb.f2 .spb-cap{animation:spbGlow 1.6s ease-in-out infinite}
-    @keyframes spbGlow{50%{box-shadow:0 16px 0 var(--c3),0 0 60px var(--glow),0 0 140px var(--glow),inset 0 0 0 3px rgba(255,255,255,.4)}}
+    /* PHASE TWO: visibly ascended knight silhouette, not just a palette swap */
+    .spb.f2 .spb-wing{top:-42px;width:410px;height:350px;filter:drop-shadow(0 0 16px #35caff) drop-shadow(0 0 30px rgba(40,155,255,.8))}
+    .spb.f2 .spb-wing.l{left:-382px}
+    .spb.f2 .spb-wing.r{left:252px}
+    .spb.f2 .spb-wing::before,.spb.f2 .spb-wing::after{content:"";position:absolute;z-index:2;top:34px;width:42%;height:86%;background:linear-gradient(145deg,#e8fcff 0%,#54caff 22%,#1765c8 58%,#071b55 100%);border:3px solid #b8f4ff;box-shadow:0 0 18px #39c8ff, inset 0 0 18px rgba(255,255,255,.55);clip-path:polygon(50% 0,100% 18%,82% 42%,100% 100%,48% 76%,0 100%,19% 43%,0 18%);opacity:.92}
+    .spb.f2 .spb-wing::before{left:4%;transform:rotate(-17deg)}
+    .spb.f2 .spb-wing::after{right:4%;transform:rotate(17deg) scaleX(-1)}
+    .spb.f2 .spb-cap{transform:scale(1.13);box-shadow:0 20px 0 #061a49,0 0 65px #31c5ff,0 0 150px rgba(45,175,255,.9),inset 0 0 0 4px #d9fbff}
+    .spb.f2 .spb-cap::before,.spb.f2 .spb-cap::after{content:"";position:absolute;z-index:4;top:76px;width:76px;height:112px;background:linear-gradient(135deg,#f5ffff,#69cfff 34%,#174b9e 70%,#07163e);border:3px solid #b9f5ff;box-shadow:0 0 20px #31bfff,inset 0 0 12px rgba(255,255,255,.65);clip-path:polygon(50% 0,100% 24%,82% 100%,50% 82%,18% 100%,0 24%)}
+    .spb.f2 .spb-cap::before{left:-52px;transform:rotate(-24deg)}
+    .spb.f2 .spb-cap::after{right:-52px;transform:rotate(24deg) scaleX(-1)}
+    .spb.f2 .spb-face::before{content:"";position:absolute;z-index:5;left:50%;top:10px;transform:translateX(-50%);width:118px;height:18px;background:linear-gradient(90deg,transparent,#e8ffff 20%,#50d6ff 50%,#e8ffff 80%,transparent);box-shadow:0 0 22px #42caff;border-radius:50%}
+    .spb.f2 .spb-face::after{content:"";position:absolute;z-index:5;left:50%;bottom:4px;transform:translateX(-50%);width:94px;height:34px;background:linear-gradient(180deg,#d9fbff,#348fe0 55%,#09245f);clip-path:polygon(50% 0,100% 35%,78% 100%,22% 100%,0 35%);filter:drop-shadow(0 0 10px #3bcaff)}
+    .spb.f2 .spb-horns{transform:scale(1.18) translateY(-8px);filter:drop-shadow(0 0 12px #39caff)}
+    @keyframes spbGlow{50%{box-shadow:0 20px 0 #061a49,0 0 75px #31c5ff,0 0 170px rgba(45,175,255,1),inset 0 0 0 4px rgba(255,255,255,.85)}}
     .spb-plate{position:absolute;left:0;right:0;top:48%;transform:translateY(-8%);text-align:center;font-size:92px;line-height:1;font-weight:900;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.4),0 0 22px rgba(255,255,255,.7);pointer-events:auto;cursor:pointer}
     .spb-arm{position:absolute;inset:0;width:280px;height:280px;overflow:visible;pointer-events:none}
     .spb-arm .ar{transform-box:fill-box;transform-origin:center}
