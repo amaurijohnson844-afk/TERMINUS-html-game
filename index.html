@@ -24262,7 +24262,24 @@ try{
   }
   function missNoDmg(c){ c.combo = 0; c.misses++; sync(c); try{ const f = c.root && c.root.querySelector('.tmx-flash'); } catch(e){} }
   function hollowing(c){ const now = performance.now(); try{ playHitSound(-1); }catch(e){} hurt(c, 4); if(c.over) return; if(!c._gt || now-c._gt>350){ c._gt = now; try{ popToast('HOLLOWING -8 INTEGRITY'); }catch(e){} try{ const f = document.createElement('div'); f.style.cssText='position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,40,70,.4));opacity:1;transition:opacity .35s'; c.root.appendChild(f); requestAnimationFrame(()=>{ f.style.opacity='0'; }); setTimeout(()=>f.remove(),400); }catch(e){} } }
-  function hurt(c, n){ c.hp -= n; c.combo = 0; c.misses++; c.root.style.boxShadow=''; sync(c); if(c.hp<=0) end(c,false); }
+  function hurt(c, n){
+    // Training mode is a safe practice space for every special encounter,
+    // including Specter's final-boss fight and its direct hit hazards.
+    if(typeof session !== 'undefined' && session && session.training){
+      c.hp = Math.max(1, c.hp);
+      c.combo = 0;
+      c.misses++;
+      c.root.style.boxShadow='';
+      sync(c);
+      return;
+    }
+    c.hp -= n;
+    c.combo = 0;
+    c.misses++;
+    c.root.style.boxShadow='';
+    sync(c);
+    if(c.hp<=0) end(c,false);
+  }
   function good(c, pts){ c.combo++; c.maxCombo = Math.max(c.maxCombo, c.combo); c.hits++; c.score += pts*Math.min(10, c.combo); try{ playHitSound(Math.min(24,c.combo)); }catch(e){} sync(c); }
 
   /* ---------- Ascended Wrath: black hole ---------- */
