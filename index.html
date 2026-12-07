@@ -11112,7 +11112,7 @@ function startRivalAI(){
         el.style.top = key.y+'%';
       }
     });
-    if(session.rivalProgress >= session.rivalNeed){
+    if(!session.training && session.rivalProgress >= session.rivalNeed){
       clearInterval(session._rivalTimer);
       if(!session.ended){
         popToast('AI WINS');
@@ -11641,7 +11641,7 @@ function hitTile(kdef, tile){
 
   if(kdef.fake){
     session.combo = 0;
-    session.health = Math.max(0, session.health - 28);
+    if(!session.training) session.health = Math.max(0, session.health - 28); else session.health = 100000;
     session.trapsHit = (session.trapsHit||0) + 1;
     updateHud();
     flashfx.classList.remove('go','miss'); void flashfx.offsetWidth; flashfx.classList.add('go','miss');
@@ -13293,7 +13293,7 @@ hitTile = function(kdef, tile){
     v6Judge(kdef.x, kdef.y, 'TRAP!', 'bad');
     v6Rumble(1, 0.6, 220);
     session.combo = 0;
-    session.health = Math.max(0, session.health - 28);
+    if(!session.training) session.health = Math.max(0, session.health - 28); else session.health = 100000;
     session.trapsHit = (session.trapsHit||0) + 1;
     updateHud();
     flashfx.classList.remove('go','miss'); void flashfx.offsetWidth; flashfx.classList.add('go','miss');
