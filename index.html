@@ -24474,6 +24474,10 @@ try{
     .spb.f2 .spb-face::before{content:"";position:absolute;z-index:5;left:50%;top:10px;transform:translateX(-50%);width:118px;height:18px;background:linear-gradient(90deg,transparent,#e8ffff 20%,#50d6ff 50%,#e8ffff 80%,transparent);box-shadow:0 0 22px #42caff;border-radius:50%}
     .spb.f2 .spb-face::after{content:"";position:absolute;z-index:5;left:50%;bottom:4px;transform:translateX(-50%);width:94px;height:34px;background:linear-gradient(180deg,#d9fbff,#348fe0 55%,#09245f);clip-path:polygon(50% 0,100% 35%,78% 100%,22% 100%,0 35%);filter:drop-shadow(0 0 10px #3bcaff)}
     .spb.f2 .spb-horns{transform:scale(1.18) translateY(-8px);filter:drop-shadow(0 0 12px #39caff)}
+    .spb.f2 .spb-arm .f2only{display:inline}
+    .spb.f2 .spb-arm .f2only path{filter:drop-shadow(0 1px 2px rgba(0,0,0,.65))}
+    .spb.f2 .spb-arm .a-helm{filter:drop-shadow(0 0 5px rgba(75,190,255,.75))}
+    .spb.f2 .spb-arm .a-pl,.spb.f2 .spb-arm .a-pr{filter:drop-shadow(0 0 6px rgba(65,175,255,.7))}
     @keyframes spbGlow{50%{box-shadow:0 20px 0 #061a49,0 0 75px #31c5ff,0 0 170px rgba(45,175,255,1),inset 0 0 0 4px rgba(255,255,255,.85)}}
     .spb-plate{position:absolute;left:0;right:0;top:48%;transform:translateY(-8%);text-align:center;font-size:92px;line-height:1;font-weight:900;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.4),0 0 22px rgba(255,255,255,.7);pointer-events:auto;cursor:pointer}
     .spb-arm{position:absolute;inset:0;width:280px;height:280px;overflow:visible;pointer-events:none}
@@ -24554,6 +24558,16 @@ try{
         '<g class="ar a-pl"><path d="M2,126 Q4,98 44,102 L80,114 L80,206 Q30,208 10,176 Z" fill="url(#spbSt)" '+STROKE+'/><path d="M4,122 L-18,92 L30,106 Z" fill="#cfd6e6" '+STROKE+'/><path d="M10,150 H70 M10,178 H66" stroke="#10121c" stroke-width="3"/><circle cx="40" cy="128" r="5" style="fill:var(--c1)" stroke="#10121c" stroke-width="2"/></g>'+
         '<g class="ar a-pr" transform="translate(280,0) scale(-1,1)"><g class="ar a-pr2"><path d="M2,126 Q4,98 44,102 L80,114 L80,206 Q30,208 10,176 Z" fill="url(#spbSt)" '+STROKE+'/><path d="M4,122 L-18,92 L30,106 Z" fill="#cfd6e6" '+STROKE+'/><path d="M10,150 H70 M10,178 H66" stroke="#10121c" stroke-width="3"/><circle cx="40" cy="128" r="5" style="fill:var(--c1)" stroke="#10121c" stroke-width="2"/></g></g>'+
         '<g class="ar a-belt"><path d="M40,222 H240 L228,262 H52 Z" fill="url(#spbSt)" '+STROKE+'/><circle cx="140" cy="242" r="11" style="fill:var(--c1)" stroke="#10121c" stroke-width="3"/><circle cx="72" cy="242" r="4" fill="#cfd6e6"/><circle cx="208" cy="242" r="4" fill="#cfd6e6"/></g>'+
+        '<g class="f2only" stroke="#d8f7ff" stroke-width="3" stroke-linejoin="round">'+
+          '<path d="M84 112 L140 96 L196 112 L184 176 L140 204 L96 176 Z" fill="#123b78"/>'+
+          '<path d="M140 101 L174 119 L165 165 L140 184 L115 165 L106 119 Z" fill="#67caff"/>'+
+          '<path d="M140 111 L158 133 L140 159 L122 133 Z" fill="#e8fcff" stroke="#55caff" stroke-width="4"/>'+
+          '<path d="M84 120 L48 112 L22 142 L48 174 L88 164 Z" fill="#174b91"/>'+
+          '<path d="M196 120 L232 112 L258 142 L232 174 L192 164 Z" fill="#174b91"/>'+
+          '<path d="M48 136 L76 145 L66 162 L42 154 Z M232 136 L204 145 L214 162 L238 154 Z" fill="#b8efff"/>'+
+          '<path d="M112 174 L140 194 L168 174 L160 210 L140 222 L120 210 Z" fill="#0b2457"/>'+
+          '<path d="M128 194 L140 202 L152 194 L146 214 L134 214 Z" fill="#d8faff" stroke="#3bb8ff"/>'+
+        '</g>'+
       '</svg></div>';
 
     function fistSVG(){
@@ -24572,7 +24586,7 @@ try{
     }
 
     const P1 = { max:64, fall:1950, gap:700, keyTime:5400, wind:2700, punch:190, fistMin:8200, fistVar:3000, holeAt:[.72,.44,.20], need:[12,16,20], hgap:[1050,900,780], hspd:[82,96,110] };
-    const P2 = { max:56, fall:1550, gap:540, keyTime:4100, wind:2050, punch:155, fistMin:5400, fistVar:2600, holeAt:[.62,.30], need:[17,22], hgap:[720,620], hspd:[112,128] };
+    const P2 = { max:54, fall:1600, gap:555, keyTime:4200, wind:2125, punch:155, fistMin:5550, fistVar:2600, holeAt:[.62,.30], need:[17,22], hgap:[735,635], hspd:[108,124] };
     const FIST_DMG = 50;
     const KEY_DMG = 13;
 
@@ -24651,7 +24665,19 @@ try{
         }catch(e){}
         end(c,true);
       }
-      function killRain(r, silent){ c.rain = c.rain.filter(x=>x!==r); r.el.style.transition='transform .22s,opacity .22s'; r.el.style.transform += ' scale(1.7)'; r.el.style.opacity='0'; setTimeout(()=>r.el.remove(),260); if(!silent) good(c,50); }
+      function killRain(r, silent){
+        c.rain = c.rain.filter(x=>x!==r);
+        r.el.style.transition='transform .22s,opacity .22s';
+        r.el.style.transform += ' scale(1.7)';
+        r.el.style.opacity='0';
+        setTimeout(()=>r.el.remove(),260);
+        if(!silent){
+          good(c,50);
+          c.hp = Math.min(100, c.hp+5);
+          sync(c);
+          popFx('+5 INTEGRITY');
+        }
+      }
       function spawnRain(){
         const label = freeLetter(); const el = document.createElement('div'); el.className = 'tmx-r'; el.textContent = label; root.appendChild(el);
         const r = { el, label, x: 6+Math.random()*88, t0: c.T, fall: P.fall*(0.85+Math.random()*0.3), y:-30 };
