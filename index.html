@@ -473,6 +473,16 @@
   @keyframes starGlow{ 0%{ opacity:.75; transform:scale(1);} 100%{ opacity:1; transform:scale(1.08);} }
   @keyframes starGlowHard{ 0%{ opacity:.85; transform:scale(1) rotate(-4deg);} 100%{ opacity:1; transform:scale(1.15) rotate(4deg);} }
 
+
+  .training-panel{margin:14px 0;padding:16px;border:1px solid rgba(93,255,245,.42);border-radius:12px;background:linear-gradient(145deg,rgba(15,30,60,.9),rgba(35,18,65,.8));box-shadow:0 0 22px rgba(93,255,245,.08)}
+  .training-panel h3{font-family:'Orbitron',sans-serif;color:var(--cyan);font-size:14px;letter-spacing:2px;margin:0 0 5px}
+  .training-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+  .training-grid label{display:block;color:#9ca9ce;font-size:11px;letter-spacing:1px;margin-bottom:5px}
+  .training-grid input,.training-grid select{width:100%}
+  .training-panel .training-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .training-note{font-size:11px;color:#8795ba;margin-top:8px}
+  .training-active{position:absolute;top:62px;left:50%;transform:translateX(-50%);z-index:22;padding:5px 12px;border:1px solid var(--gold);border-radius:20px;background:rgba(10,12,24,.8);color:var(--gold);font:10px Orbitron,sans-serif;letter-spacing:1px;white-space:nowrap}
+
   /* ---------- stage / gameplay ---------- */
   .stage{
     position:relative; width:100%; height:78vh; min-height:520px;
@@ -8733,26 +8743,28 @@ const CUTSCENE_LINES = [
   'Final cut. Everything you learned, now.'
 ];
 const BG_CLASSES = ['bg-neon','bg-violet','bg-ember','bg-void','bg-grid','bg-aurora'];
-const V9_EASE = { timer:1.2, miss:13, wrong:6, hold:0.85, rival:1.15 };
+const V9_EASE = { timer:1.55, miss:7, wrong:3, hold:0.60, rival:0.80 };
 
-/* Campaign balance pass: Void Dominion gets a real breather, TERMINUS a small one. */
+/* Campaign balance pass: gentler timers, fewer hazards, and lighter penalties throughout. */
 function levelBalance(levelIndex){
   const i = levelIndex|0;
-  if((i >= 24 && i <= 27) || (i >= 32 && i <= 35)) return { timer:1, trap:0, rival:1, damage:1 };
-  if(i >= 8 && i <= 11)   return { timer:1.15, trap:1, rival:1, damage:0.72 };      // GRAVEN KEEP (gentle)
-  if(i === 23)            return { timer:2.2, trap:0, rival:12, damage:0.15 }; // FINAL CUT (heavily eased)
-  if(i >= 28 && i <= 31)   return { timer:0.4, trap:4, rival:0.45, damage:2.5 }; if(i >= 20 && i <= 22) return { timer:1.9, trap:0.2, rival:8, damage:0.45 }; // TERMINUS + VOID DOMINION easy
-  return { timer:1, trap:1, rival:1, damage:1 };
+  if(i === 23) return { timer:2.35, trap:0, rival:2.5, damage:0.35 }; // FINAL CUT: generous reaction window
+  if(i >= 28 && i <= 31) return { timer:1.9, trap:0.25, rival:0.75, damage:0.45 }; // TERMINUS finale
+  if(i >= 20 && i <= 22) return { timer:2.0, trap:0.3, rival:0.8, damage:0.5 }; // VOID DOMINION
+  if((i >= 24 && i <= 27) || (i >= 32 && i <= 35)) return { timer:1.55, trap:0.35, rival:0.8, damage:0.6 };
+  if(i >= 8 && i <= 11) return { timer:1.65, trap:0.4, rival:0.8, damage:0.6 }; // GRAVEN KEEP
+  if(i >= 12 && i <= 19) return { timer:1.5, trap:0.45, rival:0.8, damage:0.65 };
+  return { timer:1.5, trap:0.4, rival:0.8, damage:0.65 };
 }
 function holdNeedForDifficulty(levelIndex){ return Math.round(v9HoldNeedBase(levelIndex) * V9_EASE.hold); }
 function v9HoldNeedBase(levelIndex){
   // ms you must hold — slightly nerfed for fairness
   const i = levelIndex|0;
-  if(i >= 16) return 620;
-  if(i >= 12) return 500;
-  if(i >= 8) return 400;
-  if(i >= 4) return 320;
-  return 240;
+  if(i >= 16) return 380;
+  if(i >= 12) return 340;
+  if(i >= 8) return 300;
+  if(i >= 4) return 260;
+  return 220;
 }
 function expandLevelKeys(keys, mul, levelIndex){
   const out = keys.map(k=>({...k}));
@@ -8768,7 +8780,7 @@ function expandLevelKeys(keys, mul, levelIndex){
   }
   // Hold keys: more frequent on harder main levels
   const i = levelIndex|0;
-  const every = i >= 16 ? 5 : (i >= 12 ? 6 : (i >= 6 ? 7 : 8));
+  const every = i >= 16 ? 12 : (i >= 12 ? 11 : (i >= 6 ? 10 : 9));
   const need = holdNeedForDifficulty(i);
   out.forEach((k,idx)=>{
     if(k.hold) { k.holdNeed = k.holdNeed || need; return; }
@@ -8779,7 +8791,7 @@ function expandLevelKeys(keys, mul, levelIndex){
   });
   // Guarantee at least a few holds on longer main charts
   const holds = out.filter(k=>k.hold).length;
-  const minHolds = i >= 10 ? 4 : (i >= 4 ? 3 : 1);
+  const minHolds = 1;
   if(holds < minHolds && out.length > 4){
     for(let n=holds; n<minHolds; n++){
       const at = Math.min(out.length-1, 3 + n * Math.max(2, Math.floor(out.length/(minHolds+1))));
@@ -8812,9 +8824,9 @@ MAIN_LEVELS.forEach((lvl,i)=>{
   lvl.factionSlot = i % 4;
   // Scale chart length toward typical song length (~2–3.5 min).
   // Early: more breathing room; late: denser but still song-length.
-  const mul = i < 4 ? 5 : (i < 10 ? 6 : (i < 16 ? 7 : (i === 23 ? 3 : ((i >= 28 && i <= 31) ? 12 : 8))));
+  const mul = i < 4 ? 3 : (i < 10 ? 4 : (i < 16 ? 4 : (i === 23 ? 2 : ((i >= 28 && i <= 30) ? 3 : 4))));
   lvl.keys = expandLevelKeys(lvl.keys, mul, i);
-  if(i >= 28 && i <= 31) lvl.speedMul = 1.4;
+  if(i >= 28 && i <= 31) lvl.speedMul = 1.0;
   // Approximate target duration in seconds from track index (used for pacing)
   const SONG_SECS = [165,180,150,195,170,210,140,175,200,185,160,155,190,205,145,175,220,180,195,210,200,190,185,230];
   lvl.songDurationSec = SONG_SECS[i % SONG_SECS.length];
@@ -10249,6 +10261,34 @@ async function openDetail(lvl, isMain){
   }
 
   document.getElementById('playLevelBtn').onclick = ()=> startGame(currentLevel);
+  let trainingPanel = document.getElementById('trainingPanel');
+  if(!trainingPanel){
+    trainingPanel = document.createElement('section');
+    trainingPanel.id = 'trainingPanel'; trainingPanel.className = 'training-panel';
+    const playBtn = document.getElementById('playLevelBtn');
+    playBtn.parentNode.insertBefore(trainingPanel, playBtn);
+  }
+  trainingPanel.innerHTML = `
+    <h3>TRAINING MODE</h3>
+    <div class="training-note">Practice a selected section with adjustable speed and a custom starting streak. Training does not award campaign clears or currency.</div>
+    <div class="training-grid">
+      <div><label for="trainingStart">START PERCENT</label><input id="trainingStart" type="number" min="0" max="99" value="0"></div>
+      <div><label for="trainingEnd">END PERCENT</label><input id="trainingEnd" type="number" min="1" max="100" value="100"></div>
+      <div><label for="trainingSpeed">GAME SPEED</label><select id="trainingSpeed"><option value="0.5">50%</option><option value="0.65">65%</option><option value="0.75">75%</option><option value="0.85">85%</option><option value="1" selected>100%</option><option value="1.15">115%</option></select></div>
+      <div><label for="trainingStreak">STARTING STREAK</label><input id="trainingStreak" type="number" min="0" max="9999" value="0"></div>
+    </div>
+    <div class="training-actions"><button type="button" id="startTrainingBtn" class="gold">Start Training</button><button type="button" id="resetTrainingBtn" class="ghost small">Reset Settings</button></div>`;
+  trainingPanel.querySelector('#startTrainingBtn').onclick = ()=>{
+    const start = Math.max(0,Math.min(99,Number(trainingPanel.querySelector('#trainingStart').value)||0));
+    const end = Math.max(start+1,Math.min(100,Number(trainingPanel.querySelector('#trainingEnd').value)||100));
+    const speed = Math.max(.5,Math.min(1.15,Number(trainingPanel.querySelector('#trainingSpeed').value)||1));
+    const streak = Math.max(0,Math.min(9999,Math.floor(Number(trainingPanel.querySelector('#trainingStreak').value)||0)));
+    startGame(currentLevel,{training:true,start,end,speed,streak});
+  };
+  trainingPanel.querySelector('#resetTrainingBtn').onclick = ()=>{
+    trainingPanel.querySelector('#trainingStart').value=0; trainingPanel.querySelector('#trainingEnd').value=100;
+    trainingPanel.querySelector('#trainingSpeed').value=1; trainingPanel.querySelector('#trainingStreak').value=0;
+  };
 
   // per-level custom music + music-on toggle
   const musicOn = document.getElementById('levelMusicOn');
@@ -10849,6 +10889,7 @@ function beginPlay(lvl){
   }catch(e){}
   decolayer.innerHTML = '';
   const stage = document.getElementById('stage');
+  const oldTrainingTag=document.getElementById('trainingActiveTag'); if(oldTrainingTag) oldTrainingTag.remove();
   stage.className = 'stage '+(lvl.bg || BG_CLASSES[0]) + ((lvl.isMain && typeof lvl.factionIndex==='number') ? (' fac-stage fac-'+lvl.factionIndex) : '') + (lvl.rain ? ' rain-stage' : '');
   try{ if(typeof stopLevelPreview==='function') stopLevelPreview(true); }catch(e){}
   try{ const uc=document.getElementById('unlockChip'); if(uc) uc.remove(); }catch(e){}
@@ -10882,6 +10923,7 @@ function beginPlay(lvl){
   });
 
   const levelIndex = typeof lvl.levelIndex === 'number' ? lvl.levelIndex : 0;
+  const trainingCfg = window.__trainingConfig;
   let queue = lvl.keys.map(k=>({...k, fake: !lvl.isMain && !!k.fake}));
   if(lvl.isMain && !lvl.isEditorTest && !lvl.rain){
     const out = [], L = 'QWERTYUIOPASDFGHJKLZXCVBNM';
@@ -10895,6 +10937,10 @@ function beginPlay(lvl){
     });
     queue = out;
   }
+  const trainingFullQueueLength = queue.length;
+  const trainingStartIndex = trainingCfg ? Math.floor(trainingFullQueueLength * trainingCfg.start / 100) : 0;
+  const trainingEndIndex = trainingCfg ? Math.max(trainingStartIndex+1, Math.ceil(trainingFullQueueLength * trainingCfg.end / 100)) : trainingFullQueueLength;
+  if(trainingCfg) queue = queue.slice(trainingStartIndex, trainingEndIndex);
   // final main levels: only 3 misses, rival AI cubes racing you
   const isFinal = (lvl.isMain && levelIndex >= 20) || (!lvl.isMain && !!lvl.rivalRace);
   session = {
@@ -10903,13 +10949,18 @@ function beginPlay(lvl){
     misses:0, keysHit:0, isMain: !!lvl.isMain || !!lvl.mainAssist,
     rivalProgress:0, rivalNeed: queue.filter(k=>!k.fake).length,
     multiKeys: !!lvl.multiKeys, triggers: (lvl.triggers||[]).slice(),
-    speedMul: (lvl._editorSpeedMul || lvl.speedMul || 1),
+    speedMul: (lvl._editorSpeedMul || lvl.speedMul || 1) * (trainingCfg ? trainingCfg.speed : 1),
+    training: !!trainingCfg, trainingStartIndex, trainingFullQueueLength, trainingEndIndex, trainingStartPercent: trainingCfg ? trainingCfg.start : 0, trainingEndPercent: trainingCfg ? trainingCfg.end : 100,
     hideBars:false,
     _retries: (window._specterPendingRetries||0),
     attempt: (window._specterAttempt || 1),
     isEditorTest: !!lvl.isEditorTest,
     rain: !!lvl.rain
   };
+  if(trainingCfg){ session.combo = trainingCfg.streak; session.maxCombo = trainingCfg.streak; session.health = 100000; }
+  if(levelIndex>=24 && levelIndex<=35){ session.health = trainingCfg ? 100000 : 110; }
+  window.__trainingConfig = null;
+  if(trainingCfg){ const tag=document.createElement('div'); tag.className='training-active'; tag.id='trainingActiveTag'; tag.textContent='TRAINING · '+trainingCfg.start+'%–'+trainingCfg.end+'% · '+Math.round(trainingCfg.speed*100)+'% SPEED'; stage.appendChild(tag); } /* +10 integrity buffer: Ascended Wrath, Terminus, Iron Cavalry */
   if(lvl.rain){
     session._p2 = true;              // no phase-2 speed spike
     session._rainMax = 3;            // at most 3 keys falling at once
@@ -11072,8 +11123,9 @@ function startRivalAI(){
   }, pace);
 }
 
-function startGame(lvl){
+function startGame(lvl, trainingConfig){
   currentLevel = lvl;
+  window.__trainingConfig = trainingConfig && trainingConfig.training ? {...trainingConfig} : null;
   // Track retries for this level attempt chain
   if(!window._specterRetries) window._specterRetries = {};
   const rid = lvl && lvl.id ? lvl.id : 'tmp';
@@ -11095,7 +11147,7 @@ function startGame(lvl){
   _at[rid] = (_at[rid] || 0) + 1;
   window._specterAttempt = _at[rid];
   try{ localStorage.setItem(STORAGE_PREFIX+'attempts', JSON.stringify(_at)); }catch(e){}
-  if((lvl.isMain || lvl.customCutscene) && lvl.cutscene){
+  if(!window.__trainingConfig && (lvl.isMain || lvl.customCutscene) && lvl.cutscene){
     const cs = document.getElementById('cutscene');
     document.getElementById('cutTitle').textContent = lvl.name;
     document.getElementById('cutBody').textContent = lvl.cutscene;
@@ -11136,10 +11188,10 @@ function updateHud(){
   document.getElementById('pScore').textContent = session.score;
   document.getElementById('pCombo').textContent = 'x'+session.combo;
   const hf = document.getElementById('healthFill');
-  if(hf) hf.style.width = Math.max(0, session.health)+'%';
+  if(hf) hf.style.width = Math.min(100, Math.max(0, session.health))+'%';
   const total = (session.queue && session.queue.length) || 1;
   const done = Math.min(total, session.idx || 0);
-  const pct = Math.floor((done / total) * 100);
+  const pct = session.training ? Math.min(session.trainingEndPercent, Math.floor(((session.trainingStartIndex + done) / Math.max(1,session.trainingFullQueueLength)) * 100)) : Math.floor((done / total) * 100);
   const pp = document.getElementById('pProgress');
   if(pp) pp.textContent = pct + '%';
   const pa = document.getElementById('pAttempt');
@@ -11158,6 +11210,7 @@ function updateHud(){
   }
 }
 function damageHealth(amount){
+  if(session.training){ session.health = 100000; updateHud(); flashfx.classList.remove('go','miss'); void flashfx.offsetWidth; flashfx.classList.add('go','miss'); return false; }
   session.health = Math.max(0, (session.health||100) - amount);
   updateHud();
   flashfx.classList.remove('go','miss'); void flashfx.offsetWidth; flashfx.classList.add('go','miss');
@@ -11633,8 +11686,8 @@ function missTile(kdef, tile){
   session.combo = 0;
   session.misses = (session.misses||0) + 1;
   beep(true);
-  // Each missed real key costs 13 Integrity (13% of the full bar).
-  if(damageHealth(13)) return;
+  // Missed keys are forgiving: each miss costs only 7 Integrity.
+  if(damageHealth(7)) return;
   if(!session.activeTiles.length) setTimeout(()=> nextTile(), 300);
 }
 
@@ -11870,6 +11923,7 @@ async function playDeathSlowMotion(){
 }
 async function finishLevel(cleared){
   session.ended = true;
+  if(session.training){ try{ popToast(cleared ? 'TRAINING SECTION COMPLETE' : 'TRAINING ENDED'); }catch(e){} }
   try{ const _ab = document.getElementById('attemptBadge'); if(_ab) _ab.classList.remove('show','pop'); }catch(e){}
   try{
     if(currentLevel && currentLevel.isTournament && window._specterRaceStart){
@@ -11898,9 +11952,9 @@ async function finishLevel(cleared){
   }
   if(!cleared) await playDeathSlowMotion();
   const retriesNow = (session._retries != null ? session._retries : (window._specterRetries && currentLevel && window._specterRetries[currentLevel.id]) || 0);
-  const spectorsEarned = cleared && currentLevel && currentLevel.isMain ? spectorsForLevel(currentLevel.levelIndex) : 0;
+  const spectorsEarned = !session.training && cleared && currentLevel && currentLevel.isMain ? spectorsForLevel(currentLevel.levelIndex) : 0;
   // provisional nemons (finalized after coinsGain below)
-  const coinsEst = cleared ? Math.max(15, Math.floor(session.score/8) + 10) : Math.floor(session.score/20);
+  const coinsEst = session.training ? 0 : (cleared ? Math.max(15, Math.floor(session.score/8) + 10) : Math.floor(session.score/20));
   document.getElementById('finalScore').textContent = session.score;
   document.getElementById('finalCombo').textContent = (session.maxCombo||0)+'x';
   document.getElementById('finalMisses').textContent = session.misses||0;
@@ -11948,6 +12002,7 @@ async function finishLevel(cleared){
   msg.textContent = 'Saving score...';
   const panel = document.getElementById('gameoverPanel');
   panel.classList.add('show');
+  if(session.training){ msg.textContent = cleared ? 'Training section complete — no stats or rewards saved.' : 'Training run ended — no stats or rewards saved.'; return; }
   if(cleared && currentLevel && currentLevel.id && window._specterRetries){
     window._specterRetries[currentLevel.id] = 0;
   }
@@ -24206,7 +24261,7 @@ try{
     setTimeout(()=>{ cleanup(); try{ if(!win) session.health = 0; finishLevel(win); }catch(e){ console.warn(e); } }, win?500:900);
   }
   function missNoDmg(c){ c.combo = 0; c.misses++; sync(c); try{ const f = c.root && c.root.querySelector('.tmx-flash'); } catch(e){} }
-  function hollowing(c){ const now = performance.now(); try{ playHitSound(-1); }catch(e){} hurt(c, 8); if(c.over) return; if(!c._gt || now-c._gt>350){ c._gt = now; try{ popToast('HOLLOWING -8 INTEGRITY'); }catch(e){} try{ const f = document.createElement('div'); f.style.cssText='position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,40,70,.4));opacity:1;transition:opacity .35s'; c.root.appendChild(f); requestAnimationFrame(()=>{ f.style.opacity='0'; }); setTimeout(()=>f.remove(),400); }catch(e){} } }
+  function hollowing(c){ const now = performance.now(); try{ playHitSound(-1); }catch(e){} hurt(c, 4); if(c.over) return; if(!c._gt || now-c._gt>350){ c._gt = now; try{ popToast('HOLLOWING -8 INTEGRITY'); }catch(e){} try{ const f = document.createElement('div'); f.style.cssText='position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,40,70,.4));opacity:1;transition:opacity .35s'; c.root.appendChild(f); requestAnimationFrame(()=>{ f.style.opacity='0'; }); setTimeout(()=>f.remove(),400); }catch(e){} } }
   function hurt(c, n){ c.hp -= n; c.combo = 0; c.misses++; c.root.style.boxShadow=''; sync(c); if(c.hp<=0) end(c,false); }
   function good(c, pts){ c.combo++; c.maxCombo = Math.max(c.maxCombo, c.combo); c.hits++; c.score += pts*Math.min(10, c.combo); try{ playHitSound(Math.min(24,c.combo)); }catch(e){} sync(c); }
 
@@ -24215,16 +24270,16 @@ try{
     const st = lvl.specialStage|0, stage = document.getElementById('stage');
     const root = document.createElement('div'); root.id = 'tmxSp'; stage.appendChild(root);
     root.innerHTML = '<div class="tmx-disk"></div><div class="tmx-hole"></div><div class="tmx-hud"></div><div class="tmx-flash"></div>';
-    const c = ctx = { root, kind:'hole', ents:[], lock:null, hp:100, score:0, combo:0, maxCombo:0, hits:0, misses:0, over:false, alive:true,
-      need:[20,25,30,36][st], spawned:0, last:performance.now(), spawnAt:performance.now()+600, done:0 };
+    const c = ctx = { root, kind:'hole', ents:[], lock:null, hp:110, score:0, combo:0, maxCombo:0, hits:0, misses:0, over:false, alive:true,
+      need:[16,18,21,24][st], spawned:0, last:performance.now(), spawnAt:performance.now()+600, done:0 };
     c.progress = ()=> c.done/c.need;
-    const gap = [1120,990,880,780][st], base = 70 + st*11;
+    const gap = [1450,1320,1180,1050][st], base = 48 + st*6;
     stopMusic = epicMusic('hole');
     function sizeOf(){ return { w:root.clientWidth||800, h:root.clientHeight||500 }; }
     function activeLabels(){ return c.ents.map(e=>e.label[0]); }
     function spawn(){
       const {w,h} = sizeOf(); const r = Math.random();
-      let type = 'key'; if(r < 0.13+0.025*st) type='bomb';
+      let type = 'key'; if(r < 0.06+0.01*st) type='bomb';
       let label; const used = activeLabels();
       if(type==='word'){ const ws = WORDS.filter(x=>!used.includes(x[0])); label = ws.length?pick(ws):null; if(!label){ type='key'; } }
       if(type!=='word'){ const ls = LET.split('').filter(x=>!used.includes(x)); label = pick(ls.length?ls:LET.split('')); }
@@ -24232,7 +24287,7 @@ try{
       if(side===0){ x=Math.random()*w; y=-20; } else if(side===1){ x=w+20; y=Math.random()*h; } else if(side===2){ x=Math.random()*w; y=h+20; } else { x=-20; y=Math.random()*h; }
       const el = document.createElement('div'); el.className = 'tmx-e '+type; el.textContent = label; root.appendChild(el);
       const e = { el, type, label, typed:0, x, y, t:0,
-        spd: type==='word' ? base*0.62 : (type==='bomb' ? base*1.15 : base) };
+        spd: type==='word' ? base*0.72 : (type==='bomb' ? base*1.05 : base) };
       el.addEventListener('pointerdown', ev=>{ ev.preventDefault(); ev.stopPropagation(); press(e.label[e.typed], e); });
       c.ents.push(e); c.spawned++;
     }
@@ -24263,11 +24318,12 @@ try{
     };
     document.addEventListener('keydown', c.onKey, true);
     function explode(e){
-      c.over = true; const f = root.querySelector('.tmx-flash'); f.classList.add('go');
+      const f = root.querySelector('.tmx-flash'); if(f) f.classList.add('go');
       e.el.textContent = '\uD83D\uDCA5'; e.el.style.fontSize = '64px';
       try{ SFX.boom(); }catch(_){}
-      c.hp = 0; c.over = false; end(c,false);
-      try{ popToast('BOMB REACHED THE VOID — YOU DIED'); }catch(_){}
+      kill(e,'pop');
+      hurt(c,25);
+      try{ popToast('BOMB DETONATED -25 INTEGRITY'); }catch(_){}
     }
     function frame(now){
       if(!c.alive) return;
@@ -24279,13 +24335,13 @@ try{
       if(c.spawned < c.need && now >= c.spawnAt){ spawn(); if(st>=1 && c.spawned<c.need && Math.random()<0.07*st) spawn(); c.spawnAt = now + gap*(0.8+Math.random()*0.5); }
       for(const e of c.ents.slice()){
         const dx = cx-e.x, dy = cy-e.y, d = Math.hypot(dx,dy)||1;
-        const pull = 1 + Math.max(0, 1 - d/Math.max(w,h)*1.6)*2.7;
+        const pull = 1 + Math.max(0, 1 - d/Math.max(w,h)*1.6)*1.8;
         const sp = e.spd*pull;
         e.x += (dx/d)*sp*dt + (-dy/d)*sp*0.12*dt; e.y += (dy/d)*sp*dt + (dx/d)*sp*0.12*dt;
         e.el.style.left = e.x+'px'; e.el.style.top = e.y+'px';
         if(d < 52){
-          if(e.type==='bomb'){ explode(e); return; }
-          kill(e,'swallow'); try{ c.root.querySelector('.tmx-flash').classList.add('go'); SFX.boom(); }catch(_){} hurt(c,5); try{ popToast('KEY SWALLOWED -5 INTEGRITY'); }catch(_){}
+          if(e.type==='bomb'){ kill(e,'pop'); hurt(c,25); try{ popToast('BOMB DETONATED -25 INTEGRITY'); }catch(_){} if(c.over) return; continue; }
+          kill(e,'swallow'); try{ c.root.querySelector('.tmx-flash').classList.add('go'); SFX.boom(); }catch(_){} hurt(c,3); try{ popToast('KEY SWALLOWED -3 INTEGRITY'); }catch(_){}
           if(c.over) return;
         }
       }
@@ -24299,28 +24355,34 @@ try{
   function startCav(lvl){
     const st = lvl.specialStage|0, stage = document.getElementById('stage');
     const root = document.createElement('div'); root.id = 'tmxSp'; stage.appendChild(root);
-    const maxHp = [25,30,35,40][st];
+    const maxHp = [18,22,26,30][st];
     root.innerHTML = '<div class="tmx-hp"><i></i></div><div class="tmx-boss"><div class="body"></div><i class="arm a1"></i><i class="arm a2"></i><i class="arm a3"></i><i class="arm a4"></i><i class="arm a5"></i><div class="plate"></div></div><div class="tmx-ttl"><i></i></div><div class="tmx-hud"></div>';
-    const c = ctx = { root, kind:'cav', hp:100, bossHp:maxHp, score:0, combo:0, maxCombo:0, hits:0, misses:0, over:false, alive:true, rain:[], last:performance.now(),
-      key:'Q', keyAt:0, rainAt:performance.now()+1200 };
+    const c = ctx = { root, kind:'cav', hp:110, bossHp:maxHp, score:0, combo:0, maxCombo:0, hits:0, misses:0, over:false, alive:true, rain:[], last:performance.now(),
+      key:'Q', keyAt:0, rainAt:performance.now()+1200, n:0, shield:0, ramUntil:0, swapped:false };
     c.progress = ()=> 1 - c.bossHp/maxHp;
     stopMusic = epicMusic('war');
-    const keyTime = [3400,3000,2700,2400][st], gap = [1500,1300,1150,1000][st], fall = [3000,2800,2600,2400][st];
+    const keyTime = [5000,4600,4200,3800][st], gap = [2200,1950,1750,1550][st], fall = [4600,4300,4000,3700][st];
     const plate = root.querySelector('.plate'), boss = root.querySelector('.tmx-boss'), hpb = root.querySelector('.tmx-hp i'), ttl = root.querySelector('.tmx-ttl i');
     function labels(){ return c.rain.map(r=>r.label); }
     function newKey(now){
-      const ls = LET.split('').filter(x=>x!==c.key && !labels().includes(x)); c.key = pick(ls); plate.textContent = c.key; c.keyAt = now;
+      const ls = LET.split('').filter(x=>x!==c.key && !labels().includes(x)); c.key = pick(ls); plate.textContent = c.key; c.keyAt = now; c.swapped = false;
     }
     function dmgArmor(){ const pct = c.bossHp/maxHp; boss.querySelectorAll('.arm').forEach((el,i)=>{ el.style.opacity = pct > (i+0.5)/5*0.9 ? 1 : 0.15; }); boss.querySelector('.body').style.filter = 'brightness('+(0.7+0.4*pct)+')'; hpb.style.width = (pct*100)+'%'; }
+    function twistToast(m){ try{ popToast(m); }catch(e){} }
     function hitBoss(now){
+      if(c.shield>0){ c.shield--; good(c,50); boss.classList.remove('hit'); void boss.offsetWidth; boss.classList.add('hit'); twistToast('SHIELD HELD - HIT IT AGAIN'); return; }
+      c.n++;
       c.bossHp--; boss.classList.remove('hit'); void boss.offsetWidth; boss.classList.add('hit'); good(c,150); dmgArmor();
       if(c.bossHp<=0){ boss.style.transition='transform .8s,opacity .8s'; boss.style.opacity='0'; boss.style.transform='translate(-50%,-30%) scale(.5)'; end(c,true); return; }
       newKey(now);
+      if(st===0 && c.n%6===0){ twistToast('CAVALRY CHARGE! 3 KEYS INCOMING'); spawnRain(); spawnRain(); spawnRain(); }
+      if(st===1 && c.n%5===0){ c.shield = 1; twistToast('SHIELD WALL: PRESS THE KEY TWICE'); }
+      if(st===2 && c.n%7===0){ c.ramUntil = now + 3500; twistToast('BATTERING RAM! KEYS FALL FAST'); }
     }
     function spawnRain(){
       const ls = LET.split('').filter(x=>x!==c.key && !labels().includes(x)); if(!ls.length) return;
       const el = document.createElement('div'); el.className='tmx-r'; const label = pick(ls); el.textContent = label; root.appendChild(el);
-      const r = { el, label, x: 8+Math.random()*84, t0: performance.now() }; el.style.left = r.x+'%'; el.style.top='-8%';
+      const r = { el, label, x: 8+Math.random()*84, t0: performance.now(), fall: (performance.now() < c.ramUntil ? fall*0.6 : fall) }; el.style.left = r.x+'%'; el.style.top='-8%';
       el.addEventListener('pointerdown', ev=>{ ev.preventDefault(); ev.stopPropagation(); pressKey(label); });
       c.rain.push(r);
     }
@@ -24345,11 +24407,12 @@ try{
       if(session.ended){ cleanup(); return; }
       c.last = now; if(session.paused || c.over) { c.keyAt += 16; c.rainAt += 16; return; }
       const age = now - c.keyAt; ttl.style.width = Math.max(0,100-age/keyTime*100)+'%';
+      if(st===3 && !c.swapped && age > keyTime*0.75){ c.swapped = true; const ls2 = LET.split('').filter(x=>x!==c.key && !labels().includes(x)); if(ls2.length){ c.key = pick(ls2); plate.textContent = c.key; twistToast('WAR CRY! TARGET SCRAMBLED'); } }
       if(age > keyTime){ boss.classList.remove('hit'); void boss.offsetWidth; boss.classList.add('hit'); missNoDmg(c); if(!c.over) newKey(now); }
-      if(now >= c.rainAt){ spawnRain(); if(c.bossHp/maxHp < 0.5) spawnRain(); c.rainAt = now + gap*(0.85+Math.random()*0.4); }
+      if(now >= c.rainAt){ spawnRain(); if(c.bossHp/maxHp < 0.3) spawnRain(); c.rainAt = now + gap*(0.85+Math.random()*0.4); }
       for(const r of c.rain.slice()){
-        const p = (now - r.t0)/fall; r.el.style.top = (-8 + p*104)+'%';
-        if(p >= 1){ c.rain = c.rain.filter(x=>x!==r); r.el.remove(); missNoDmg(c); if(c.over) return; }
+        const p = (now - r.t0)/(r.fall||fall); r.el.style.top = (-8 + p*104)+'%';
+        if(p >= 1){ c.rain = c.rain.filter(x=>x!==r); r.el.remove(); hurt(c,8); try{ popToast('KEY HIT THE GROUND -8 INTEGRITY'); }catch(e){} if(c.over) return; }
       }
       const hud = root.querySelector('.tmx-hud'); if(hud) hud.textContent = 'IRON CAVALRY · BOSS ARMOR '+c.bossHp+'/'+maxHp+' · COMBO x'+c.combo;
     }
@@ -24481,7 +24544,7 @@ try{
     const P1 = { max:80, fall:1650, gap:560, keyTime:4300, wind:2300, punch:170, fistMin:6500, fistVar:2500, holeAt:[.75,.5,.25], need:[16,21,27], hgap:[860,720,600], hspd:[95,112,130] };
     const P2 = { max:70, fall:1200, gap:400, keyTime:3200, wind:1600, punch:130, fistMin:3800, fistVar:2000, holeAt:[.66,.33], need:[24,30], hgap:[560,470], hspd:[138,158] };
     const FIST_DMG = 50;
-    const KEY_DMG = 10;
+    const KEY_DMG = 13;
 
     startSpecter = function(lvl){
       const stage = document.getElementById('stage');
@@ -24697,7 +24760,7 @@ try{
         for(const r of c.rain.slice()){
           const p = (T-r.t0)/r.fall; r.y = -30 + p*(h+80);
           r.el.style.transform = 'translate3d('+(r.x*w/100).toFixed(1)+'px,'+r.y.toFixed(1)+'px,0) translate(-50%,-50%)';
-          if(p>=1){ c.rain = c.rain.filter(x=>x!==r); r.el.remove(); missNoDmg(c); if(c.over) return; }
+          if(p>=1){ c.rain = c.rain.filter(x=>x!==r); r.el.remove(); hurt(c,8); try{ popToast('KEY HIT THE GROUND -8 INTEGRITY'); }catch(e){} if(c.over) return; }
         }
         updateFist(dt,w,h,cx); if(c.over) return;
 
@@ -24765,6 +24828,166 @@ try{
   });
 })();
 }catch(e){ console.error('special factions', e); }
+
+
+/* ===== HELLFALL CAMPAIGN + SPECTER PATCH (inside game scope) ===== */
+try {
+  // Generate genuinely longer, harder charts for every ordinary campaign level.
+  // The four special encounter levels keep their bespoke boss mechanics.
+  const hellLetters = 'QWERTYUIOPASDFGHJKLZXCVBNM';
+  MAIN_LEVELS.forEach((lvl, li) => {
+    if (!lvl || lvl.special) return;
+    const old = Array.isArray(lvl.keys) ? lvl.keys.filter(k => k && k.label) : [];
+    const fallback = [
+      {label:'Q',x:18,y:22},{label:'W',x:42,y:35},
+      {label:'E',x:66,y:24},{label:'R',x:82,y:58},
+      {label:'A',x:28,y:68},{label:'S',x:54,y:78}
+    ];
+    const base = old.length ? old : fallback;
+    const count = 48 + (li % 4) * 4; // 48, 52, 56, 60 keys
+    const chart = [];
+    for (let i=0; i<count; i++) {
+      const b = base[i % base.length];
+      const lane = i % 8;
+      const wave = Math.floor(i / 8);
+      const x = Number(b.x ?? 50);
+      const y = Number(b.y ?? 48);
+      // A deliberate zig-zag route, with denser late-chart patterns.
+      const offset = (lane % 2 ? -1 : 1) * (8 + (wave % 3) * 3);
+      const label = (i % 9 === 8 || i % 13 === 12)
+        ? hellLetters[(i * 7 + li * 3) % hellLetters.length]
+        : String(b.label);
+      chart.push({
+        ...b,
+        id: 'hell-campaign-' + li + '-' + i,
+        label,
+        x: Math.max(8, Math.min(92, x + offset + ((i * 11 + li * 5) % 9 - 4))),
+        y: Math.max(13, Math.min(84, y + ((wave % 2) ? 8 : -7) + ((i * 5) % 7 - 3))),
+        fake: false,
+        hold: (i % 11 === 7 || (li >= 20 && i % 9 === 5)),
+        holdNeed: (i % 11 === 7 || (li >= 20 && i % 9 === 5))
+          ? (li >= 24 ? 560 : 460) : 0,
+        timerOverride: (i % 6 === 5) ? (li >= 24 ? 1120 : 1280) : (li >= 16 ? 1450 : 1650)
+      });
+    }
+    lvl.keys = chart;
+    lvl.songDurationSec = Math.min(Number(lvl.songDurationSec || 110), li >= 24 ? 72 : 82);
+    lvl.speedMul = Math.max(Number(lvl.speedMul || 1), li >= 24 ? 1.16 : (li >= 16 ? 1.10 : 1.04));
+    lvl.challenges = lvl.challenges || {};
+  });
+
+  // Update any campaign list that was already rendered, including its key counts.
+  const refreshCampaignCounts = () => {
+    try {
+      document.querySelectorAll('#mainLevelList .levelrow').forEach((row, i) => {
+        const lvl = MAIN_LEVELS[i];
+        const meta = row.querySelector('.info span');
+        if (lvl && meta) meta.innerHTML = meta.innerHTML.replace(/\d+ keys/, lvl.keys.length + ' keys');
+      });
+    } catch (_) {}
+  };
+  refreshCampaignCounts();
+
+  // Apply the chart changes again to the actual level object passed into startGame.
+  // openDetail makes a shallow copy, so this catches all real play/training entry paths.
+  const _hellStartGame = startGame;
+  startGame = function(lvl, trainingConfig) {
+    try {
+      if (lvl && lvl.id && lvl.id.startsWith('main-') && !lvl.special) {
+        const source = MAIN_LEVELS.find(x => x.id === lvl.id);
+        if (source) {
+          lvl.keys = source.keys;
+          lvl.songDurationSec = source.songDurationSec;
+          lvl.speedMul = source.speedMul;
+          lvl.isMain = true;
+        }
+      }
+      if (lvl && (lvl.isSpecter || lvl.id === 'main-specter')) {
+        lvl.isSpecter = true;
+        lvl.special = 'specter';
+      }
+    } catch (e) { console.warn('Hellfall start routing', e); }
+    return _hellStartGame.apply(this, arguments);
+  };
+
+  // The final SPECTER is a bespoke boss encounter (not a normal key queue).
+  // Toughen its two forms and give the stage a distinct hell arena.
+  try {
+    const _oldSpecter = startSpecter;
+    if (typeof _oldSpecter === 'function') {
+      startSpecter = function(lvl) {
+        const result = _oldSpecter.apply(this, arguments);
+        try {
+          const root = document.getElementById('tmxSp');
+          if (root) {
+            root.classList.add('specter-hell-arena');
+            root.insertAdjacentHTML('afterbegin',
+              '<div class="hellfall-backdrop"><i class="hellfall-rift r1"></i><i class="hellfall-rift r2"></i><i class="hellfall-chain c1"></i><i class="hellfall-chain c2"></i><i class="hellfall-chain c3"></i></div>');
+          }
+          // Keep the existing punch/block encounter, but make the fist sweep
+          // larger and more visually dominant through the scoped CSS below.
+          if (ctx) {
+            ctx._hellLastHit = Date.now();
+            ctx._hellMiniNext = Date.now() + 8500;
+            ctx._hellMiniTimer = setInterval(() => {
+              const c = ctx;
+              const r = document.getElementById('tmxSp');
+              if (!r || !c || c.over || session.ended) {
+                clearInterval(c && c._hellMiniTimer);
+                return;
+              }
+              if (session.paused) return;
+              const now = Date.now();
+              if ((c.hits || 0) !== (c._hellSeenHits || 0)) {
+                c._hellSeenHits = c.hits || 0;
+                c._hellLastHit = now;
+              }
+              if (now >= c._hellMiniNext && now - c._hellLastHit >= 6500) {
+                const mini = document.createElement('button');
+                mini.type = 'button';
+                mini.className = 'hellfall-mini';
+                mini.setAttribute('aria-label', 'Specter mini, four hits to defeat');
+                mini.innerHTML = '<span class="core"></span><span class="hp"><i></i></span><b>4</b>';
+                mini.style.left = (8 + Math.random() * 80) + '%';
+                mini.style.top = (16 + Math.random() * 62) + '%';
+                mini.dataset.hp = '4';
+                mini.addEventListener('pointerdown', ev => {
+                  ev.preventDefault(); ev.stopPropagation();
+                  let hp = Math.max(0, Number(mini.dataset.hp || 4) - 1);
+                  mini.dataset.hp = String(hp);
+                  mini.querySelector('b').textContent = hp;
+                  mini.querySelector('.hp i').style.width = (hp * 25) + '%';
+                  mini.classList.remove('struck'); void mini.offsetWidth; mini.classList.add('struck');
+                  try { playHitSound(-1); } catch (_) {}
+                  if (hp <= 0) {
+                    mini.remove();
+                    try { popToast('SPECTER MINI DESTROYED'); } catch (_) {}
+                    c._hellLastHit = Date.now();
+                  }
+                });
+                r.appendChild(mini);
+                setTimeout(() => { if (mini.isConnected) mini.remove(); }, 13000);
+                c._hellMiniNext = now + 8500;
+              }
+            }, 350);
+          }
+        } catch (e) { console.warn('Hellfall boss visuals', e); }
+        return result;
+      };
+    }
+  } catch (e) { console.warn('Hellfall Specter wrapper', e); }
+
+  // Make sure the actual final boss level remains linked to the bespoke encounter.
+  if (window.__SPECTER_LEVEL) {
+    window.__SPECTER_LEVEL.special = 'specter';
+    window.__SPECTER_LEVEL.isSpecter = true;
+    window.__SPECTER_LEVEL.bg = 'bg-void';
+    window.__SPECTER_LEVEL.decorations = [];
+    window.__SPECTER_LEVEL.songDurationSec = 280;
+  }
+} catch (e) {
+  console.error('HELLFALL CAMPAIGN PATCH FAILED', e);
+}
 
 })();
 </script>
@@ -24954,5 +25177,71 @@ body:not(.playing) .gp-text h3{letter-spacing:.18em;text-shadow:0 0 18px current
 @keyframes tmLockShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px) rotate(-2deg)}75%{transform:translateX(3px) rotate(2deg)}}
 @keyframes tmChain{50%{transform:translateY(2px) skewX(1.5deg)}}
 @media (prefers-reduced-motion:reduce){.lc-lock,.lc-lockbox,.lc-lock svg,.lc-chain,.gp-icon,.lc-locktxt{animation:none}}
-</style></body>
+</style>
+<style id="hellfall-real-update">
+#tmxSp.spb.specter-hell-arena{
+  background:
+    radial-gradient(ellipse at 50% 100%,rgba(255,54,15,.30),transparent 48%),
+    radial-gradient(ellipse at 14% 18%,rgba(145,10,24,.35),transparent 38%),
+    radial-gradient(ellipse at 88% 22%,rgba(255,112,25,.18),transparent 36%),
+    linear-gradient(180deg,#10060c 0%,#26070d 52%,#080408 100%) !important;
+  border:1px solid rgba(255,83,37,.55);
+  box-shadow:inset 0 0 110px rgba(255,35,10,.24),0 0 42px rgba(255,45,15,.24);
+  overflow:hidden;
+}
+#tmxSp.spb.specter-hell-arena .hellfall-backdrop{
+  position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 9%,rgba(255,73,35,.06) 9.2% 9.5%,transparent 9.7% 18%),
+    linear-gradient(0deg,rgba(255,42,10,.15),transparent 40%);
+}
+#tmxSp.spb.specter-hell-arena .hellfall-rift{
+  position:absolute;bottom:0;width:34%;height:28%;
+  background:linear-gradient(0deg,rgba(255,42,8,.55),rgba(255,105,20,.12),transparent);
+  clip-path:polygon(0 100%,12% 32%,25% 72%,39% 0,52% 69%,67% 20%,79% 77%,92% 27%,100% 100%);
+  filter:drop-shadow(0 0 16px #ff4a13);
+}
+#tmxSp.spb.specter-hell-arena .hellfall-rift.r1{left:0}
+#tmxSp.spb.specter-hell-arena .hellfall-rift.r2{right:0;transform:scaleX(-1)}
+#tmxSp.spb.specter-hell-arena .hellfall-chain{
+  position:absolute;top:-5%;width:3px;height:42%;
+  background:linear-gradient(#8b2520,#ff7a28,transparent);box-shadow:0 0 8px #ff4a20;opacity:.55
+}
+#tmxSp.spb.specter-hell-arena .hellfall-chain:after{
+  content:'';position:absolute;bottom:0;left:-5px;width:12px;height:18px;
+  border:2px solid #a94730;border-radius:4px;box-shadow:0 0 9px #ff4a20
+}
+#tmxSp.spb.specter-hell-arena .hellfall-chain.c1{left:12%}
+#tmxSp.spb.specter-hell-arena .hellfall-chain.c2{left:50%;height:31%}
+#tmxSp.spb.specter-hell-arena .hellfall-chain.c3{right:13%;height:38%}
+#tmxSp.spb.specter-hell-arena .tmx-hp{
+  height:22px!important;border:1px solid rgba(255,151,95,.8)!important;
+  border-radius:5px!important;background:repeating-linear-gradient(90deg,#19070c 0 10px,#351018 10px 12px)!important;
+  box-shadow:0 0 16px rgba(255,55,20,.45),inset 0 0 12px #000!important;
+  overflow:hidden
+}
+#tmxSp.spb.specter-hell-arena .tmx-hp i{
+  background:linear-gradient(90deg,#720b18,#ed3025 42%,#ff8732 78%,#ffe0a0)!important;
+  box-shadow:0 0 10px #ff3b1f,0 0 22px rgba(255,80,20,.75)!important
+}
+#tmxSp.spb.specter-hell-arena .spb-boss,
+#tmxSp.spb.specter-hell-arena .tmx-hud,
+#tmxSp.spb.specter-hell-arena .spb-dim{z-index:2}
+#tmxSp.spb.specter-hell-arena .spb-fist,
+#tmxSp.spb.specter-hell-arena .fist{filter:drop-shadow(0 0 24px rgba(255,55,20,.6))}
+.hellfall-mini{
+  position:absolute;z-index:90;width:58px;height:58px;border:2px solid #ff8050;border-radius:12px;
+  display:grid;place-items:center;background:linear-gradient(145deg,#ffe0ae,#ff4c28 48%,#480711);
+  box-shadow:0 0 16px #ff3b1f,0 0 30px rgba(255,35,10,.7);color:#fff;font:900 11px Orbitron,sans-serif;
+  cursor:pointer;touch-action:manipulation;animation:hellMiniIn .25s cubic-bezier(.2,1.6,.3,1) both
+}
+.hellfall-mini .core{width:17px;height:17px;background:#fff2d8;transform:rotate(45deg);box-shadow:0 0 12px #fff,0 0 22px #ff6b32}
+.hellfall-mini .hp{position:absolute;left:4px;right:4px;bottom:4px;height:4px;background:#26090d}
+.hellfall-mini .hp i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#ffcf76,#ff3926);transition:width .12s}
+.hellfall-mini b{position:absolute;top:3px;right:5px;font-size:9px}
+.hellfall-mini.struck{filter:brightness(2.5);transform:scale(.86)}
+@keyframes hellMiniIn{from{opacity:0;transform:scale(.15) rotate(-30deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+</style>
+
+</body>
 </html>
