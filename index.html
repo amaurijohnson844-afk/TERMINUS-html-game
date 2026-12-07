@@ -24280,7 +24280,7 @@ try{
     sync(c);
     if(c.hp<=0) end(c,false);
   }
-  function good(c, pts){ c.combo++; c.maxCombo = Math.max(c.maxCombo, c.combo); c.hits++; c.score += pts*Math.min(10, c.combo); try{ playHitSound(Math.min(24,c.combo)); }catch(e){} sync(c); }
+  function good(c, pts){ c.combo++; c.maxCombo = Math.max(c.maxCombo, c.combo); c.hits++; c.score += pts*Math.min(10, c.combo); if(c.kind==='specter') c.hp=Math.min(100,(c.hp||0)+5); try{ playHitSound(Math.min(24,c.combo)); }catch(e){} sync(c); }
 
   /* ---------- Ascended Wrath: black hole ---------- */
   function startHole(lvl){
@@ -24558,8 +24558,8 @@ try{
         '<rect x="24" y="126" width="92" height="20" rx="9" '+S+'/><circle cx="38" cy="136" r="4" fill="#cfd6e6"/><circle cx="102" cy="136" r="4" fill="#cfd6e6"/><path d="M52,136 H88" style="stroke:var(--c1)" stroke-width="4" stroke-linecap="round"/></svg>';
     }
 
-    const P1 = { max:80, fall:1650, gap:560, keyTime:4300, wind:2300, punch:170, fistMin:6500, fistVar:2500, holeAt:[.75,.5,.25], need:[16,21,27], hgap:[860,720,600], hspd:[95,112,130] };
-    const P2 = { max:70, fall:1200, gap:400, keyTime:3200, wind:1600, punch:130, fistMin:3800, fistVar:2000, holeAt:[.66,.33], need:[24,30], hgap:[560,470], hspd:[138,158] };
+    const P1 = { max:64, fall:1950, gap:700, keyTime:5400, wind:2700, punch:190, fistMin:8200, fistVar:3000, holeAt:[.72,.44,.20], need:[12,16,20], hgap:[1050,900,780], hspd:[82,96,110] };
+    const P2 = { max:56, fall:1550, gap:540, keyTime:4100, wind:2050, punch:155, fistMin:5400, fistVar:2600, holeAt:[.62,.30], need:[17,22], hgap:[720,620], hspd:[112,128] };
     const FIST_DMG = 50;
     const KEY_DMG = 13;
 
@@ -24577,6 +24577,17 @@ try{
       c.progress = ()=> (c.form===1 ? 0 : .5) + (1 - c.bossHp/P.max)*.5;
 
       let aud = null, baseVol = .7;
+      let specterAudioCtx = null;
+      function specterSfx(kind){
+        try{
+          const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+          specterAudioCtx=specterAudioCtx||new AC(); const ac=specterAudioCtx;
+          if(ac.state==='suspended') ac.resume();
+          const now=ac.currentTime;
+          const notes=kind==='phase'?[110,165,220,330]:kind==='victory'?[392,523.25,659.25,783.99,1046.5]:kind==='warning'?[92,78]:kind==='hole'?[260,130,65]:kind==='hit'?[520,780]:[180,260];
+          notes.forEach((hz,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=kind==='warning'?'sawtooth':'triangle';o.frequency.setValueAtTime(hz,now+i*.075);o.frequency.exponentialRampToValueAtTime(Math.max(35,hz*(kind==='hit'?1.35:.62)),now+i*.075+.22);g.gain.setValueAtTime(.0001,now+i*.075);g.gain.exponentialRampToValueAtTime(kind==='victory'?.13:.075,now+i*.075+.018);g.gain.exponentialRampToValueAtTime(.0001,now+i*.075+.32);o.connect(g).connect(ac.destination);o.start(now+i*.075);o.stop(now+i*.075+.34);});
+        }catch(e){}
+      }
       try{
         const url = lvl && lvl.song && lvl.song.url;
         if(url){ aud = new Audio(url); aud.loop = true; baseVol = (typeof settings!=='undefined' && settings && settings.musicVol!=null) ? Math.max(0.05,settings.musicVol) : 0.7; aud.volume = baseVol; aud.play().catch(()=>{}); }
@@ -24595,6 +24606,9 @@ try{
       function newKey(){ c.key = freeLetter(); plate.textContent = c.key; c.keyAt = c.T; }
       function flashBody(){ body.classList.remove('hit'); void body.offsetWidth; body.classList.add('hit'); }
       function shake(){ root.classList.remove('shk'); void root.offsetWidth; root.classList.add('shk'); try{ document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }catch(e){} }
+      function phaseShake(){
+        try{const st=document.getElementById('stage');[root,st].forEach(el=>{if(!el)return;el.classList.remove('specter-phase-rumble');void el.offsetWidth;el.classList.add('specter-phase-rumble');setTimeout(()=>el.classList.remove('specter-phase-rumble'),520);});}catch(e){}
+      }
       function ringAt(x,y,col,big){ const r = document.createElement('div'); r.className = 'spb-ring'; r.style.left = x+'px'; r.style.top = y+'px'; if(col) r.style.borderColor = col; root.appendChild(r);
         const a = r.animate([{transform:'scale(.4)',opacity:.95},{transform:'scale('+(big||9)+')',opacity:0}],{duration:650,easing:'cubic-bezier(.1,.7,.2,1)'}); a.onfinish = ()=>r.remove(); }
       function sparks(x,y,n,col){ for(let i=0;i<n;i++){ const s = document.createElement('div'); s.className = 'spb-spark'; s.style.left = x+'px'; s.style.top = y+'px'; if(col){ s.style.background = col; s.style.boxShadow = '0 0 10px '+col; } root.appendChild(s);
@@ -24604,14 +24618,25 @@ try{
       function accent(){ return c.form===2 ? '#7fdcff' : '#ff3b5c'; }
 
       function dmgBoss(n){
+        specterSfx('hit');
         c.bossHp = Math.max(0, c.bossHp-n); flashBody(); good(c,150); hpb.style.width = (c.bossHp/P.max*100)+'%';
         if(c.bossHp<=0){ if(c.form===1) startCut(); else winBoss(); return true; } return false;
       }
       function clearField(){ c.rain.slice().forEach(r=>killRain(r,true)); if(c.fist){ c.fist.el.remove(); c.fist = null; } c.ents.forEach(e=>e.el.remove()); c.ents = []; }
       function winBoss(){
+        specterSfx('victory');
         const {w,h} = sizeOf(); ringAt(w/2,h*.27,'#d4f7ff',14); sparks(w/2,h*.27,22,'#bff3ff');
         boss.style.transition = 'opacity .7s'; boss.style.opacity = '0'; root.querySelector('.tmx-flash').classList.add('go');
-        clearField(); end(c,true);
+        clearField();
+        try{
+          const old=document.getElementById('specterVictoryCine'); if(old)old.remove();
+          const cine=document.createElement('div'); cine.id='specterVictoryCine';
+          cine.innerHTML='<div class="svc-rune">✦</div><div class="svc-kicker">TERMINUS · FINAL ENCOUNTER</div><h1>SPECTER<br><em>DEFEATED</em></h1><div class="svc-line"></div><p>THE VOID IS SILENT. YOU ARE THE LAST ONE STANDING.</p><button type="button">CONTINUE</button><div class="svc-particles"></div>';
+          document.body.appendChild(cine); requestAnimationFrame(()=>cine.classList.add('show'));
+          cine.querySelector('button').addEventListener('click',()=>{cine.classList.remove('show');setTimeout(()=>cine.remove(),650);});
+          setTimeout(()=>{if(cine.isConnected){cine.classList.remove('show');setTimeout(()=>cine.remove(),650);}},10500);
+        }catch(e){}
+        end(c,true);
       }
       function killRain(r, silent){ c.rain = c.rain.filter(x=>x!==r); r.el.style.transition='transform .22s,opacity .22s'; r.el.style.transform += ' scale(1.7)'; r.el.style.opacity='0'; setTimeout(()=>r.el.remove(),260); if(!silent) good(c,50); }
       function spawnRain(){
@@ -24634,9 +24659,10 @@ try{
           el.animate([{transform:'translate('+dir*260+'px,'+(-260)+'px) rotate('+dir*140+'deg) scale(1.3)',opacity:0},{transform:'none',opacity:1}],{duration:1100,delay:i*110,easing:'cubic-bezier(.2,.9,.3,1.15)',fill:'backwards'}); });
       }
       function doFlip(){
+        specterSfx('phase');
         if(c.flipped) return; c.flipped = true; breakArmor(); root.classList.add('f2'); c.form = 2; P = P2; c.holeIdx = 0; c.bossHp = P.max; hpb.style.width = '100%';
         reassemble(); const {w,h} = sizeOf(), bx = w/2, by = h*.27+c.bY;
-        ringAt(bx,by,'#3bb8ff',16); setTimeout(()=>ringAt(bx,by,'#d4f7ff',12),140); setTimeout(()=>ringAt(bx,by,'#3bb8ff',9),280); sparks(bx,by,28,'#7fdcff'); shake();
+        ringAt(bx,by,'#3bb8ff',16); phaseShake(); setTimeout(()=>ringAt(bx,by,'#d4f7ff',12),140); setTimeout(()=>ringAt(bx,by,'#3bb8ff',9),280); sparks(bx,by,28,'#7fdcff'); shake();
         if(cut){ const t = cut.querySelector('.txt'); t.textContent = 'RISE, KNIGHT OF THE VOID'; t.classList.add('blue'); t.classList.add('show'); }
       }
       function startCut(){
@@ -24670,6 +24696,7 @@ try{
       /* ---- fists ---- */
       function renderFistKeys(f){ f.kEl.innerHTML = f.keys.map((k,i)=>'<b class="'+(i<f.got?'dn':(i===f.got?'on':''))+'">'+k+'</b>').join(''); }
       function spawnFist(){
+        if(c.form===2) specterSfx('warning');
         const f = { side: Math.random()<.5?-1:1, ph:'in', t:0, got:0, keys:[], x:0, y:0, s:1, rot:0 };
         f.keys.push(freeLetter()); c.fist = f; f.keys.push(freeLetter());
         const el = document.createElement('div'); el.className = 'spb-fist'; el.innerHTML = '<div class="spb-fglow"></div>'+fistSVG()+'<div class="spb-fkeys"></div><div class="spb-ft"><i></i></div>';
@@ -24730,7 +24757,7 @@ try{
         c.ents.push(e); c.hSpawned++;
       }
       function killEnt(e,how){ c.ents = c.ents.filter(x=>x!==e); e.el.classList.add(how); setTimeout(()=>e.el.remove(),380); c.hDone++; }
-      function setPhase(p){ c.ph = p; c.pt = c.T; }
+      function setPhase(p){ c.ph = p; c.pt = c.T; if(p==='holeIn') specterSfx('hole'); }
 
       function pressKey(k){
         if(c.over || c.ph==='cut') return;
@@ -24811,7 +24838,7 @@ try{
         boss.style.transform = 'translate3d('+bx.toFixed(1)+'px,'+by.toFixed(1)+'px,0) translate(-50%,-50%) scale('+c.bScale.toFixed(3)+')';
         const rising = c.ph==='holeIn' || c.ph==='holeOut', wspd = c.ph==='cut' ? .011 : (rising ? .0095 : (c.form===2 ? .0058 : .0038));
         c.wph = (c.wph||0) + dt*wspd; const f1 = Math.sin(c.wph), f2 = Math.sin(c.wph-.9), amp = rising || c.ph==='cut' ? 24 : 15;
-        wL.style.transform = 'rotate('+(-f1*amp).toFixed(2)+'deg) scale(.9)'; wR.style.transform = 'rotate('+(f1*amp).toFixed(2)+'deg) scale(.9)';
+        wL.style.transform = 'rotate('+(-f1*amp).toFixed(2)+'deg) scale('+(c.form===2?1.2:1.02)+')'; wR.style.transform = 'rotate('+(f1*amp).toFixed(2)+'deg) scale('+(c.form===2?1.2:1.02)+')';
         woL.setAttribute('transform','rotate('+(-f2*18).toFixed(2)+' 170 45)'); woR.setAttribute('transform','rotate('+(-f2*18).toFixed(2)+' 170 45)');
         const sw = Math.sin(T/700)*4; hornL.setAttribute('transform','rotate('+(-sw).toFixed(2)+' 108 112)'); hornR.setAttribute('transform','rotate('+(-sw).toFixed(2)+' 108 112)');
         holeEl.style.transform = 'scale('+c.holeS.toFixed(3)+')'; holeEl.style.opacity = c.holeS.toFixed(3); dim.style.opacity = (c.holeS*.35).toFixed(3);
@@ -24939,7 +24966,12 @@ try {
           if (root) {
             root.classList.add('specter-hell-arena');
             root.insertAdjacentHTML('afterbegin',
-              '<div class="hellfall-backdrop"><i class="hellfall-rift r1"></i><i class="hellfall-rift r2"></i><i class="hellfall-chain c1"></i><i class="hellfall-chain c2"></i><i class="hellfall-chain c3"></i></div>');
+              '<div class="hellfall-backdrop"><i class="hellfall-rift r1"></i><i class="hellfall-rift r2"></i><i class="hellfall-chain c1"></i><i class="hellfall-chain c2"></i><i class="hellfall-chain c3"></i></div><div class="specter-blue-fire"><i></i><i></i><i></i><i></i><i></i></div><div class="specter-fire-particles"></div>');
+            const fireRoot=root.querySelector('.specter-fire-particles');
+            if(fireRoot){
+              const emit=()=>{if(!root.isConnected)return;const p=document.createElement('i');p.className='specter-blue-ember';p.style.left=(Math.random()*100)+'%';p.style.setProperty('--dx',((Math.random()-.5)*90)+'px');p.style.setProperty('--dur',(1.4+Math.random()*1.8)+'s');p.style.setProperty('--sz',(2+Math.random()*5)+'px');fireRoot.appendChild(p);setTimeout(()=>p.remove(),3500);};
+              ctx._blueFireTimer=setInterval(emit,115); for(let j=0;j<18;j++)setTimeout(emit,j*65);
+            }
           }
           // Keep the existing punch/block encounter, but make the fist sweep
           // larger and more visually dominant through the scoped CSS below.
@@ -24950,7 +24982,7 @@ try {
               const c = ctx;
               const r = document.getElementById('tmxSp');
               if (!r || !c || c.over || session.ended) {
-                clearInterval(c && c._hellMiniTimer);
+                clearInterval(c && c._hellMiniTimer); if(c && c._blueFireTimer) clearInterval(c._blueFireTimer);
                 return;
               }
               if (session.paused) return;
@@ -25258,6 +25290,45 @@ body:not(.playing) .gp-text h3{letter-spacing:.18em;text-shadow:0 0 18px current
 .hellfall-mini b{position:absolute;top:3px;right:5px;font-size:9px}
 .hellfall-mini.struck{filter:brightness(2.5);transform:scale(.86)}
 @keyframes hellMiniIn{from{opacity:0;transform:scale(.15) rotate(-30deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+</style>
+
+
+<style id="specter-ascended-upgrade">
+/* Specter ascended form: stronger silhouette, molten armor, and living blue fire */
+#tmxSp.spb.specter-hell-arena .spb-wing{filter:drop-shadow(0 0 14px rgba(60,185,255,.65)) drop-shadow(0 0 26px rgba(30,90,255,.34));transform-origin:50% 50%}
+#tmxSp.spb.specter-hell-arena .spb-wing .w-out{filter:drop-shadow(0 0 8px #55caff)}
+#tmxSp.spb.specter-hell-arena .spb-body{filter:drop-shadow(0 0 15px rgba(255,70,35,.42)) drop-shadow(0 0 24px rgba(40,155,255,.24))}
+#tmxSp.spb.specter-hell-arena .spb-body:after{content:"";position:absolute;inset:12% 7% 0;z-index:4;pointer-events:none;mix-blend-mode:screen;opacity:.58;background:radial-gradient(ellipse at 50% 82%,rgba(40,160,255,.52),transparent 42%),repeating-conic-gradient(from -12deg at 50% 92%,transparent 0deg 8deg,rgba(35,145,255,.26) 9deg 13deg,transparent 14deg 25deg);filter:blur(8px);animation:spArmorFlame 1.35s ease-in-out infinite alternate}
+@keyframes spArmorFlame{to{opacity:.88;transform:translateY(-5px) scale(1.035)}}
+#tmxSp.spb.specter-hell-arena .spb-plate{filter:drop-shadow(0 0 7px rgba(255,205,130,.6)) drop-shadow(0 0 14px rgba(55,170,255,.28))}
+#tmxSp.spb.specter-hell-arena.f2 .spb-wing{filter:drop-shadow(0 0 18px rgba(80,205,255,.95)) drop-shadow(0 0 34px rgba(25,105,255,.65))}
+#tmxSp.spb.specter-hell-arena.f2 .spb-body{filter:drop-shadow(0 0 18px rgba(60,180,255,.8)) drop-shadow(0 0 28px rgba(20,90,255,.4))}
+#tmxSp.spb.specter-hell-arena.f2 .spb-plate{filter:brightness(1.18) saturate(1.2) drop-shadow(0 0 10px #79dfff) drop-shadow(0 0 18px #287cff)}
+.specter-blue-fire{position:absolute;z-index:1;left:-3%;right:-3%;bottom:-4px;height:25%;pointer-events:none;overflow:hidden;opacity:.95;background:radial-gradient(ellipse at 50% 100%,rgba(30,115,255,.34),transparent 68%)}
+.specter-blue-fire:before{content:"";position:absolute;left:-8%;right:-8%;bottom:-28%;height:115%;background:radial-gradient(ellipse at 50% 100%,rgba(30,145,255,.68),rgba(0,80,255,.28) 38%,transparent 72%);filter:blur(15px);animation:spBlueGlow 2.2s ease-in-out infinite alternate}
+.specter-blue-fire i{position:absolute;bottom:-28%;width:13%;height:125%;border-radius:55% 55% 15% 15%;background:linear-gradient(0deg,#061a83 0%,#075dff 30%,#21caff 62%,rgba(110,235,255,0) 100%);filter:blur(5px);transform-origin:50% 100%;animation:spBlueFlame var(--fd,1.35s) ease-in-out infinite alternate}
+.specter-blue-fire i:nth-child(1){left:4%;--fd:1.1s}.specter-blue-fire i:nth-child(2){left:23%;height:100%;--fd:1.45s}.specter-blue-fire i:nth-child(3){left:44%;height:145%;width:17%;--fd:1.2s}.specter-blue-fire i:nth-child(4){right:22%;height:110%;--fd:1.55s}.specter-blue-fire i:nth-child(5){right:3%;height:132%;--fd:1.25s}
+.specter-fire-particles{position:absolute;z-index:3;inset:0;overflow:hidden;pointer-events:none}
+.specter-blue-ember{position:absolute;bottom:3%;width:var(--sz);height:var(--sz);border-radius:50%;background:#8cecff;box-shadow:0 0 7px #24baff,0 0 16px #176bff,0 0 25px #176bff;animation:spEmberRise var(--dur) linear forwards}
+@keyframes spBlueGlow{to{opacity:.62;transform:scale(1.08)}}
+@keyframes spBlueFlame{0%{transform:scaleX(.8) skewX(-7deg) translateY(8%);opacity:.7}100%{transform:scaleX(1.18) skewX(8deg) translateY(-8%);opacity:1}}
+@keyframes spEmberRise{0%{transform:translate3d(0,0,0) scale(.5);opacity:0}12%{opacity:1}100%{transform:translate3d(var(--dx),-260px,0) scale(0);opacity:0}}
+.specter-phase-rumble{animation:spPhaseRumble .48s ease-out!important}
+@keyframes spPhaseRumble{0%{transform:translate(0,0)}15%{transform:translate(-3px,2px)}30%{transform:translate(3px,-2px)}45%{transform:translate(-2px,-1px)}60%{transform:translate(2px,1px)}75%{transform:translate(-1px,1px)}100%{transform:translate(0,0)}}
+#specterVictoryCine{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 48%,rgba(20,95,190,.32),transparent 48%),radial-gradient(ellipse at 50% 100%,rgba(0,120,255,.26),transparent 50%),linear-gradient(180deg,rgba(2,5,18,.97),rgba(3,9,30,.98));color:#fff;opacity:0;transform:scale(1.04);transition:opacity .65s ease,transform .65s ease;overflow:hidden}
+#specterVictoryCine.show{opacity:1;transform:scale(1)}
+#specterVictoryCine:before,#specterVictoryCine:after{content:"";position:absolute;inset:8%;border:1px solid rgba(93,220,255,.22);clip-path:polygon(8% 0,92% 0,100% 12%,100% 88%,92% 100%,8% 100%,0 88%,0 12%);box-shadow:0 0 45px rgba(40,150,255,.16) inset;pointer-events:none}
+#specterVictoryCine:after{inset:12%;border-color:rgba(255,255,255,.12);transform:rotate(1.5deg)}
+#specterVictoryCine .svc-rune{font-size:clamp(42px,8vw,84px);color:#9cecff;text-shadow:0 0 18px #21aaff,0 0 50px #126bff;animation:svcRune 2.4s ease-in-out infinite}
+#specterVictoryCine .svc-kicker{margin-top:16px;font:700 10px Orbitron,sans-serif;letter-spacing:.45em;color:#83dfff}
+#specterVictoryCine h1{position:relative;margin:18px 0 12px;font:900 clamp(42px,9vw,96px)/.94 Orbitron,sans-serif;letter-spacing:.06em;text-shadow:0 5px 0 #071b48,0 0 28px rgba(65,177,255,.7)}
+#specterVictoryCine h1 em{font-style:normal;color:#9feaff;text-shadow:0 0 16px #20aaff,0 0 45px #126bff}
+#specterVictoryCine .svc-line{width:min(420px,70vw);height:2px;background:linear-gradient(90deg,transparent,#75dcff,#fff,#75dcff,transparent);box-shadow:0 0 18px #20aaff}
+#specterVictoryCine p{max-width:620px;margin:22px 0 30px;color:#c7eaff;font:600 11px Orbitron,sans-serif;letter-spacing:.18em;line-height:1.8}
+#specterVictoryCine button{position:relative;z-index:2;border:1px solid #8ceaff;border-radius:999px;padding:14px 34px;background:linear-gradient(120deg,#0b3d91,#087fbd);color:#fff;font:800 11px Orbitron,sans-serif;letter-spacing:.22em;box-shadow:0 0 25px rgba(40,160,255,.4),inset 0 1px 0 rgba(255,255,255,.25);cursor:pointer}
+#specterVictoryCine button:hover{filter:brightness(1.25);transform:translateY(-2px)}
+@keyframes svcRune{50%{transform:rotate(45deg) scale(1.16);filter:brightness(1.4)}}
+@media(prefers-reduced-motion:reduce){.specter-blue-fire i,.specter-blue-fire:before,.specter-blue-ember,#specterVictoryCine .svc-rune{animation:none!important}}
 </style>
 
 </body>
