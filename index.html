@@ -24610,7 +24610,7 @@ try{
         '<rect x="24" y="126" width="92" height="20" rx="9" '+S+'/><circle cx="38" cy="136" r="4" fill="#cfd6e6"/><circle cx="102" cy="136" r="4" fill="#cfd6e6"/><path d="M52,136 H88" style="stroke:var(--c1)" stroke-width="4" stroke-linecap="round"/></svg>';
     }
 
-    const P1 = { max:64, fall:2075, gap:750, keyTime:5700, wind:2900, punch:210, fistMin:8800, fistVar:3300, holeAt:[.72,.44,.20], need:[12,16,20], hgap:[1150,1000,875], hspd:[77,91,105] };
+    const P1 = { max:52, fall:2500, gap:680, keyTime:7000, wind:3400, punch:250, fistMin:10500, fistVar:4000, holeAt:[.72,.44,.20], need:[10,13,16], hgap:[1400,1250,1100], hspd:[65,75,85] };
     const P2 = { max:54, fall:1740, gap:620, keyTime:4600, wind:2350, punch:175, fistMin:6250, fistVar:3000, holeAt:[.62,.30], need:[17,22], hgap:[840,735], hspd:[98,114] };
     const FIST_DMG = 44;
     const KEY_DMG = 11;
@@ -24816,9 +24816,9 @@ try{
       }
       function doneFist(){ const f = c.fist; if(!f) return; f.el.remove(); c.fist = null; c.fistAt = c.T + P.fistMin + Math.random()*P.fistVar; }
       function landPunch(x,y){
-        hurt(c, FIST_DMG); shake(); vig.classList.remove('go'); void vig.offsetWidth; vig.classList.add('go');
+        const fistDamage = c.form===1 ? 30 : FIST_DMG; hurt(c, fistDamage); shake(); vig.classList.remove('go'); void vig.offsetWidth; vig.classList.add('go');
         ringAt(x,y,accent(),14); ringAt(x,y,'#fff',9); sparks(x,y,16,'#cfd6e6'); const fl = root.querySelector('.tmx-flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
-        try{ SFX.boom(); }catch(e){} popFx('-'+FIST_DMG+' INTEGRITY');
+        try{ SFX.boom(); }catch(e){} popFx('-'+fistDamage+' INTEGRITY');
       }
 
       /* ---- black hole ---- */
