@@ -24474,6 +24474,31 @@ try{
     .spb.f2 .spb-face::before{content:"";position:absolute;z-index:5;left:50%;top:10px;transform:translateX(-50%);width:118px;height:18px;background:linear-gradient(90deg,transparent,#e8ffff 20%,#50d6ff 50%,#e8ffff 80%,transparent);box-shadow:0 0 22px #42caff;border-radius:50%}
     .spb.f2 .spb-face::after{content:"";position:absolute;z-index:5;left:50%;bottom:4px;transform:translateX(-50%);width:94px;height:34px;background:linear-gradient(180deg,#d9fbff,#348fe0 55%,#09245f);clip-path:polygon(50% 0,100% 35%,78% 100%,22% 100%,0 35%);filter:drop-shadow(0 0 10px #3bcaff)}
     .spb.f2 .spb-horns{transform:scale(1.18) translateY(-8px);filter:drop-shadow(0 0 12px #39caff)}
+    /* Battle-worn details for Specter's second form */
+    .spb.f2 .spb-body::before,.spb.f2 .spb-body::after{
+      content:"";position:absolute;z-index:12;pointer-events:none;width:132px;height:19px;
+      background:linear-gradient(180deg,#f4fbff 0%,#9eafc4 28%,#394b68 52%,#d8e4ef 72%,#53647a 100%);
+      clip-path:polygon(0 38%,12% 38%,12% 8%,25% 38%,78% 38%,78% 0,100% 50%,78% 100%,78% 62%,25% 62%,12% 92%,12% 62%,0 62%);
+      filter:drop-shadow(0 2px 2px rgba(0,0,0,.9));
+    }
+    .spb.f2 .spb-body::before{left:-2px;top:120px;transform:rotate(24deg)}
+    .spb.f2 .spb-body::after{right:-5px;top:155px;transform:rotate(157deg) scale(.88)}
+    .spb.f2 .spb-cap{
+      background-image:
+        linear-gradient(112deg,transparent 0 37%,rgba(5,15,35,.85) 37.5%,#c9e8f7 38.3%,transparent 39.2%),
+        linear-gradient(72deg,transparent 0 61%,rgba(5,15,35,.8) 61.5%,#e4f8ff 62.3%,transparent 63%),
+        linear-gradient(180deg,var(--c2),var(--c3));
+    }
+    .spb.f2 .spb-face{
+      background-image:
+        linear-gradient(118deg,transparent 0 22%,rgba(3,12,28,.9) 22.8%,#b8eaff 23.5%,transparent 24.5%),
+        linear-gradient(68deg,transparent 0 76%,rgba(3,12,28,.85) 76.5%,#d9f7ff 77.3%,transparent 78%),
+        linear-gradient(160deg,var(--c1),var(--c2) 70%);
+    }
+    .spb.f2 .spb-arm .a-pl,.spb.f2 .spb-arm .a-pr{
+      filter:drop-shadow(0 0 5px rgba(65,175,255,.55));
+    }
+
     .spb.f2 .spb-arm .f2only{display:inline}
     .spb.f2 .spb-arm .f2only path{filter:drop-shadow(0 1px 2px rgba(0,0,0,.65))}
     .spb.f2 .spb-arm .a-helm{filter:drop-shadow(0 0 5px rgba(75,190,255,.75))}
