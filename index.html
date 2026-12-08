@@ -24328,7 +24328,7 @@ try{
     function dist(e){ const {w,h}=sizeOf(); return Math.hypot(e.x-w/2, e.y-h/2); }
     c.onKey = ev=>{
       if(!document.getElementById('view-play').classList.contains('active')) return;
-      if(session.paused || c.over) return;
+      if(session.paused || c.over || c.cutscene) return;
       if(ev.key==='Escape') return;
       const k = ev.key.length===1 ? ev.key.toUpperCase() : ''; if(!k) return;
       ev.preventDefault(); ev.stopPropagation(); press(k);
@@ -24610,10 +24610,10 @@ try{
         '<rect x="24" y="126" width="92" height="20" rx="9" '+S+'/><circle cx="38" cy="136" r="4" fill="#cfd6e6"/><circle cx="102" cy="136" r="4" fill="#cfd6e6"/><path d="M52,136 H88" style="stroke:var(--c1)" stroke-width="4" stroke-linecap="round"/></svg>';
     }
 
-    const P1 = { max:64, fall:1950, gap:700, keyTime:5400, wind:2700, punch:190, fistMin:8200, fistVar:3000, holeAt:[.72,.44,.20], need:[12,16,20], hgap:[1050,900,780], hspd:[82,96,110] };
-    const P2 = { max:54, fall:1600, gap:555, keyTime:4200, wind:2125, punch:155, fistMin:5550, fistVar:2600, holeAt:[.62,.30], need:[17,22], hgap:[735,635], hspd:[108,124] };
-    const FIST_DMG = 50;
-    const KEY_DMG = 13;
+    const P1 = { max:64, fall:2075, gap:750, keyTime:5700, wind:2900, punch:210, fistMin:8800, fistVar:3300, holeAt:[.72,.44,.20], need:[12,16,20], hgap:[1150,1000,875], hspd:[77,91,105] };
+    const P2 = { max:54, fall:1740, gap:620, keyTime:4600, wind:2350, punch:175, fistMin:6250, fistVar:3000, holeAt:[.62,.30], need:[17,22], hgap:[840,735], hspd:[98,114] };
+    const FIST_DMG = 44;
+    const KEY_DMG = 11;
 
     startSpecter = function(lvl){
       const stage = document.getElementById('stage');
@@ -24622,9 +24622,20 @@ try{
         '<div class="spb-dim"></div><div class="spb-hole"><div class="tmx-disk"></div><div class="tmx-hole"></div></div>'+
         '<div class="spb-boss">'+BOSS_HTML+'</div>'+
         '<div class="tmx-ttl"><i></i></div><div class="tmx-hud"></div><div class="spb-vig"></div><div class="tmx-flash"></div>';
+      const intro = document.createElement('div');
+      intro.className = 'specter-intro';
+      intro.innerHTML = '<div class="si-eyebrow">TERMINUS // FINAL SIGNAL</div><div class="si-mark">✦</div><div class="si-title">THE LAST<br><em>ENCOUNTER</em></div><div class="si-rule"></div><p class="si-line">The arena falls silent. A wounded guardian rises from the blue fire...</p><p class="si-name">SPECTER</p><p class="si-quote">“You have come too far to turn back.”</p><button type="button" class="si-begin">FACE SPECTER</button><div class="si-hint">PRESS ENTER OR CLICK TO BEGIN</div>';
+      root.appendChild(intro);
+      const beginIntro = ()=>{ if(!c.cutscene) return; c.cutscene=false; document.removeEventListener('keydown',introEnter,true); intro.classList.add('si-leave'); setTimeout(()=>intro.remove(),650); try{if(aud && !session.paused) aud.play().catch(()=>{}); specterSfx('phase');}catch(e){} };
+      intro.querySelector('.si-begin').addEventListener('click',beginIntro);
+      intro.addEventListener('click',e=>{if(e.target===intro) beginIntro();});
+      const introEnter = e=>{if(c.cutscene && (e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();beginIntro();}};
+      document.addEventListener('keydown',introEnter,true);
+      intro._cleanup=()=>document.removeEventListener('keydown',introEnter,true);
+
       try{ session.queue = Array.from({length:100},(_,i)=>({ id:'sp'+i, label:'Q', x:50, y:50 })); session.idx = 0; session._osu = false; }catch(e){}
       let P = P1;
-      const c = ctx = { root, kind:'specter', hp:100, form:1, bossHp:P.max, score:0, combo:0, maxCombo:0, hits:0, misses:0, over:false, alive:true, T:0, last:performance.now(),
+      const c = ctx = { root, kind:'specter', cutscene:true, hp:100, form:1, bossHp:P.max, score:0, combo:0, maxCombo:0, hits:0, misses:0, over:false, alive:true, T:0, last:performance.now(),
         rain:[], ents:[], fist:null, ph:'fight', pt:0, holeIdx:0, key:'Q', keyAt:0, rainAt:1200, fistAt:5200, bUp:0, bScale:1, bY:0, holeS:0, stag:0, hSpawned:0, hDone:0, hAt:0, wasPaused:false, broken:false, flipped:false };
       c.progress = ()=> (c.form===1 ? 0 : .5) + (1 - c.bossHp/P.max)*.5;
 
@@ -24849,6 +24860,7 @@ try{
         if(session.ended){ cleanup(); return; }
         const dt = Math.min(50, now-c.last); c.last = now;
         if(session.paused){ if(aud && !aud.paused) aud.pause(); c.wasPaused = true; return; }
+        if(c.cutscene){ if(aud && !aud.paused) aud.pause(); c.last=now; return; }
         if(c.wasPaused){ c.wasPaused = false; if(aud && !c.over) aud.play().catch(()=>{}); }
         if(c.over) return;
         c.T += dt; const T = c.T, {w,h} = sizeOf(), cx = w/2, since = T-c.pt;
@@ -25393,6 +25405,23 @@ body:not(.playing) .gp-text h3{letter-spacing:.18em;text-shadow:0 0 18px current
 #specterVictoryCine button:hover{filter:brightness(1.25);transform:translateY(-2px)}
 @keyframes svcRune{50%{transform:rotate(45deg) scale(1.16);filter:brightness(1.4)}}
 @media(prefers-reduced-motion:reduce){.specter-blue-fire i,.specter-blue-fire:before,.specter-blue-ember,#specterVictoryCine .svc-rune{animation:none!important}}
+</style>
+
+
+<style id="specter-first-cutscene-style">
+#tmxSp .specter-intro{position:absolute;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 18px;background:radial-gradient(ellipse at 50% 42%,rgba(16,83,151,.48),transparent 48%),linear-gradient(180deg,rgba(2,5,18,.97),rgba(3,8,25,.98));color:#eaf8ff;cursor:pointer;opacity:1;transition:opacity .6s ease,transform .6s ease}
+#tmxSp .specter-intro.si-leave{opacity:0;transform:scale(1.035);pointer-events:none}
+#tmxSp .si-eyebrow{font:700 10px Orbitron,sans-serif;letter-spacing:.42em;color:#85dfff}
+#tmxSp .si-mark{margin:10px 0 4px;font-size:48px;color:#9cecff;text-shadow:0 0 18px #168dff}
+#tmxSp .si-title{font:900 clamp(34px,7vw,66px)/.95 Orbitron,sans-serif;letter-spacing:.07em;text-shadow:0 0 22px rgba(48,160,255,.45)}
+#tmxSp .si-title em{font-style:normal;color:#8edfff}
+#tmxSp .si-rule{width:min(330px,65%);height:2px;margin:18px 0;background:linear-gradient(90deg,transparent,#8ceaff,transparent)}
+#tmxSp .si-line{max-width:490px;color:#c4dced;font:500 13px/1.7 sans-serif}
+#tmxSp .si-name{margin:10px 0 0;color:#fff;font:900 23px Orbitron,sans-serif;letter-spacing:.28em;text-shadow:0 0 15px #168dff}
+#tmxSp .si-quote{margin:10px 0 22px;color:#8daec7;font:italic 13px Georgia,serif}
+#tmxSp .si-begin{border:1px solid #8ceaff;border-radius:30px;padding:12px 28px;background:linear-gradient(110deg,#0c3472,#087eaf);color:white;font:800 11px Orbitron,sans-serif;letter-spacing:.2em;cursor:pointer;box-shadow:0 0 20px rgba(30,150,255,.28)}
+#tmxSp .si-hint{margin-top:13px;color:#648ba9;font:700 9px Orbitron,sans-serif;letter-spacing:.16em}
+@media(prefers-reduced-motion:reduce){#tmxSp .specter-intro{transition:none}}
 </style>
 
 </body>
